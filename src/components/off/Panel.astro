@@ -1,0 +1,299 @@
+---
+// The "off the clock" section as one panel with four parts: the song that plays, the last film, the photos, and the runs.
+// The owner picked each part from the mocks at /x/off/lab: L4, W4 with the ticket of W1, P1, and R3.
+import { getEntry } from "astro:content";
+import { films, listening, running, scale } from "../../lib/feeds";
+
+const [[film], music, run] = await Promise.all([films(), listening(), running()]);
+// Each part can be empty: no song, no film, no photo, or no run. An empty part shows the thing with nothing on it.
+const song = music.songs[0];
+const FilmBox = film ? "a" : "div";
+const day = (iso: string, o: Intl.DateTimeFormatOptions) => new Date(iso + "T00:00Z").toLocaleDateString("en-US", { timeZone: "UTC", ...o }).toLowerCase();
+const stars = (r?: number) => (r ? "★".repeat(Math.floor(r)) + (r % 1 ? "½" : "") : "");
+const pace = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+const r1 = (n: number) => Math.round(n * 10) / 10;
+
+// The owner lists the photos in src/content/pages/home.md. The first photo in the list is on top of the stack.
+const photos = [...((await getEntry("pages", "home"))?.data.photos ?? [])].reverse();
+const TILT = [5, -6, 3, -2];
+
+// The cork board: one pin for each month. The scale ends at a round number above the best month.
+const peak = Math.max(...run.months.map((m) => m.km));
+const { top, marks } = scale(peak);
+const Y = (km: number) => r1(176 - (km / top) * 88);
+const pins = run.months.map((m, i, all) => ({ ...m, x: r1(41 + i * 16.1), y: Y(m.km), name: day(m.month + "-01", { month: "short" }), now: i === all.length - 1 }));
+const thread = pins.map((p) => `${p.x},${p.y}`).join(" ");
+const best = peak > 0 && pins.find((p) => p.km === peak);
+const noRuns = peak === 0;
+const CLIP = "M17 16v29a5 5 0 0 1-10 0V12a8 8 0 0 1 16 0v3";
+---
+
+<section class="ofp sec" id="off">
+  <h2>off the clock</h2>
+  <div class="ofp-panel">
+    <figure class="ofp-cell">
+      <div class:list={["ofp-stage ofp-song", { "ofp-none": !song }]}>
+        <span class="ofp-disc" aria-hidden="true"><i style={song?.art && `background-image:url(${song.art})`}></i></span>
+        <span class="ofp-sleeve">
+          {song ? <span class="ofp-art"><b>{song.title}</b>{song.art && <img src={song.art} alt={`cover art of ${song.title} by ${song.artist}`} width="600" height="600" loading="lazy" />}</span> : <span class="ofp-art ofp-plain"></span>}
+        </span>
+        {song && <span class="hand ofp-by">{song.artist}</span>}
+      </div>
+      <figcaption><b>listening</b>{song ? `${song.title}, by ${song.artist}.` : "nothing on the player yet."}</figcaption>
+    </figure>
+
+    <figure class="ofp-cell">
+      <FilmBox class="ofp-stage ofp-film" href={film?.link}>
+        {/* The three frames show the top, the middle, and the bottom of the poster. The numbers are the edge print of the film. */}
+        <span class="ofp-strip"><span class="ofp-cel">{[0, 50, 100].map((y, i) => <i style={film && `background-image:url('${film.poster}');background-position:50% ${y}%`}><b>{`${12 + i}A`}</b></i>)}</span></span>
+        <span class="ofp-ticket">
+          <span class="ofp-tm">
+            <small>admit one{film && ` · ${day(film.watched, { month: "short", day: "numeric" })}`}</small>
+            <strong>{film ? film.title : "no film yet"}</strong>
+            <small>{film ? [film.year, stars(film.rating), film.rewatch && "again"].filter(Boolean).join(" · ") : "the diary is empty"}</small>
+          </span>
+          {/* The number on the stub is the month and the day of the watch. */}
+          <span class="ofp-ts"><small>no.</small><b>{film ? film.watched.slice(5).replace("-", "") : "0000"}</b></span>
+          <svg class="ofp-clip" viewBox="0 0 24 62" aria-hidden="true"><path d={CLIP}></path><path class="ofp-shine" d={CLIP}></path></svg>
+        </span>
+        {film && <span class="ofp-sr">. open the entry on letterboxd</span>}
+      </FilmBox>
+      <figcaption><b>watching</b>{film ? "the last film in my letterboxd diary." : "nothing in the diary yet."}</figcaption>
+    </figure>
+
+    <figure class="ofp-cell">
+      {
+        photos.length ? (
+          <button class="ofp-stage ofp-roll" type="button" aria-label="a stack of instant photos. press for the next photo">
+            {photos.map((ph, i) => <span class="ofp-pol" style={`--pr:${TILT[i % TILT.length]}deg`}><span><i class="ofp-ph"><img src={ph.src} alt={ph.name} loading="lazy" /></i><em>{ph.name || "\u00a0"}</em></span></span>)}
+          </button>
+        ) : (
+          <div class="ofp-stage ofp-roll" role="img" aria-label="two instant photos with nothing on them yet">
+            {[4, -3].map((t) => <span class="ofp-pol" style={`--pr:${t}deg`}><span><i class="ofp-ph"></i><em>{"\u00a0"}</em></span></span>)}
+          </div>
+        )
+      }
+      <figcaption><b>photos</b>{photos.length > 1 ? "press for the next one." : photos.length ? "one so far." : "no photos yet."}</figcaption>
+    </figure>
+
+    <figure class="ofp-cell">
+      <div class="ofp-stage ofp-run">
+        <svg class="ofp-cork" viewBox="0 0 240 222" role="img" aria-label={`a cork board with a pin for each month and a thread from pin to pin. ${run.total.km} km in ${run.year}. the distance of each month: ${pins.map((p) => `${p.name} ${p.km} km`).join(", ")}`}>
+          <defs>
+            <linearGradient id="ofp-wood" x2="0" y2="1"><stop stop-color="#c08d5b"></stop><stop offset=".45" stop-color="#a06f41"></stop><stop offset="1" stop-color="#6c4520"></stop></linearGradient>
+            <radialGradient id="ofp-pinb" cx=".34" cy=".3" r=".8"><stop stop-color="#a9b6ff"></stop><stop offset=".42" stop-color="#2f45d9"></stop><stop offset="1" stop-color="#141f73"></stop></radialGradient>
+            <radialGradient id="ofp-pinr" cx=".34" cy=".3" r=".8"><stop stop-color="#ffc3b6"></stop><stop offset=".42" stop-color="#e4472c"></stop><stop offset="1" stop-color="#7c1d0d"></stop></radialGradient>
+            <radialGradient id="ofp-pins" cx=".34" cy=".3" r=".8"><stop stop-color="#fff3c4"></stop><stop offset=".42" stop-color="#f6b31f"></stop><stop offset="1" stop-color="#8f6305"></stop></radialGradient>
+            {/* Cork: fine light and dark grains, and larger dark blots. */}
+            <filter id="ofp-corktex" x="0" y="0" width="100%" height="100%">
+              <feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="2" seed="3" result="n"></feTurbulence>
+              <feColorMatrix in="n" values="0 0 0 0 .27  0 0 0 0 .15  0 0 0 0 .06  0 0 0 -2.6 1.5" result="dark"></feColorMatrix>
+              <feColorMatrix in="n" values="0 0 0 0 1  0 0 0 0 .86  0 0 0 0 .62  0 0 0 2.4 -1.5" result="light"></feColorMatrix>
+              <feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="2" seed="9" result="m"></feTurbulence>
+              <feColorMatrix in="m" values="0 0 0 0 .3  0 0 0 0 .16  0 0 0 0 .05  0 0 0 1.4 -.62" result="blot"></feColorMatrix>
+              <feMerge><feMergeNode in="SourceGraphic"></feMergeNode><feMergeNode in="blot"></feMergeNode><feMergeNode in="light"></feMergeNode><feMergeNode in="dark"></feMergeNode></feMerge>
+              <feComposite in2="SourceAlpha" operator="in"></feComposite>
+            </filter>
+            <filter id="ofp-soft" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="1.5"></feGaussianBlur></filter>
+            <filter id="ofp-drop" x="-20%" y="-20%" width="150%" height="160%"><feDropShadow dx="2" dy="3" stdDeviation="1.7" flood-color="#2a1a08" flood-opacity=".42"></feDropShadow></filter>
+          </defs>
+          {/* The wooden frame, and the cork in it. A dark line at the top left and a bright line at the bottom right set the cork below the frame. */}
+          <rect width="240" height="222" rx="5" fill="url(#ofp-wood)"></rect>
+          <rect x=".75" y=".75" width="238.5" height="220.5" rx="4.5" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="1.5"></rect>
+          <rect x="8" y="8" width="224" height="206" rx="1.5" fill="#c79a63" filter="url(#ofp-corktex)"></rect>
+          <path d="M9 214V9H232" fill="none" stroke="#2a1505" stroke-opacity=".5" stroke-width="2.4"></path>
+          <path d="M231.5 9V213.5H9" fill="none" stroke="#fff" stroke-opacity=".28"></path>
+          {/* The slip of paper with the total, under a red pin. */}
+          <g transform="rotate(-2.5 90 34)" filter="url(#ofp-drop)">
+            <path d="M16 14h150v40H16z" fill="#fffdf6"></path>
+            <text x="24" y="46"><tspan class="ofp-no">{run.total.km}</tspan><tspan class="ofp-km" dx="3">km</tspan><tspan class="ofp-yr" dx="6">in {run.year}</tspan></text>
+          </g>
+          <g transform="translate(24 18)"><ellipse cx="3" cy="4.5" rx="5" ry="3" fill="#000" opacity=".34" filter="url(#ofp-soft)"></ellipse><circle r="5" fill="url(#ofp-pinr)"></circle><ellipse cx="-1.6" cy="-1.9" rx="1.5" ry="1.1" fill="#fff" opacity=".8"></ellipse></g>
+          {/* The scale: a strip of masking tape with the km in pen, and a dotted line across the cork for each mark. */}
+          {!noRuns && <path d="M11 80h20v102H11z" fill="#f6e7b9" fill-opacity=".9" transform="rotate(-.6 21 131)"></path>}
+          {
+            !noRuns && marks.map((k) => (
+              <g>
+                <path class="ofp-rule" d={`M33 ${Y(k)}H228`}></path>
+                <text class="ofp-k" x="28.5" y={Y(k) + 2.8} text-anchor="end">{k}</text>
+              </g>
+            ))
+          }
+          {/* A strip of masking tape with the months in pen, and the km of each month under its letter. */}
+          <g transform="rotate(.7 120 197)">
+            <path d="M15 184h210l-3 4.2 3 4.2-3 4.2 3 4.2-3 4.2 3 4.2H15l3-4.2-3-4.2 3-4.2-3-4.2 3-4.2z" fill="#f6e7b9" fill-opacity=".92"></path>
+            <path d="M15 184h210" stroke="#fff" stroke-opacity=".6"></path>
+            {
+              pins.map((p) => (
+                <g class:list={{ "ofp-now": p.now }}>
+                  <text class="ofp-m" x={p.x} y="195.5" text-anchor="middle">{p.name[0]}</text>
+                  {!noRuns && <text class="ofp-d" x={p.x} y="205.5" text-anchor="middle">{p.km}</text>}
+                </g>
+              ))
+            }
+          </g>
+          {
+            !noRuns && (
+              <g>
+                {/* The thread, with its shadow on the cork. Its loose end curls after the last pin. */}
+          <polyline points={thread} transform="translate(2.5 4.5)" fill="none" stroke="#2a1505" stroke-opacity=".55" stroke-width="2.2" stroke-linejoin="round" filter="url(#ofp-soft)"></polyline>
+          <path d={`M${pins[11].x} ${pins[11].y}q8-1 10-8t-4-9`} fill="none" stroke="#c92f22" stroke-width="2" stroke-linecap="round"></path>
+          <polyline points={thread} fill="none" stroke="#c92f22" stroke-width="2.1" stroke-linejoin="round"></polyline>
+          <polyline points={thread} fill="none" stroke="#ffab9b" stroke-width=".7" stroke-dasharray="1.5 2.3" stroke-linejoin="round"></polyline>
+          {
+            pins.map((p) => (
+              <g transform={`translate(${p.x} ${p.y})`}>
+                <title>{`${p.km} km in ${p.name} ${p.month.slice(0, 4)}`}</title>
+                <ellipse cx="3.2" cy="5" rx="5.2" ry="3" fill="#000" opacity=".4" filter="url(#ofp-soft)"></ellipse>
+                <circle r="5.2" fill={p.now ? "url(#ofp-pins)" : "url(#ofp-pinb)"}></circle>
+                <ellipse cx="-1.7" cy="-2" rx="1.6" ry="1.1" fill="#fff" opacity=".82"></ellipse>
+              </g>
+            ))
+          }
+              </g>
+            )
+          }
+          {noRuns && <g transform="translate(76 104) rotate(-4)" filter="url(#ofp-drop)"><path d="M0 0h88v24H0z" fill="#fffdf6"></path><text class="ofp-m" x="44" y="16" text-anchor="middle">no runs yet</text></g>}
+          {/* A paper tag on the best month. It goes to the left of the pin when the pin is near the right edge. */}
+          {
+            best && (
+              <g transform={`translate(${best.x > 190 ? best.x - 36 : best.x + 7} ${best.y - 23}) rotate(-5)`} filter="url(#ofp-drop)">
+                <path d="M0 0h29v14H0z" fill="#fffdf6"></path><text class="ofp-tag" x="14.5" y="10.4" text-anchor="middle">best</text>
+              </g>
+            )
+          }
+        </svg>
+      </div>
+      <figcaption><b>running</b>{noRuns ? "no runs on the board yet." : "the km of each month."}{run.last && ` last run: ${day(run.last.day, { weekday: "short", month: "short", day: "numeric" }).replace(",", "")}, ${run.last.km} km at ${pace(run.last.pace)} /km.`}</figcaption>
+    </figure>
+  </div>
+</section>
+
+<style is:global>
+  /* Every class starts with ofp, so the panel and the page that holds it cannot style each other by accident. */
+  /* --sh is the colour of the soft shadows, as three numbers: warm brown on paper by day, black at night. */
+  .ofp{container-type:inline-size;--sh:74 50 20}
+  html[data-theme=night] .ofp{--sh:0 0 0}
+  /* One tray with four parts. The 1.5px gap shows the colour under the cells as the dividers. */
+  .ofp-panel{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.5px;overflow:hidden;border-radius:20px;background:var(--hair)}
+  /* The rim and the shade of the tray sit over the cells. */
+  .ofp-panel::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1.5px var(--hair),inset 0 4px 8px -2px #4a321438;pointer-events:none}
+  .ofp-cell{display:grid;grid-template-rows:auto 1fr;justify-items:center;gap:16px;margin:0;padding:26px 6px 20px;background:color-mix(in srgb,var(--ink) 4%,var(--sheet)) var(--grain)}
+  .ofp-cell figcaption{max-width:21em;padding-inline:6px;font-size:.92rem;line-height:1.36;text-align:center}
+  .ofp-cell figcaption b{display:block;margin-bottom:.45em;font:700 .7rem/1 var(--f-mono);letter-spacing:.16em;text-transform:uppercase;color:var(--soft)}
+  .ofp-stage{position:relative;height:236px}
+
+  /* ── the song: the cover as a record sleeve, and the record that slides out of it ── */
+  .ofp-song{width:236px}
+  /* The grooves and the shine stay still. Only the label turns, as on a real record under a lamp. */
+  .ofp-disc{position:absolute;right:0;top:29px;width:142px;aspect-ratio:1;border-radius:50%;
+    background:conic-gradient(from 28deg,#fff0 0 5%,#ffffff3d 10%,#fff0 16% 49%,#ffffff2b 56%,#fff0 63%),repeating-radial-gradient(circle,#101010 0 1px,#262626 1px 2.3px);
+    box-shadow:0 0 0 1px #000,inset 0 0 0 2px #2e2e2e,0 3px 3px #00000059,0 16px 14px -8px rgb(var(--sh)/.65)}
+  .ofp-disc i{position:absolute;inset:32%;border-radius:50%;background:#e4472c center/230%;box-shadow:0 0 0 1.5px #0b0b0b,0 0 0 5px #1b1b1b;animation:ofp-spin 5s linear infinite}
+  .ofp-disc i::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,#efe9da 0 7%,#0b0b0b 8% 10%,#0000 11%)}
+  .ofp-sleeve{position:absolute;left:0;top:26px;width:148px;rotate:-3deg;box-shadow:0 0 0 1px #00000038,0 2px 2px rgb(var(--sh)/.35),0 6px 7px -2px rgb(var(--sh)/.25),0 24px 22px -14px rgb(var(--sh)/.72)}
+  /* The wear of the record on the paper, the shade of the open side, and the gloss. */
+  .ofp-sleeve::after{content:"";position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(circle,#0000 0 55%,#ffffff1f 56.5% 58%,#0000 60%),linear-gradient(112deg,#fff0 28%,#ffffff2b 42%,#fff0 53%);
+    box-shadow:inset -12px 0 12px -9px #000000b3,inset 0 0 0 1px #ffffff40,inset 2px 0 0 #ffffff26}
+  /* The cover art, with the name of the song under it for when the picture does not load. */
+  .ofp-art{display:grid;place-items:center;aspect-ratio:1;overflow:hidden;background:var(--blue);color:#fff}
+  .ofp-art>*{grid-area:1/1}
+  .ofp-art b{padding:8px;font:var(--w-display) 1rem/1 var(--f-display);font-stretch:var(--stretch);text-align:center;text-transform:lowercase}
+  .ofp-art img{width:100%;height:100%;object-fit:cover}
+  .ofp-by{position:absolute;right:8px;bottom:22px;rotate:-3deg}
+  /* No song: a plain paper sleeve with its round window, and a record that does not turn. */
+  .ofp-plain{background:radial-gradient(circle,#161616 0 16.5%,#0000 17%),linear-gradient(#f3ecd9,#e0d6bd)}
+  .ofp-none .ofp-disc i{background:#e9e1cd;animation:none}
+
+  /* ── the film: three frames of 35mm film with the poster, and the ticket of the first desk clipped to it ── */
+  .ofp-film{display:block;width:236px;color:#211c18;text-decoration:none}
+  .ofp-film:focus-visible{border-radius:10px}
+  /* Words for a screen reader only. */
+  .ofp-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .ofp-film small{font:700 .56rem/1.2 var(--f-mono);letter-spacing:.13em;text-transform:uppercase}
+  .ofp-strip{position:absolute;left:12px;top:2px;rotate:-6deg;filter:drop-shadow(0 1px 1px rgb(var(--sh)/.42)) drop-shadow(0 12px 10px rgb(var(--sh)/.34))}
+  /* The mask cuts the two rows of holes, so the tray shows through them. */
+  .ofp-cel{position:relative;display:grid;gap:7px;width:124px;padding:9px 17px;background:linear-gradient(90deg,#5a4130,#231812 13%,#1a120e 50%,#231812 87%,#5a4130);
+    mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='124' height='15'%3E%3Cpath fill-rule='evenodd' d='M0 0h124v15H0z M6 4h5a1.5 1.5 0 0 1 1.5 1.5v4a1.5 1.5 0 0 1-1.5 1.5H6a1.5 1.5 0 0 1-1.5-1.5v-4A1.5 1.5 0 0 1 6 4z M113 4h5a1.5 1.5 0 0 1 1.5 1.5v4a1.5 1.5 0 0 1-1.5 1.5h-5a1.5 1.5 0 0 1-1.5-1.5v-4A1.5 1.5 0 0 1 113 4z'/%3E%3C/svg%3E") 0 0/124px 15px}
+  .ofp-cel i{position:relative;display:block;height:62px;border-radius:2px;background:#3a2a1f 50%/cover;box-shadow:0 0 0 1px #000,inset 0 0 8px #0006}
+  .ofp-cel b{position:absolute;right:1px;top:100%;color:#f0a13a;font:700 5.5px/7px var(--f-mono);letter-spacing:.12em}
+  /* Two streaks of light on the film. */
+  .ofp-cel::after{content:"";position:absolute;inset:0;background:linear-gradient(101deg,#fff0 30%,#ffffff2e 44%,#fff0 55%,#fff0 70%,#ffffff14 78%,#fff0 86%);pointer-events:none}
+  /* The ticket of the first desk page: two parts in one colour, a dashed line where they part, and a round cut at each end of that line. */
+  .ofp-ticket{position:absolute;right:0;bottom:2px;display:flex;width:212px;rotate:3deg;filter:drop-shadow(0 1px .6px rgb(var(--sh)/.42)) drop-shadow(0 9px 8px rgb(var(--sh)/.34)) drop-shadow(0 22px 18px rgb(var(--sh)/.2))}
+  /* The colour is flat. A streak of light and a darker lower edge say that the paper is not. */
+  .ofp-tm,.ofp-ts{display:grid;gap:6px;align-content:center;padding:14px 14px 13px;background:linear-gradient(102deg,#fff0 28%,#ffffff4d 46%,#fff0 60%),linear-gradient(#ffffff40,#fff0 22%,#0000 72%,#00000021),#f6b31f}
+  .ofp-tm{flex:1;min-width:0;border-radius:10px 0 0 10px;mask:radial-gradient(circle 7px at 100% 0,#0000 97%,#000) top/100% 51% no-repeat,radial-gradient(circle 7px at 100% 100%,#0000 97%,#000) bottom/100% 51% no-repeat}
+  .ofp-ts{justify-items:center;padding-inline:11px;border-left:2px dashed #0007;border-radius:0 10px 10px 0;mask:radial-gradient(circle 7px at 0 0,#0000 97%,#000) top/100% 51% no-repeat,radial-gradient(circle 7px at 0 100%,#0000 97%,#000) bottom/100% 51% no-repeat}
+  /* The padding keeps the tails of the letters inside the two lines that show. */
+  .ofp-ticket strong{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;padding-bottom:.08em;font:var(--w-display) 1.42rem/.95 var(--f-display);font-stretch:var(--stretch);letter-spacing:var(--track);text-transform:lowercase}
+  .ofp-ts b{font:700 1rem/1 var(--f-mono);writing-mode:vertical-rl}
+  /* The loop of wire that shows is the front half of a paper clip. The other half is behind the ticket and the film. */
+  .ofp-clip{position:absolute;left:30px;top:-50px;width:24px;height:62px;overflow:visible;filter:drop-shadow(1px 2px 1px #00000073)}
+  .ofp-clip path{fill:none;stroke:#9aa1a8;stroke-width:2.5;stroke-linecap:round}
+  .ofp-clip .ofp-shine{stroke:#fff;stroke-width:.8;opacity:.8;translate:-.5px -.3px}
+
+  /* ── the photos: a stack of instant photos. A press sends the top one to the back. ── */
+  .ofp-roll{display:grid;place-items:center;width:200px;border:0;padding:0;background:none;color:inherit;font:inherit;-webkit-tap-highlight-color:transparent}
+  button.ofp-roll{cursor:pointer}
+  .ofp-pol{grid-area:1/1;position:relative;width:168px;rotate:var(--pr);transition:translate .28s ease-out,rotate .28s ease-out}
+  /* Two dark wedges under the bottom corners make them lift off the tray. */
+  .ofp-pol::before,.ofp-pol::after{content:"";position:absolute;z-index:-1;bottom:12px;width:46%;height:20px;box-shadow:0 14px 9px rgb(var(--sh)/.7)}
+  .ofp-pol::before{left:7px;rotate:-5deg}
+  .ofp-pol::after{right:7px;rotate:5deg}
+  /* The paper has an edge: two lines of a darker tone under it. */
+  .ofp-pol>span{position:relative;display:block;padding:11px 11px 0;background:linear-gradient(#fffefa,#ece8da);box-shadow:0 0 0 .5px #00000038,0 1px 0 #d6d0c0,0 2px 0 #c2bba9,0 3px 1px #00000047}
+  .ofp-pol em{display:block;color:#211c18;font:500 1.05rem/2.5 var(--f-hand);font-style:normal;text-align:center}
+  .ofp-pol.ofp-fly{translate:54% -8%;rotate:14deg}
+  /* A photo with nothing on it yet is dark, as instant film is before it develops. The streak is the gloss of the picture. */
+  .ofp-ph{position:relative;display:block;aspect-ratio:1;overflow:hidden;background:linear-gradient(135deg,#3d3833,#1f1b18);box-shadow:inset 0 0 0 1px #00000038}
+  .ofp-ph img{display:block;width:100%;height:100%;object-fit:cover}
+  .ofp-ph::after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,#fff0 28%,#ffffff33 44%,#fff0 56%);box-shadow:inset 0 14px 16px -12px #000c}
+
+  /* ── the runs: a cork board with a pin for each month, a thread from pin to pin, and a scale in km ── */
+  .ofp-run{display:grid;place-items:center;width:100%}
+  .ofp-cork{display:block;width:min(100%,234px);height:auto;rotate:-1deg;border-radius:5px;box-shadow:0 1px 1px rgb(var(--sh)/.25),0 12px 14px -8px rgb(var(--sh)/.65),0 26px 30px -18px rgb(var(--sh)/.5)}
+  .ofp-no{font:var(--w-display) 31px var(--f-display);font-stretch:var(--stretch);letter-spacing:var(--track);fill:#16130f}
+  .ofp-km{font:var(--w-display) 15px var(--f-display);font-stretch:var(--stretch);fill:#16130f}
+  .ofp-yr{font:500 13px var(--f-hand);fill:#5b5348}
+  .ofp-rule{fill:none;stroke:#2a1505;stroke-opacity:.42;stroke-width:.9;stroke-dasharray:1.2 3.4;stroke-linecap:round}
+  .ofp-k{font:500 8.4px var(--f-hand);fill:#3a2f25}
+  .ofp-m{font:500 10.5px var(--f-hand);fill:#3a2f25}
+  .ofp-d{font:500 7.4px var(--f-hand);fill:#5b5348}
+  /* The month of today is not over, so it is in red. */
+  .ofp-now text{fill:#c8391f;font-weight:700}
+  .ofp-tag{font:500 8.8px var(--f-hand);fill:#16130f}
+
+  /* Night: the tray is in the shade. A real thing keeps its colours and is only a little less bright. */
+  html[data-theme=night] .ofp-cell{background:color-mix(in srgb,#000 22%,var(--sheet)) var(--grain)}
+  html[data-theme=night] .ofp-panel::after{box-shadow:inset 0 0 0 1.5px var(--hair),inset 0 5px 10px -2px #000c}
+  html[data-theme=night] .ofp-stage{filter:brightness(.9)}
+
+  @keyframes ofp-spin{to{rotate:1turn}}
+
+  /* Four parts in a row need about 980px, which the sheet has on a wide screen. Under that the tray holds two rows of two. */
+  @container (max-width:979px){.ofp-panel{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  /* A phone: one part in each row, so no part shrinks. */
+  @container (max-width:520px){
+    .ofp-panel{grid-template-columns:minmax(0,1fr)}
+    .ofp-cell{padding:22px 4px 16px}
+  }
+</style>
+
+<script>
+  import { $, $$, calm, sfx } from "../../scripts/mix.js";
+
+  // A press sends the top photo to the back of the stack.
+  const roll = $("button.ofp-roll");
+  if (roll) roll.onclick = () => {
+    const top = roll.lastElementChild;
+    if (top.classList.contains("ofp-fly")) return;
+    sfx("pop");
+    top.classList.add("ofp-fly");
+    // Reading the layout makes the photo slide back from where it flew to.
+    setTimeout(() => { roll.prepend(top); void top.offsetWidth; top.classList.remove("ofp-fly"); }, calm ? 0 : 270);
+  };
+  // A picture that fails to load leaves the drawn stand-in under it in view.
+  $$(".ofp img").forEach((i) => { const drop = () => i.remove(); i.complete && !i.naturalWidth ? drop() : i.addEventListener("error", drop); });
+</script>
