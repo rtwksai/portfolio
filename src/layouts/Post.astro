@@ -6,16 +6,26 @@ import Rule from "../components/Rule.astro";
 interface Props {
   title: string;
   description: string;
-  date?: Date;
-  updated?: Date;
+  /* Collections give a Date; markdown frontmatter gives a string. Both are accepted
+     and normalised below. */
+  date?: Date | string;
+  updated?: Date | string;
   tags?: string[];
   growth?: string;
   words?: number;
   backHref: string;
   backLabel: string;
 }
-const { title, description, date, updated, tags = [], growth, words, backHref, backLabel } =
-  Astro.props;
+// A markdown page using `layout:` passes its frontmatter as `Astro.props.frontmatter`,
+// while an .astro page passes props directly. Accept both, or /now loses its <title>.
+const p = ((Astro.props as unknown as Record<string, unknown>).frontmatter ??
+  Astro.props) as Props;
+const { title, description, tags = [], growth, words, backHref, backLabel } = p;
+
+const asDate = (v: Date | string | undefined) =>
+  v instanceof Date ? v : v ? new Date(v) : undefined;
+const date = asDate(p.date);
+const updated = asDate(p.updated);
 
 const fmt = (d: Date) =>
   d.toLocaleDateString("en-GB", { year: "numeric", month: "long", day: "numeric" });

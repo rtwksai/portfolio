@@ -3,6 +3,7 @@ import "../styles/tokens.css";
 import "../styles/fonts.css";
 import "../styles/base.css";
 import Footer from "../components/Footer.astro";
+import IdleAdvice from "../components/IdleAdvice.astro";
 
 interface Props {
   title: string;
@@ -52,6 +53,10 @@ const here = Astro.url.pathname;
   <body>
     <a class="skip" href="#main">Skip to content</a>
 
+    {/* Wash: Munshi Ghat, Varanasi — Erich Kips, public domain, credited in /colophon.
+        Behind the header only — not full-bleed, not fixed. */}
+    <div class="wash" aria-hidden="true"></div>
+
     <div class="page">
       <header class="head">
         <a class="head__name chrome chrome-lg" href="/">rithwik</a>
@@ -70,10 +75,35 @@ const here = Astro.url.pathname;
 
       <Footer />
     </div>
+
+    <IdleAdvice />
   </body>
 </html>
 
 <style>
+  .wash {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: calc(14 * var(--line)); /* ~392px, fading out above the first frame */
+    background: url("/wash/ghat.webp") no-repeat center top / cover;
+    opacity: var(--wash);
+    pointer-events: none;
+    z-index: -1;
+    /* fade to nothing rather than ending on a hard edge */
+    mask-image: linear-gradient(to bottom, black 0%, transparent 92%);
+  }
+  /* Night: invert so the engraving's dark hatching reads as light on dark paper. */
+  :global(:root[data-theme="night"]) .wash {
+    filter: invert(1);
+  }
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme="paper"])) .wash {
+      filter: invert(1);
+    }
+  }
+
   .head {
     display: flex;
     flex-wrap: wrap;

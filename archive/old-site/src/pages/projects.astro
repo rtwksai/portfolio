@@ -1,0 +1,97 @@
+---
+import { getCollection } from "astro:content";
+import { render } from "astro:content";
+import Page from "../layouts/Page.astro";
+import Rule from "../components/Rule.astro";
+import StatusRow from "../components/StatusRow.astro";
+
+// A timeline, not a card grid — reverse chronological, year as the spine.
+const projects = (await getCollection("projects")).sort((a, b) => b.data.year - a.data.year);
+const rendered = await Promise.all(
+  projects.map(async (p) => ({ ...p, Content: (await render(p)).Content })),
+);
+
+const STATE = { live: "LIVE", archived: "ARCHIVED", shelved: "SHELVED" } as const;
+---
+
+<Page title="Projects — Rithwik" description="Things I've built, most recent first.">
+  <h1>Projects</h1>
+  <p class="prose">Most recent first. The archived ones are archived honestly, not politely.</p>
+  <Rule />
+
+  <ul class="projects">
+    {
+      rendered.map(({ data, Content }) => (
+        <li class="project">
+          <p class="chrome project__year">{data.year}</p>
+          <div class="project__body">
+            <h2>{data.title}</h2>
+            <StatusRow
+              label={data.stack.join(" · ")}
+              value={STATE[data.status]}
+              state={data.status === "live" ? "ok" : "idle"}
+            />
+            <div class="prose project__desc">
+              <Content />
+            </div>
+            <p class="chrome project__links">
+              {data.url && <a href={data.url}>site ↗</a>}
+              {data.repo && <a href={data.repo}>repo ↗</a>}
+            </p>
+          </div>
+        </li>
+      ))
+    }
+  </ul>
+</Page>
+
+<style>
+  .projects {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .project {
+    display: grid;
+    grid-template-columns: calc(8 * var(--col)) 1fr;
+    gap: 0 calc(2 * var(--col));
+  }
+  .project + .project {
+    margin-top: calc(2 * var(--line));
+  }
+  .project__year {
+    margin: 0;
+    line-height: var(--line);
+    color: var(--ink-muted);
+  }
+  .project__body > * + * {
+    margin-top: var(--unit);
+  }
+  .project__desc {
+    color: var(--ink);
+  }
+  .project__desc :global(p) {
+    margin: 0;
+  }
+  .project__links {
+    display: flex;
+    gap: 0 calc(2 * var(--col));
+  }
+  .project__links a {
+    color: var(--ink-muted);
+    text-decoration: none;
+  }
+  .project__links a:hover {
+    color: var(--accent);
+    text-decoration: underline;
+  }
+  .project__links:empty {
+    display: none;
+  }
+
+  @media (max-width: 32rem) {
+    .project {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

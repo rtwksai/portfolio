@@ -40,7 +40,10 @@
   --ink: #191512;
   --ink-muted: #6b6157;
   --rule: #c9bca6;
-  --accent: #c1502e;         /* vermilion — the only saturated colour */
+  /* Vermilion, deepened. #c1502e was only 4.01:1 on the cream ground and failed
+     AA for body-size links; this is 4.99:1. Verify with `node scripts/a11y.mjs`
+     before changing it. */
+  --accent: #b03f22;
   --accent-alt: #2e4a6b;     /* indigo — visited links, secondary marks */
   --wash: 0.07;              /* engraving opacity */
 }

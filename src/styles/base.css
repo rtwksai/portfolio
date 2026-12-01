@@ -107,10 +107,19 @@ a:visited {
   outline-offset: 2px;
 }
 
-code,
+/* Inline code stays proportional to its surrounding text — Departure Mono's
+   x-height (0.545em) is within a hair of Sligoil's (0.54em), so 0.95em matches
+   optically. Only code BLOCKS drop to the fixed chrome size. */
+code {
+  font-family: var(--font-chrome);
+  font-size: 0.95em;
+}
 pre {
   font-family: var(--font-chrome);
   font-size: var(--size-chrome);
+}
+pre code {
+  font-size: inherit;
 }
 
 /* Shiki's `css-variables` theme, mapped onto the palette so code obeys the rule
