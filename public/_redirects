@@ -1,4 +1,6 @@
-# Old Next.js URLs. Hand-written because Astro's generated rule rewrites to
-# /log/*/index.html, which leaks index.html into the address bar on Cloudflare.
-/blog           /log          301
-/blog/*         /log/:splat   301
+# Links to the site before the desk design: the blog was at /log, and the projects had their own page.
+# Hand-written because Astro's generated rule rewrites to /blog/*/index.html, which leaks index.html into the address bar on Cloudflare.
+# Trailing slash on the target so it's one 301, not a 301 then a 307 normalize.
+/projects       /about/         301
+/log            /blog/          301
+/log/*          /blog/:splat/   301

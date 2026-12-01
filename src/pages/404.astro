@@ -1,0 +1,18 @@
+---
+import Desk from "../layouts/Desk.astro";
+---
+
+<Desk title="not on the desk · rtwksai" description="this page does not exist.">
+  <section class="nf">
+    <h1>not on the desk<b>.</b></h1>
+    <p>this page does not exist, or it moved.</p>
+    <a class="key" href="/"><span>back to the desk</span></a>
+  </section>
+</Desk>
+
+<style is:global>
+  .nf{display:grid;justify-items:start;gap:18px;padding:clamp(20px,6vw,70px) 0}
+  .nf h1{margin:0;font:var(--w-display) clamp(2.8rem,8vw,5.6rem)/.9 var(--f-display);font-stretch:var(--stretch);letter-spacing:var(--track)}
+  .nf h1 b{color:var(--red)}
+  .nf p{margin:0;font-size:1.2rem}
+</style>

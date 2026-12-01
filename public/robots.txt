@@ -1,0 +1,5 @@
+# The pages under /x/ are mocks and a saved copy of an earlier design.
+User-agent: *
+Disallow: /x/
+
+Sitemap: https://rtwksai.com/sitemap.xml
