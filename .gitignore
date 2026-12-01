@@ -25,3 +25,7 @@ pnpm-debug.log*
 
 # screenshots from npm run shoot
 shots/
+
+.dev.vars
+.wrangler/
+worker-configuration.d.ts
