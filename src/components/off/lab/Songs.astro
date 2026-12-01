@@ -1,0 +1,222 @@
+---
+// Mocks of the "listening" part of "off the clock". Each mock is one .lab-card. Every class here starts with lbs-.
+import { listening } from "../../../lib/feeds";
+import Tape from "./Tape.astro";
+
+const music = await listening(true);
+const [song] = music.songs;
+const sp = { title: song.title, artist: song.artist };
+// The colour band on the spine of each case in the pile.
+const BANDS = ["var(--red)", "var(--blue)", "var(--leaf)", "var(--sun)", "var(--pink)"];
+---
+
+<section class="lab-sec sec" id="lab-songs">
+  <h2>listening</h2>
+  <div class="lab-grid">
+    <figure class="lab-card">
+      <div class="lab-stage">
+        <div class="lbs-a">
+          <div class="lbs-case">
+            <span class="lbs-spine">{song.title} · {song.artist}</span>
+            <span class="lbs-card"><span class="lbs-art"><b>{song.title}</b>{song.art && <img src={song.art} alt={`cover art of ${song.title}`} width="600" height="600" loading="lazy" />}</span></span>
+          </div>
+          <Tape id="lbs-t1" {...sp} class="lbs-a-tape" />
+        </div>
+      </div>
+      <figcaption><b>L1</b>case and tape<span>what the panel has now, drawn with depth: a clear case with the cover, and a shaded cassette in front.</span></figcaption>
+    </figure>
+
+    <figure class="lab-card">
+      <div class="lab-stage">
+        <div class="lbs-b">
+          <span class="lbs-print"><span class="lbs-art"><b>{song.title}</b>{song.art && <img src={song.art} alt={`cover art of ${song.title}`} width="600" height="600" loading="lazy" />}</span></span>
+          <Tape id="lbs-t2" {...sp} shell="ivory" class="lbs-b-tape" />
+          <span class="hand lbs-b-note">on loop<svg width="34" height="24" aria-hidden="true"><use href="#arr"></use></svg></span>
+        </div>
+      </div>
+      <figcaption><b>L2</b>scrapbook print<span>the cover as a print under two strips of tape, a pale cassette on its corner, and a note in my hand.</span></figcaption>
+    </figure>
+
+    <figure class="lab-card">
+      <div class="lab-stage">
+        <div class="lbs-c">
+          <div class="lbs-c-tilt"><Tape id="lbs-t3" {...sp} art={song.art} shell="smoke" /></div>
+          <span class="lbs-strip">by {song.artist}</span>
+        </div>
+      </div>
+      <figcaption><b>L3</b>the label is the cover<span>one large cassette that lies on the tray in 3D. its label is the cover art. a strip of masking tape names the artist.</span></figcaption>
+    </figure>
+
+    <figure class="lab-card">
+      <div class="lab-stage">
+        <div class="lbs-d">
+          <span class="lbs-disc"><i style={song.art && `background-image:url(${song.art})`}></i></span>
+          <span class="lbs-sleeve"><span class="lbs-art"><b>{song.title}</b>{song.art && <img src={song.art} alt={`cover art of ${song.title}`} width="600" height="600" loading="lazy" />}</span></span>
+          <span class="hand lbs-d-note">{song.artist}</span>
+        </div>
+      </div>
+      <figcaption><b>L4</b>sleeve and record<span>no cassette: the cover is a record sleeve, and the record slides out of it and turns.</span></figcaption>
+    </figure>
+
+    <figure class="lab-card">
+      <div class="lab-stage">
+        <div class="lbs-e">
+          <span class="hand lbs-e-note">this week<svg width="34" height="24" aria-hidden="true"><use href="#arr"></use></svg></span>
+          <ol>
+            {
+              music.songs.map((s, i) => (
+                <li style={`--band:${BANDS[i % BANDS.length]}`}>
+                  <span class="lbs-art">{s.art && <img src={s.art} alt="" width="600" height="600" loading="lazy" />}</span>
+                  <b>{s.title}</b>
+                  <small>{s.artist}</small>
+                </li>
+              ))
+            }
+          </ol>
+        </div>
+      </div>
+      <figcaption><b>L5</b>pile of cases<span>five cases seen from the spine, one for each recent song. the top one is the song of the week.</span></figcaption>
+    </figure>
+
+    <figure class="lab-card">
+      <div class="lab-stage">
+        <div class="lbs-f">
+          <div class="lbs-open">
+            <div class="lbs-lid">
+              <span class="lbs-art"><b>{song.title}</b>{song.art && <img src={song.art} alt={`cover art of ${song.title}`} width="600" height="600" loading="lazy" />}</span>
+              <strong>{song.title}</strong><small>{song.artist}</small><i></i><i></i><i></i>
+            </div>
+            <div class="lbs-tray"><Tape id="lbs-t6" {...sp} shell="ivory" /></div>
+          </div>
+        </div>
+      </div>
+      <figcaption><b>L6</b>open case, 3D<span>the case lies open on the tray: the cover card in the lid, the cassette in its bed.</span></figcaption>
+    </figure>
+
+    <figure class="lab-card">
+      <div class="lab-stage">
+        <div class="lbs-g">
+          <div class="lbs-g-paper">
+            <span class="lbs-g-art" style={song.art && `background-image:url(${song.art})`}></span>
+            <small>on loop this week</small>
+            <strong>{song.title}</strong>
+            <em>{song.artist}</em>
+          </div>
+        </div>
+      </div>
+      <figcaption><b>L7</b>printed flyer<span>no cassette: the cover is printed in one ink on yellow paper, like a flyer for a show, torn at the bottom and taped to the tray.</span></figcaption>
+    </figure>
+  </div>
+</section>
+
+<style is:global>
+  /* The cover art, with the name of the song under it for when the picture does not load. */
+  .lbs-art{display:grid;place-items:center;aspect-ratio:1;overflow:hidden;background:var(--blue);color:#fff}
+  .lbs-art>*{grid-area:1/1}
+  .lbs-art b{padding:8px;font:var(--w-display) 1rem/1 var(--f-display);font-stretch:var(--stretch);text-align:center;text-transform:lowercase}
+  .lbs-art img{width:100%;height:100%;object-fit:cover}
+  /* An edge of solid colour under a cassette gives it thickness. The soft shadow after it puts it on the tray. */
+  .lbs-a-tape,.lbs-b-tape{position:absolute;right:0;bottom:0}
+
+  /* ── L1: the case and the cassette ── */
+  .lbs-a{position:relative;width:244px;height:228px}
+  .lbs-case{position:absolute;left:8px;top:0;display:grid;grid-template-columns:17px minmax(0,1fr);width:134px;height:206px;border-radius:6px;background:#fbf7ec;color:#211c18;rotate:-5deg;
+    box-shadow:0 0 0 1px #0000002e,0 2px 0 #ddd5c3,0 3.5px 0 #b3aa96,0 5px 2px #00000059,0 8px 9px -2px rgb(var(--lab-sh)/0.28),0 26px 24px -16px rgb(var(--lab-sh)/0.75)}
+  /* Clear plastic over the card: two streaks of light, a bright rim, and the shade of the hinge. */
+  .lbs-case::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+    background:linear-gradient(112deg,#fff0 26%,#ffffff75 40%,#fff0 49%,#fff0 68%,#ffffff3d 78%,#fff0 86%);
+    box-shadow:inset 0 0 0 1.5px #ffffffd9,inset 0 0 0 3px #0000001f,inset 16px 0 10px -10px #0000006b,inset 0 -12px 12px -12px #00000038}
+  .lbs-spine{padding:8px 0;overflow:hidden;border-radius:0 6px 6px 0;background:#1f1b18;color:#fbf5e6;font:600 .6rem/17px var(--f-mono);letter-spacing:.1em;text-transform:lowercase;white-space:nowrap;writing-mode:vertical-rl;rotate:180deg}
+  .lbs-card{padding:8px 8px 0 7px}
+  .lbs-a-tape{width:198px;rotate:4deg;filter:drop-shadow(0 1px 0 #070605) drop-shadow(0 2px 0 #070605) drop-shadow(0 3px 2px #0000008c) drop-shadow(0 18px 12px rgb(var(--lab-sh)/0.52))}
+
+  /* ── L2: a print of the cover under tape, and a pale cassette ── */
+  .lbs-b{position:relative;width:246px;height:240px}
+  .lbs-print{position:absolute;left:4px;top:12px;width:176px;padding:7px 7px 9px;background:linear-gradient(#fefcf6,#f1ecdf);rotate:-4deg;box-shadow:0 1px 2px rgb(var(--lab-sh)/0.35),0 5px 6px -2px rgb(var(--lab-sh)/0.20),0 22px 22px -14px rgb(var(--lab-sh)/0.72)}
+  /* The gloss of the print. */
+  .lbs-print .lbs-art::after{content:"";grid-area:1/1;align-self:stretch;justify-self:stretch;background:linear-gradient(118deg,#fff0 30%,#ffffff33 44%,#fff0 55%);box-shadow:inset 0 0 0 1px #00000026}
+  /* Two strips of paper tape with torn ends. */
+  .lbs-print::before,.lbs-print::after{content:"";position:absolute;width:62px;height:21px;clip-path:polygon(0 0,4% 22%,0 44%,4% 66%,0 100%,100% 100%,96% 78%,100% 56%,96% 34%,100% 0)}
+  .lbs-print::before{left:-22px;top:-6px;rotate:-41deg;background:linear-gradient(#fff3,#0000 40%),color-mix(in srgb,var(--sun) 72%,transparent)}
+  .lbs-print::after{right:-22px;top:-5px;rotate:39deg;background:linear-gradient(#fff3,#0000 40%),color-mix(in srgb,var(--pink) 78%,transparent)}
+  .lbs-b-tape{width:178px;rotate:7deg;filter:drop-shadow(0 1px 0 #857b68) drop-shadow(0 2px 0 #857b68) drop-shadow(0 3px 2px #00000066) drop-shadow(0 16px 11px rgb(var(--lab-sh)/0.50))}
+  .lbs-b-note{position:absolute;right:-2px;top:26px;rotate:9deg}
+  .lbs-b-note svg{display:block;margin:2px 0 0 auto;scale:-1 1;rotate:-58deg}
+
+  /* ── L3: one large cassette in 3D, with the cover as its label ── */
+  .lbs-c{display:grid;justify-items:center;gap:18px;width:246px;perspective:640px}
+  .lbs-c-tilt{width:236px;transform:rotateX(30deg) rotateZ(-7deg);
+    filter:drop-shadow(0 1px 0 #151210) drop-shadow(0 1px 0 #151210) drop-shadow(0 1px 0 #151210) drop-shadow(0 1px 0 #151210) drop-shadow(0 1px 0 #151210) drop-shadow(0 1px 0 #151210) drop-shadow(0 2px 1px #000000a6) drop-shadow(0 24px 14px rgb(var(--lab-sh)/0.60))}
+  .lbs-c-tilt .lbt{width:100%}
+  /* A strip of masking tape with the name in my hand. */
+  .lbs-strip{max-width:100%;padding:6px 20px 7px;overflow:hidden;background:linear-gradient(#ffffff38,#0000 30%,#0000 70%,#00000012),#ecdcae;color:#211c18;font:500 .98rem/1.1 var(--f-hand);white-space:nowrap;text-overflow:ellipsis;rotate:-2deg;
+    clip-path:polygon(0 0,2% 25%,0 50%,2% 75%,0 100%,100% 100%,98% 75%,100% 50%,98% 25%,100% 0);filter:drop-shadow(0 2px 2px rgb(var(--lab-sh)/0.35))}
+
+  /* ── L4: a record in its sleeve ── */
+  .lbs-d{position:relative;width:248px;height:192px}
+  /* The grooves and the shine stay still. Only the label turns, as on a real record under a lamp. */
+  .lbs-disc{position:absolute;right:0;top:9px;width:150px;aspect-ratio:1;border-radius:50%;
+    background:conic-gradient(from 28deg,#fff0 0 5%,#ffffff3d 10%,#fff0 16% 49%,#ffffff2b 56%,#fff0 63%),repeating-radial-gradient(circle,#101010 0 1px,#262626 1px 2.3px);
+    box-shadow:0 0 0 1px #000,inset 0 0 0 2px #2e2e2e,0 3px 3px #00000059,0 16px 14px -8px rgb(var(--lab-sh)/0.65)}
+  .lbs-disc i{position:absolute;inset:32%;border-radius:50%;background:var(--red) center/230%;box-shadow:0 0 0 1.5px #0b0b0b,0 0 0 5px #1b1b1b;animation:lbt-spin 5s linear infinite}
+  .lbs-disc i::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,#efe9da 0 7%,#0b0b0b 8% 10%,#0000 11%)}
+  .lbs-sleeve{position:absolute;left:0;top:6px;width:156px;rotate:-3deg;box-shadow:0 0 0 1px #00000038,0 2px 2px rgb(var(--lab-sh)/0.35),0 6px 7px -2px rgb(var(--lab-sh)/0.25),0 24px 22px -14px rgb(var(--lab-sh)/0.72)}
+  /* The wear of the record on the paper, the shade of the open side, and the gloss. */
+  .lbs-sleeve::after{content:"";position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(circle,#0000 0 55%,#ffffff1f 56.5% 58%,#0000 60%),linear-gradient(112deg,#fff0 28%,#ffffff2b 42%,#fff0 53%);
+    box-shadow:inset -12px 0 12px -9px #000000b3,inset 0 0 0 1px #ffffff40,inset 2px 0 0 #ffffff26}
+  .lbs-d-note{position:absolute;right:6px;bottom:-2px;rotate:-3deg}
+
+  /* ── L5: a pile of five cases, seen from the spine ── */
+  .lbs-e{position:relative;width:240px;padding-top:30px}
+  .lbs-e ol{display:grid;margin:0;padding:0;list-style:none;filter:drop-shadow(0 22px 14px rgb(var(--lab-sh)/0.50))}
+  .lbs-e li{position:relative;display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;gap:9px;height:36px;margin-top:2px;padding-right:10px;border-left:11px solid var(--band);border-radius:3px;background:linear-gradient(#fdfaf1,#efe8d6);color:#211c18;
+    box-shadow:0 0 0 1px #00000038,0 3px 3px -1px #0000006b}
+  /* The clear plastic of each case: a bright top edge and a dark bottom edge. */
+  .lbs-e li::after{content:"";position:absolute;inset:0 0 0 -11px;border-radius:inherit;pointer-events:none;background:linear-gradient(#ffffffb3,#fff0 26%,#fff0 70%,#00000024);box-shadow:inset 0 0 0 1.5px #ffffffbf}
+  .lbs-e li:nth-child(1){translate:-4px 0;rotate:-1.6deg}
+  .lbs-e li:nth-child(2){translate:6px 0;rotate:.9deg}
+  .lbs-e li:nth-child(3){translate:-2px 0;rotate:-.5deg}
+  .lbs-e li:nth-child(4){translate:8px 0;rotate:1.3deg}
+  .lbs-e li:nth-child(5){translate:1px 0}
+  .lbs-e .lbs-art{height:100%;aspect-ratio:auto;background:#211c18}
+  .lbs-e b{overflow:hidden;font:500 1.02rem/1 var(--f-hand);white-space:nowrap;text-overflow:ellipsis}
+  .lbs-e small{font:700 .5rem/1 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:#5b5348}
+  .lbs-e-note{position:absolute;right:14px;top:0}
+  .lbs-e-note svg{rotate:52deg;translate:2px 8px}
+
+  /* ── L6: the open case in 3D ── */
+  .lbs-f{display:grid;place-items:center;width:250px;height:220px;perspective:800px}
+  .lbs-open{display:flex;transform:rotateX(42deg) rotateZ(-13deg);transform-style:preserve-3d}
+  .lbs-lid,.lbs-tray{position:relative;width:114px;height:180px;border-radius:5px}
+  /* The lid stands a little open on its hinge. */
+  .lbs-lid{display:grid;align-content:start;gap:3px;padding:8px;background:linear-gradient(100deg,#fdfaf1,#ece5d3);color:#211c18;transform-origin:100% 50%;transform:rotateY(38deg);
+    box-shadow:inset 0 0 0 1.5px #ffffffd9,inset 0 0 0 3px #0000001f,-1px 1px 0 #cfc7b4,-2px 2px 0 #b8af9b,-3px 3px 0 #a1988a,-16px 22px 20px rgb(var(--lab-sh)/0.40)}
+  .lbs-lid::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(112deg,#fff0 30%,#ffffff66 43%,#fff0 52%)}
+  .lbs-lid strong{margin-top:5px;font:var(--w-display) 1.05rem/1 var(--f-display);font-stretch:var(--stretch);text-transform:lowercase}
+  .lbs-lid small{font:700 .5rem/1.3 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:#5b5348}
+  .lbs-lid i{height:1px;margin-top:5px;background:#211c1833}
+  .lbs-tray{background:linear-gradient(100deg,#34302c,#1f1c1a);box-shadow:inset 0 0 0 1.5px #ffffff29,inset 0 0 14px #000000b3,1px 1px 0 #0d0b0a,2px 2px 0 #0d0b0a,3px 3px 0 #0d0b0a,4px 4px 0 #0d0b0a,5px 5px 0 #0d0b0a,-10px 30px 24px rgb(var(--lab-sh)/0.60)}
+  .lbs-tray .lbt{position:absolute;left:50%;top:50%;width:166px;translate:-50% -50%;rotate:90deg;filter:drop-shadow(0 2px 0 #857b68) drop-shadow(0 4px 3px #000000b3)}
+
+  /* ── L7: a flyer in one ink ── */
+  /* The shadow is on the outer box, because the torn edge of the paper cuts a shadow off. */
+  .lbs-g{position:relative;width:214px;rotate:-3deg;filter:drop-shadow(0 1px 1px rgb(var(--lab-sh)/.5)) drop-shadow(0 16px 12px rgb(var(--lab-sh)/.55))}
+  /* Folds in the paper: bands of light and shade. The last points of the shape are the torn edge. */
+  .lbs-g-paper{display:grid;gap:2px;padding:13px 13px 26px;background:linear-gradient(98deg,#ffffff3d 0 22%,#0000 22.5% 47%,#00000014 47.5% 68%,#ffffff2b 68.5% 86%,#0000 86.5%),#f6b31f;color:#211c18;
+    clip-path:polygon(0 0,100% 0,100% 95%,93% 98%,86% 94.5%,78% 99%,70% 95.5%,61% 98.5%,52% 94.5%,44% 99%,35% 95.5%,27% 98.5%,18% 95%,9% 99%,0 96%)}
+  /* The cover in black ink only. The dots are the screen of a cheap print. */
+  .lbs-g-art{position:relative;aspect-ratio:1.18;margin-bottom:9px;background:#211c18 center/cover;filter:grayscale(1) contrast(1.55) brightness(1.08);mix-blend-mode:multiply}
+  .lbs-g-art::after{content:"";position:absolute;inset:0;background:radial-gradient(circle,#fff 28%,#fff0 32%) 0 0/3.5px 3.5px;opacity:.5}
+  .lbs-g small{font:700 .58rem/1.3 var(--f-mono);letter-spacing:.16em;text-transform:uppercase}
+  .lbs-g strong{font:var(--w-display) 2.15rem/.86 var(--f-display);font-stretch:var(--stretch);letter-spacing:var(--track);text-transform:lowercase;overflow-wrap:anywhere}
+  .lbs-g em{margin-top:5px;font:500 1.05rem/1 var(--f-hand);font-style:normal}
+  /* Two strips of paper tape hold it. */
+  .lbs-g::before,.lbs-g::after{content:"";position:absolute;z-index:1;top:-9px;width:54px;height:20px;background:linear-gradient(#fff4,#0000 40%),#f1e6c8d9;clip-path:polygon(0 0,4% 22%,0 44%,4% 66%,0 100%,100% 100%,96% 78%,100% 56%,96% 34%,100% 0)}
+  .lbs-g::before{left:-14px;rotate:-32deg}
+  .lbs-g::after{right:-14px;rotate:30deg}
+
+  /* Night: paper and plastic are a little less bright. */
+  html[data-theme=night] :is(.lbs-a,.lbs-b,.lbs-c,.lbs-d,.lbs-e ol,.lbs-f,.lbs-g-paper){filter:brightness(.9)}
+  html[data-theme=night] .lbs-e ol{filter:brightness(.9) drop-shadow(0 22px 14px #000)}
+</style>

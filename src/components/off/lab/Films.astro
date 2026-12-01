@@ -1,0 +1,375 @@
+---
+// Mocks of the "watching" part of "off the clock". Each mock is one .lab-card. Every class here starts with lbf-.
+import { films } from "../../../lib/feeds";
+
+const list = await films(true);
+const film = list[0];
+// The roll of tickets shows the two films before the last one.
+const [f1 = film, f2 = film] = list.slice(1);
+const day = (iso: string, o: Intl.DateTimeFormatOptions) => new Date(iso + "T00:00Z").toLocaleDateString("en-US", { timeZone: "UTC", ...o }).toLowerCase();
+const stars = (r?: number) => (r ? "★".repeat(Math.floor(r)) + (r % 1 ? "½" : "") : "");
+const when = film ? day(film.watched, { month: "short", day: "numeric" }) : "";
+// The number on a stub is the month and the day of the watch.
+const no = (iso: string) => iso.slice(5).replace("-", "");
+const facts = film ? [film.year, stars(film.rating), film.rewatch && "again"].filter(Boolean).join(" · ") : "";
+const label = film ? `${film.title}, ${film.year}. open the entry on letterboxd` : "";
+// A sign has short rows, so the title breaks between words.
+const rows = (s: string, n: number) => s.split(" ").reduce<string[]>((r, w) => (r.length && `${r.at(-1)} ${w}`.length <= n ? r.splice(-1, 1, `${r.at(-1)} ${w}`) : r.push(w), r), []).slice(0, 3);
+// A letter that a hand put on the sign is never straight. The index gives each letter the same small tilt on every build.
+const tilt = (i: number) => ((i * 7919 + 3) % 5) - 2;
+const STAR = "M10 1.6l2.5 5.5 6 .8-4.4 4.2 1.2 6-5.3-3-5.4 2.9 1.2-5.9L1.5 7.8l6-.7z";
+const full = Math.ceil(film?.rating ?? 0);
+---
+
+<section class="lab-sec sec" id="lab-films">
+  <h2>watching</h2>
+  <svg class="lbf-defs" width="0" height="0" aria-hidden="true">
+    <defs>
+      {/* Chalk: grain eats small holes into the letters. */}
+      <filter id="lbf-chalk" x="-5%" y="-10%" width="110%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="3" result="n"></feTurbulence><feColorMatrix in="n" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -3.2 2.45" result="m"></feColorMatrix><feComposite in="SourceGraphic" in2="m" operator="in"></feComposite></filter>
+      {/* A pen line that a hand drew. */}
+      <filter id="lbf-wob" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="2" seed="5"></feTurbulence><feDisplacementMap in="SourceGraphic" scale="1.7"></feDisplacementMap></filter>
+      <clipPath id="lbf-half"><rect width="10" height="22"></rect></clipPath>
+    </defs>
+  </svg>
+  {
+    film && (
+      <div class="lab-grid">
+        <figure class="lab-card">
+          <div class="lab-stage">
+            <a class="lbf lbf-w1" href={film.link} aria-label={label}>
+              <span class="lbf-w1-print">
+                <i class="lbf-tape" style="--a:-36deg;left:-20px;top:4px" />
+                <i class="lbf-tape" style="--a:38deg;right:-21px;top:3px" />
+                <img src={film.poster} alt={`poster of ${film.title}`} width="600" height="900" loading="lazy" />
+              </span>
+              <span class="lbf-w1-ticket">
+                <span class="lbf-w1-tm">
+                  <small>admit one · {when}</small>
+                  <strong>{film.title}</strong>
+                  <small>{facts}</small>
+                </span>
+                <span class="lbf-w1-ts"><small>no.</small><b>{no(film.watched)}</b></span>
+              </span>
+            </a>
+          </div>
+          <figcaption><b>W1</b>print and ticket<span>the poster as a taped print. the ticket of the first desk lies across it.</span></figcaption>
+        </figure>
+
+        <figure class="lab-card">
+          <div class="lab-stage">
+            <a class="lbf lbf-w2" href={film.link} aria-label={label}>
+              <span class="lbf-w2-sign">
+                <span class="lbf-w2-head">now showing</span>
+                <span class="lbf-w2-board">
+                  {rows(film.title, 12).map((r) => <span class="lbf-w2-row" style={`--n:${Math.max(r.length, 12)}`}>{[...r].map((c, i) => (c === " " ? <i class="lbf-w2-sp" /> : <i style={`--j:${tilt(i + r.length)}`}>{c}</i>))}</span>)}
+                  <span class="lbf-w2-row lbf-w2-sub">{[...`${when} ${stars(film.rating)}`].map((c, i) => (c === " " ? <i class="lbf-w2-sp" /> : <i style={`--j:${tilt(i)}`}>{c}</i>))}</span>
+                </span>
+              </span>
+            </a>
+          </div>
+          <figcaption><b>W2</b>marquee<span>a cinema sign. a hand put each letter on the rails. the bulbs glow at night.</span></figcaption>
+        </figure>
+
+        <figure class="lab-card">
+          <div class="lab-stage">
+            <a class="lbf lbf-w3" href={film.link} aria-label={label}>
+              <span class="lbf-w3-roll">
+                <span><small>admit one</small><strong>{f2.title}</strong></span>
+                <i class="lbf-w3-cap" />
+              </span>
+              <span class="lbf-w3-strip">
+                <span class="lbf-w3-face lbf-w3-t2">
+                  <i>no. {no(f1.watched)}</i>
+                  <span><small>admit one</small><strong>{f1.title}</strong><small>{day(f1.watched, { month: "short", day: "numeric" })} · {f1.year}</small></span>
+                  <i>no. {no(f1.watched)}</i>
+                </span>
+                <span class="lbf-w3-face lbf-w3-t1">
+                  <i>no. {no(film.watched)}</i>
+                  <span><small>admit one</small><strong>{film.title}</strong><small>{when} · {facts}</small></span>
+                  <i>no. {no(film.watched)}</i>
+                </span>
+              </span>
+            </a>
+          </div>
+          <figcaption><b>W3</b>roll of tickets<span>a roll of old cinema tickets. the last film is on the ticket in front, and the films before it are still on the roll.</span></figcaption>
+        </figure>
+
+        <figure class="lab-card">
+          <div class="lab-stage">
+            <a class="lbf lbf-w4" href={film.link} aria-label={label}>
+              <span class="lbf-w4-film">
+                <span class="lbf-w4-cel">{[0, 50, 100].map((y, i) => <i style={`background-image:url('${film.poster}');background-position:50% ${y}%`}><b>{`${12 + i}A`}</b></i>)}</span>
+              </span>
+              <span class="lbf-w4-hold">
+                <span class="lbf-w4-stub">
+                  <small>admit one</small>
+                  <strong>{film.title}</strong>
+                  <small>{when} · {film.year}</small>
+                  <span>{stars(film.rating)}{film.rewatch && " · again"}</span>
+                  <em>no. {no(film.watched)}</em>
+                </span>
+                <svg class="lbf-w4-clip" viewBox="0 0 24 62" aria-hidden="true"><path d="M17 16v29a5 5 0 0 1-10 0V12a8 8 0 0 1 16 0v3"></path><path class="lbf-w4-shine" d="M17 16v29a5 5 0 0 1-10 0V12a8 8 0 0 1 16 0v3"></path></svg>
+              </span>
+            </a>
+          </div>
+          <figcaption><b>W4</b>film strip<span>three frames of 35mm film show the poster. a paper clip holds the torn stub.</span></figcaption>
+        </figure>
+
+        <figure class="lab-card">
+          <div class="lab-stage">
+            <a class="lbf lbf-w5" href={film.link} aria-label={label}>
+              <span class="lbf-w5-page">
+                <span class="lbf-w5-mini"><i class="lbf-tape" style="--a:-5deg;left:8px;top:-11px" /><img src={film.poster} alt={`poster of ${film.title}`} width="600" height="900" loading="lazy" /></span>
+                <b>{day(film.watched, { weekday: "short", month: "short", day: "numeric" })}</b>
+                watched <u>{film.title}</u>{" "}({film.year}){film.rewatch && ", again"}.
+                {
+                  full > 0 && (
+                    <svg class="lbf-w5-stars" viewBox={`0 0 ${full * 21} 22`} width={full * 21} height="22" role="img" aria-label={`${film.rating} stars of 5`}>
+                      {Array.from({ length: full }, (_, i) => (
+                        <g transform={`translate(${i * 21 + 0.5} 1) rotate(${((i * 37) % 13) - 6} 10 10)`}>
+                          <path class="lbf-w5-fill" d={STAR} transform="translate(1.6 1.2)" clip-path={i + 1 > (film.rating ?? 0) ? "url(#lbf-half)" : undefined} />
+                          <path class="lbf-w5-pen" d={STAR} />
+                        </g>
+                      ))}
+                    </svg>
+                  )
+                }
+                {film.like && <span class="lbf-w5-note">one for the list of favourites.</span>}
+                <i class="lbf-w5-ring" />
+              </span>
+            </a>
+          </div>
+          <figcaption><b>W5</b>diary page<span>a page from a notepad: the entry in pen, stars by hand, a small taped poster, a coffee ring.</span></figcaption>
+        </figure>
+
+        <figure class="lab-card">
+          <div class="lab-stage">
+            <a class="lbf lbf-w6" href={film.link} aria-label={label}>
+              <span class="lbf-w6-print"><img src={film.poster} alt={`poster of ${film.title}`} width="600" height="900" loading="lazy" /></span>
+              <span class="lbf-w6-hang">
+                <span class="lbf-w6-stub">
+                  <small>admit one</small>
+                  <small>{when}{film.rewatch && " · again"}</small>
+                  <i class="lbf-w6-bars" />
+                  <em>no. {no(film.watched)}</em>
+                  <b>{film.title}</b>
+                  <small class="lbf-w6-end">{facts}</small>
+                </span>
+                <i class="lbf-pin" />
+              </span>
+            </a>
+          </div>
+          <figcaption><b>W6</b>pinned stub<span>the tall stub of the cabinet, with a barcode and a tear line. it hangs from a pin over the poster.</span></figcaption>
+        </figure>
+
+        <figure class="lab-card">
+          <div class="lab-stage">
+            <a class="lbf lbf-w7" href={film.link} aria-label={label}>
+              <span class="lbf-w7-stick" />
+              <span class="lbf-w7-slate">
+                <span class="lbf-w7-grid">
+                  <span class="lbf-w7-f lbf-w7-title"><small>film</small><b>{film.title}</b></span>
+                  <span class="lbf-w7-f"><small>date</small><b>{when}</b></span>
+                  <span class="lbf-w7-f"><small>take</small><b>{film.rewatch ? "2" : "1"}</b></span>
+                  <span class="lbf-w7-f"><small>year</small><b>{film.year}</b></span>
+                  <span class="lbf-w7-f lbf-w7-wide"><small>verdict</small><b>{stars(film.rating) || "no stars yet"}</b></span>
+                </span>
+              </span>
+              <i class="lbf-w7-hinge" />
+            </a>
+          </div>
+          <figcaption><b>W7</b>clapperboard<span>the slate of a film set. the title, the date, and the stars are in chalk.</span></figcaption>
+        </figure>
+
+        <figure class="lab-card">
+          <div class="lab-stage">
+            <a class="lbf lbf-w8" href={film.link} aria-label={label}>
+              <span class="lbf-w8-tk">
+                <span class="lbf-w8-card">
+                <span class="lbf-w8-pic" style={`background-image:url('${film.poster}')`}><small>admit one</small><strong>{film.title}</strong></span>
+                <span class="lbf-w8-info">
+                  <span><small>watched</small><b>{when}</b></span>
+                  <span><small>year</small><b>{film.year}</b></span>
+                  <span><small>verdict</small><b>{stars(film.rating) || "–"}</b></span>
+                </span>
+                <span class="lbf-w8-code"><i class="lbf-w6-bars" /><em>no. {no(film.watched)}</em></span>
+                <i class="lbf-w8-foil" />
+                </span>
+              </span>
+            </a>
+          </div>
+          <figcaption><b>W8</b>photo ticket<span>one object: the poster is the top of the ticket. a foil strip, a tear line, and a barcode are below it.</span></figcaption>
+        </figure>
+      </div>
+    )
+  }
+</section>
+
+<style is:global>
+  /* Every class starts with lbf-, so the mocks and the page that holds them cannot style each other by accident. */
+  .lbf-defs{position:absolute}
+  /* The three shadow colours: at the edge, near, and far. Night shadows are black. */
+  .lbf{position:relative;display:block;color:#211c18;text-decoration:none;--s1:#4a32146b;--s2:#4a321457;--s3:#4a321433}
+  html[data-theme=night] .lbf{--s1:#000d;--s2:#000b;--s3:#0009}
+  .lbf:focus-visible{border-radius:10px}
+  .lbf small{font:700 .56rem/1.2 var(--f-mono);letter-spacing:.13em;text-transform:uppercase}
+  .lbf img{display:block;width:100%;height:auto;aspect-ratio:2/3;object-fit:cover;background:#2f45d9}
+  /* A strip of paper tape with torn ends. The print under it shows through. */
+  .lbf-tape{position:absolute;z-index:2;width:58px;height:21px;rotate:var(--a,0deg);background:linear-gradient(#ffffff59,#fff0 45%,#0000000f),color-mix(in srgb,var(--sun) 62%,transparent);clip-path:polygon(0 0,4% 22%,0 44%,4% 66%,0 88%,3% 100%,97% 100%,100% 82%,96% 60%,100% 38%,96% 16%,100% 0)}
+  /* A print on photo paper: a white edge, a streak of gloss, and three shadows of three sizes. */
+  :is(.lbf-w1-print,.lbf-w6-print,.lbf-w5-mini){background:#fdfbf4;box-shadow:0 0 0 .5px #00000029,0 1px 1px var(--s1),0 7px 9px -5px var(--s2),0 24px 26px -16px var(--s2)}
+  :is(.lbf-w1-print,.lbf-w6-print)::after{content:"";position:absolute;inset:6px 6px 8px;background:linear-gradient(108deg,#fff0 34%,#ffffff40 46%,#fff0 58%);box-shadow:inset 0 0 0 1px #00000024;pointer-events:none}
+  /* Paper keeps its own colours at night. It is only less bright. */
+  html[data-theme=night] :is(.lbf-w1-print,.lbf-w6-print,.lbf-w5-page,.lbf-w4-stub,.lbf-w6-stub,.lbf-w3-face,.lbf-w8-card){filter:brightness(.9)}
+
+  /* ── W1: the print, and the ticket of the first desk ── */
+  .lbf-w1{width:240px;height:250px}
+  .lbf-w1-print{position:absolute;left:24px;top:8px;width:148px;padding:6px 6px 8px;rotate:-4deg}
+  .lbf-w1-ticket{position:absolute;right:0;bottom:6px;display:flex;width:216px;color:#211c18;rotate:3deg;filter:drop-shadow(0 1px .6px var(--s1)) drop-shadow(0 9px 8px var(--s2)) drop-shadow(0 22px 18px var(--s3))}
+  /* The colour is flat. A streak of light and a darker lower edge say that the paper is not. */
+  .lbf-w1-tm,.lbf-w1-ts{display:grid;gap:6px;align-content:center;padding:14px 14px 13px;background:linear-gradient(102deg,#fff0 28%,#ffffff4d 46%,#fff0 60%),linear-gradient(#ffffff40,#fff0 22%,#0000 72%,#00000021),#f6b31f}
+  .lbf-w1-tm{flex:1;min-width:0;border-radius:10px 0 0 10px;mask:radial-gradient(circle 7px at 100% 0,#0000 97%,#000) top/100% 51% no-repeat,radial-gradient(circle 7px at 100% 100%,#0000 97%,#000) bottom/100% 51% no-repeat}
+  .lbf-w1-ts{justify-items:center;padding-inline:11px;border-left:2px dashed #0007;border-radius:0 10px 10px 0;mask:radial-gradient(circle 7px at 0 0,#0000 97%,#000) top/100% 51% no-repeat,radial-gradient(circle 7px at 0 100%,#0000 97%,#000) bottom/100% 51% no-repeat}
+  .lbf-w1 strong{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;padding-bottom:.08em;font:var(--w-display) 1.45rem/.95 var(--f-display);font-stretch:var(--stretch);letter-spacing:var(--track);text-transform:lowercase}
+  .lbf-w1-ts b{font:700 1rem/1 var(--f-mono);writing-mode:vertical-rl}
+
+  /* ── W2: the marquee ── */
+  .lbf-w2{width:234px;height:216px}
+  /* The box has a lip under it, so it has depth. Its size is a multiple of 13px, the pitch of the bulbs. */
+  .lbf-w2-sign{position:absolute;inset:2px 0 auto;display:grid;grid-template-rows:auto 1fr;height:195px;padding:13px;border-radius:9px;background:linear-gradient(#3a2c21,#241a14);--b:#fffbe6 0 2.2px,#f6b31f 2.6px 3.8px,#0000 4.4px;
+    box-shadow:inset 0 1px 0 #ffffff29,0 1px 0 #120d0a,0 7px 0 #17110d,0 8px 1px #000,0 22px 20px -10px var(--s2),0 36px 30px -18px var(--s3)}
+  /* Two sets of bulbs fill the rim, like the two colours of a chessboard. They blink in turn. */
+  .lbf-w2-sign::before,.lbf-w2-sign::after{content:"";position:absolute;inset:0;padding:13px;border-radius:inherit;pointer-events:none;background:radial-gradient(circle at 6.5px 6.5px,var(--b)) 0 0/26px 26px,radial-gradient(circle at 19.5px 19.5px,var(--b)) 0 0/26px 26px;
+    mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:lbf-blink 1.6s steps(1) infinite}
+  .lbf-w2-sign::after{background-position:13px 0;animation-delay:-.8s}
+  .lbf-w2-head{display:grid;place-items:center;height:32px;border-radius:3px 3px 0 0;background:linear-gradient(#f0603f,#cf3820);color:#fff6dc;font:var(--w-display) 1rem/1 var(--f-display);font-stretch:var(--stretch);letter-spacing:.16em;text-transform:uppercase;text-shadow:0 1px 0 #00000061}
+  /* The white panel has a lamp behind it, and a rail under each row of letters. */
+  .lbf-w2-board{display:grid;align-content:start;padding-top:5px;border-radius:0 0 3px 3px;background:repeating-linear-gradient(#0000 0 30px,#00000033 30px 31px,#ffffffcc 31px 32px) 0 5px,radial-gradient(120% 90% at 50% 40%,#fffef8,#f1e6c8);box-shadow:inset 0 0 0 1px #0000004d,inset 0 3px 6px #00000038}
+  .lbf-w2-row{display:flex;justify-content:center;align-items:end;gap:1.6px;height:32px;padding-bottom:2.5px;color:#191512;font:var(--w-display) min(25px,calc(300px/var(--n)))/1 var(--f-display);font-stretch:var(--stretch);text-transform:uppercase}
+  .lbf-w2-row i{font-style:normal;rotate:calc(var(--j)*.9deg);translate:0 calc(var(--j)*.3px);text-shadow:0 1px 0 #ffffff80}
+  .lbf-w2-row .lbf-w2-sp{width:.34em}
+  .lbf-w2-sub{color:#c8391f;font-size:16px;letter-spacing:.04em}
+  html[data-theme=night] .lbf-w2-sign{outline:1px solid #ffffff1f}
+  html[data-theme=night] .lbf-w2-sign::before,html[data-theme=night] .lbf-w2-sign::after{filter:drop-shadow(0 0 2.5px #ffd36b) drop-shadow(0 0 7px #ffb300)}
+  html[data-theme=night] .lbf-w2-board{box-shadow:inset 0 0 0 1px #0000004d,inset 0 3px 6px #00000038,0 0 26px #ffe9a866}
+  @keyframes lbf-blink{50%{opacity:.3}}
+
+  /* ── W3: the roll of tickets ── */
+  .lbf-w3{width:236px;height:246px;rotate:-2.5deg}
+  /* The roll is a cylinder: dark at its two edges, bright where the light meets it. The next ticket is still on it. */
+  .lbf-w3-roll{position:absolute;z-index:1;left:10px;top:8px;display:grid;place-items:center;width:212px;height:62px;border-radius:10px/31px;color:#fff3d6;background:#d8412a var(--grain);box-shadow:0 2px 2px var(--s1),0 12px 12px -5px var(--s1)}
+  .lbf-w3-roll>span{display:grid;gap:3px;width:150px;padding:6px 0 7px;border-block:1.5px solid #fff3d68c;text-align:center;scale:1 .86}
+  .lbf-w3-roll strong{overflow:hidden;font:var(--w-display) 1.1rem/1 var(--f-display);font-stretch:var(--stretch);letter-spacing:var(--track);text-overflow:ellipsis;text-transform:lowercase;white-space:nowrap}
+  .lbf-w3-roll::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(#2c0903d9,#2c090359 16%,#fff0 34%,#ffffff40 46%,#fff0 58%,#2c09034d 78%,#2c0903e6);pointer-events:none}
+  /* The end of the roll: the rings of paper around a core of card. */
+  .lbf-w3-cap{position:absolute;z-index:1;right:-10px;top:0;width:21px;height:62px;border-radius:50%;background:radial-gradient(ellipse 3.4px 10px at 50% 50%,#2a130c 0 94%,#0000),radial-gradient(ellipse 6px 18px at 50% 50%,#c9a877 0 94%,#0000),repeating-radial-gradient(ellipse 10.5px 31px at 50% 50%,#a12d19 0 8%,#ec6a50 8% 17%);box-shadow:inset -3px 0 4px #00000066,0 0 0 .7px #5a140a,3px 3px 4px var(--s2)}
+  .lbf-w3-strip{position:absolute;inset:0;filter:drop-shadow(0 1px 1px var(--s1)) drop-shadow(0 10px 9px var(--s2))}
+  .lbf-w3-face{position:absolute;left:14px;display:grid;grid-template-columns:24px minmax(0,1fr) 24px;align-items:center;width:208px;height:104px;color:#fff3d6;background:linear-gradient(#ffffff2e,#fff0 30%,#0000 70%,#00000029),var(--grain),#d8412a;
+    mask:radial-gradient(circle 6px at 0 0,#0000 96%,#000) 0 0/51% 51% no-repeat,radial-gradient(circle 6px at 100% 0,#0000 96%,#000) 100% 0/51% 51% no-repeat,radial-gradient(circle 6px at 0 100%,#0000 96%,#000) 0 100%/51% 51% no-repeat,radial-gradient(circle 6px at 100% 100%,#0000 96%,#000) 100% 100%/51% 51% no-repeat}
+  .lbf-w3-face::before{content:"";position:absolute;inset:7px;border:1.5px solid #fff3d68c;border-radius:5px;pointer-events:none}
+  .lbf-w3-face>span{display:grid;gap:5px;align-self:stretch;align-content:center;padding:0 8px;border-inline:1.5px dashed #fff3d666;text-align:center}
+  .lbf-w3-face i{font:700 .56rem/1 var(--f-mono);font-style:normal;letter-spacing:.14em;text-align:center;text-transform:uppercase;writing-mode:vertical-rl;opacity:.9}
+  .lbf-w3-face i:first-child{rotate:180deg}
+  .lbf-w3-face strong{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;padding-bottom:.08em;font:var(--w-display) 1.3rem/.95 var(--f-display);font-stretch:var(--stretch);letter-spacing:var(--track);text-transform:lowercase}
+  /* The upper ticket comes from under the roll, so the roll puts a shadow on it. Only its lower half shows. */
+  .lbf-w3-t2{top:20px;align-items:end;padding-bottom:9px;background-image:linear-gradient(#2c0903d9 50%,#2c090359 58%,#0000 74%),var(--grain)}
+  .lbf-w3-t2>span{align-self:end;align-content:end}
+  .lbf-w3-t2 small:first-child{display:none}
+  .lbf-w3-t1{top:124px;border-top:1.5px dashed #00000066}
+
+  /* ── W4: the film strip and the clipped stub ── */
+  .lbf-w4{width:240px;height:246px}
+  .lbf-w4-film{position:absolute;left:8px;top:10px;rotate:-6deg;filter:drop-shadow(0 1px 1px var(--s1)) drop-shadow(0 12px 10px var(--s2))}
+  /* The mask cuts the two rows of holes, so the card shows through them. */
+  .lbf-w4-cel{position:relative;display:grid;gap:7px;width:124px;padding:9px 17px;background:linear-gradient(90deg,#5a4130,#231812 13%,#1a120e 50%,#231812 87%,#5a4130);
+    mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='124' height='15'%3E%3Cpath fill-rule='evenodd' d='M0 0h124v15H0z M6 4h5a1.5 1.5 0 0 1 1.5 1.5v4a1.5 1.5 0 0 1-1.5 1.5H6a1.5 1.5 0 0 1-1.5-1.5v-4A1.5 1.5 0 0 1 6 4z M113 4h5a1.5 1.5 0 0 1 1.5 1.5v4a1.5 1.5 0 0 1-1.5 1.5h-5a1.5 1.5 0 0 1-1.5-1.5v-4A1.5 1.5 0 0 1 113 4z'/%3E%3C/svg%3E") 0 0/124px 15px}
+  .lbf-w4-cel i{position:relative;display:block;height:64px;border-radius:2px;background:#2f45d9 50%/cover;box-shadow:0 0 0 1px #000,inset 0 0 8px #0006}
+  .lbf-w4-cel b{position:absolute;right:1px;top:100%;color:#f0a13a;font:700 5.5px/7px var(--f-mono);letter-spacing:.12em}
+  .lbf-w4-cel::after{content:"";position:absolute;inset:0;background:linear-gradient(101deg,#fff0 30%,#ffffff2e 44%,#fff0 55%,#fff0 70%,#ffffff14 78%,#fff0 86%);pointer-events:none}
+  .lbf-w4-hold{position:absolute;left:98px;top:6px;width:124px;rotate:5deg;transform-origin:22px 4px;filter:drop-shadow(0 1px 1px var(--s1)) drop-shadow(0 10px 9px var(--s2))}
+  /* The lower edge is where a hand tore the stub from the ticket. */
+  .lbf-w4-stub{display:grid;justify-items:start;gap:8px;padding:34px 13px 24px;color:#b8321b;background:linear-gradient(96deg,#fff0 40%,#ffffff66 52%,#fff0 64%),var(--grain),#f1e3c6;
+    clip-path:polygon(0 0,100% 0,100% 96%,95% 99%,90% 96.5%,84% 100%,78% 97%,71% 99.5%,64% 96%,57% 99%,50% 97%,43% 100%,36% 96.5%,29% 99%,22% 96%,15% 99.5%,8% 97%,3% 100%,0 97%)}
+  .lbf-w4-stub::before{content:"";position:absolute;inset:26px 8px 16px;border:1.5px solid;border-bottom:0;opacity:.55;pointer-events:none}
+  .lbf-w4-stub>*{padding-inline:4px}
+  .lbf-w4-stub strong{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;line-clamp:4;overflow:hidden;padding-bottom:.08em;color:#211c18;font:var(--w-display) 1.3rem/.95 var(--f-display);font-stretch:var(--stretch);letter-spacing:var(--track);text-transform:lowercase}
+  .lbf-w4-stub span{font:700 .78rem/1 var(--f-mono);letter-spacing:.04em}
+  .lbf-w4-stub em{font:600 .68rem/1 var(--f-mono);font-style:normal;letter-spacing:.1em}
+  /* The loop of wire that shows is the front half of a paper clip. The other half is behind the paper. */
+  .lbf-w4-clip{position:absolute;left:11px;top:-11px;width:24px;height:62px;overflow:visible;filter:drop-shadow(1px 2px 1px #00000073)}
+  .lbf-w4-clip path{fill:none;stroke:#9aa1a8;stroke-width:2.5;stroke-linecap:round}
+  .lbf-w4-clip .lbf-w4-shine{stroke:#fff;stroke-width:.8;opacity:.8;translate:-.5px -.3px}
+
+  /* ── W5: the diary page ── */
+  .lbf-w5{width:232px;height:246px;filter:drop-shadow(0 1px 1px var(--s1)) drop-shadow(3px 12px 10px var(--s2))}
+  /* The lines of the page are 22px apart, and so are the lines of the text. The mask is the row of torn holes at the top. */
+  .lbf-w5-page{position:absolute;inset:4px 3px 2px;overflow:hidden;padding:39px 12px 0 39px;rotate:-1.6deg;color:#232b63;font:500 .95rem/22px var(--f-hand);text-transform:lowercase;
+    background:radial-gradient(80px 70px at 100% 100%,#0000001c,#0000 70%),linear-gradient(90deg,#0000 29px,#e4472c80 29px 30.4px,#0000 30.4px),repeating-linear-gradient(#0000 0 21px,#5b86c973 21px 22px) 0 12px,var(--grain),#fbf6e6;
+    mask:radial-gradient(circle 4.2px at 50% 0,#0000 97%,#000) 2px 0/17px 100% repeat-x}
+  .lbf-w5-page>b{display:block;color:#c8391f;font-weight:500}
+  .lbf-w5-page u{text-decoration:underline wavy #e4472c 1.4px;text-underline-offset:3px}
+  .lbf-w5-mini{float:right;position:relative;width:66px;margin:-4px 0 6px 9px;padding:3px 3px 4px;rotate:5deg}
+  .lbf-w5-stars{display:block;height:22px;margin-top:22px;overflow:visible}
+  .lbf-w5-fill{fill:#f6b31f;opacity:.9}
+  .lbf-w5-pen{fill:none;stroke:#232b63;stroke-width:1.5;stroke-linejoin:round;filter:url(#lbf-wob)}
+  .lbf-w5-note{display:block;clear:both}
+  /* The ring that a cup left. One side of it is more wet. */
+  .lbf-w5-ring{position:absolute;left:-26px;bottom:-30px;width:92px;height:92px;border:5px solid;border-color:#8a5a2b47 #8a5a2b21 #8a5a2b36 #8a5a2b4d;border-radius:50%;filter:blur(.7px)}
+
+  /* ── W6: the pinned stub over the poster ── */
+  .lbf-w6{width:240px;height:240px}
+  .lbf-w6-print{position:absolute;left:6px;top:22px;width:136px;padding:6px 6px 8px;rotate:-5deg}
+  .lbf-w6-hang{position:absolute;right:4px;top:6px;width:120px;height:224px;transform-origin:50% 9px;rotate:4deg}
+  /* The stub hangs from the pin, so its lower end is far from the wall and its shadow moves away there. */
+  .lbf-w6-hang::before{content:"";position:absolute;inset:6px 2px -2px;background:var(--s1);filter:blur(6px);transform-origin:50% 3px;rotate:3.5deg;translate:3px 4px}
+  .lbf-w6-stub{position:absolute;inset:0;display:grid;align-content:start;gap:7px;padding:31px 12px 12px;background:linear-gradient(100deg,#fff0 30%,#ffffff57 47%,#fff0 62%),linear-gradient(#ffffff47,#fff0 18%,#0000 80%,#0000001f),var(--grain),#f4a6ba;
+    mask:radial-gradient(circle 7px at 0 62%,#0000 96%,#000) left/51% 100% no-repeat,radial-gradient(circle 7px at 100% 62%,#0000 96%,#000) right/51% 100% no-repeat}
+  .lbf-w6-stub::after{content:"";position:absolute;left:10px;right:10px;top:62%;border-top:2px dashed #00000080}
+  .lbf-w6-bars{display:block;height:27px;background:repeating-linear-gradient(90deg,#211c18 0 2px,#0000 2px 4px,#211c18 4px 5px,#0000 5px 9px,#211c18 9px 12px,#0000 12px 14px);opacity:.85}
+  .lbf-w6-stub em,.lbf-w8-code em{font:600 .72rem/1 var(--f-mono);font-style:normal;letter-spacing:.1em}
+  .lbf-w6-stub b{position:absolute;inset:calc(62% + 11px) 12px auto;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden;padding-bottom:.08em;font:var(--w-display) 1.14rem/.97 var(--f-display);font-stretch:var(--stretch);letter-spacing:var(--track);text-transform:lowercase}
+  .lbf-w6-end{position:absolute;inset:auto 12px 11px}
+  /* The round head of the pin: one point of light, a dark lower side, and a shadow on the paper. */
+  .lbf-pin{position:absolute;left:50%;top:0;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:radial-gradient(circle at 34% 30%,#fff 0 7%,#ff9a85 13%,#e4472c 46%,#8c2212 100%);box-shadow:inset -1px -2px 3px #0000004d,2px 6px 4px #00000073,0 1px 1px #00000066}
+
+  /* ── W7: the clapperboard ── */
+  .lbf-w7{width:236px;height:240px;--bar:repeating-linear-gradient(-58deg,#f4efe2 0 15px,#171412 15px 30px)}
+  /* The stick is open. It turns on the hinge at the left. */
+  .lbf-w7-stick{position:absolute;inset:44px 0 auto;height:24px;border-radius:4px;transform-origin:11px 100%;rotate:-9deg;background:linear-gradient(#ffffff59,#fff0 35%,#0000 62%,#00000073),repeating-linear-gradient(58deg,#f4efe2 0 15px,#171412 15px 30px);box-shadow:inset 0 0 0 1px #00000073,0 6px 7px -3px var(--s2)}
+  .lbf-w7-slate{position:absolute;inset:68px 0 6px;padding:32px 9px 9px;border-radius:4px 4px 8px 8px;background:radial-gradient(90px 50px at 28% 66%,#ffffff12,#0000),radial-gradient(80px 44px at 76% 46%,#ffffff0d,#0000),#1d1a18;
+    box-shadow:inset 0 0 0 2px #38322d,inset 0 -3px 0 2px #0f0d0c,0 5px 0 #0c0a09,0 6px 1px #000,0 20px 20px -10px var(--s2),0 32px 28px -16px var(--s3)}
+  .lbf-w7-slate::before{content:"";position:absolute;inset:0 0 auto;height:24px;border-radius:4px 4px 0 0;background:linear-gradient(#ffffff4d,#fff0 35%,#0000 62%,#00000080),var(--bar);box-shadow:inset 0 0 0 1px #00000073}
+  .lbf-w7-grid{display:grid;grid-template:55px 38px 1fr/1.3fr .75fr 1fr;height:100%;border:1.5px solid #f4efe2a6;border-radius:2px}
+  .lbf-w7-f{display:grid;align-content:start;gap:1px;min-width:0;padding:4px 7px 2px;border:0 solid #f4efe2a6;border-width:0 1.5px 1.5px 0}
+  .lbf-w7-f:nth-child(4),.lbf-w7-title,.lbf-w7-wide{border-right:0}
+  .lbf-w7-title,.lbf-w7-wide{grid-column:1/-1}
+  /* The last row is short, so its label and its stars share one line. */
+  .lbf-w7-wide{display:flex;align-items:center;gap:9px;border-bottom:0}
+  .lbf-w7-f small{color:#f4efe29e;font-size:.48rem}
+  .lbf-w7-f b{overflow:hidden;color:#f8f3e8;font:500 1.08rem/1.1 var(--f-hand);white-space:nowrap;text-overflow:ellipsis;filter:url(#lbf-chalk)}
+  /* A long title takes two lines. */
+  .lbf-w7-title b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;padding-bottom:3px;font-size:1.06rem;line-height:1;white-space:normal;text-transform:lowercase}
+  .lbf-w7-hinge{position:absolute;left:2px;top:54px;width:18px;height:32px;border-radius:3px;background:radial-gradient(circle at 50% 22%,#4d4a46 0 2.4px,#0000 2.8px),radial-gradient(circle at 50% 76%,#4d4a46 0 2.4px,#0000 2.8px),linear-gradient(90deg,#8d8a86,#e2dfd9 42%,#77736e);box-shadow:0 1px 2px #000a,inset 0 0 0 .5px #0006}
+  html[data-theme=night] .lbf-w7-slate{outline:1px solid #ffffff24}
+
+  /* ── W8: the photo ticket ── */
+  .lbf-w8{width:210px;height:250px;perspective:700px}
+  /* The first hard shadow is the edge of the card, so the ticket has a thickness. */
+  .lbf-w8-tk{position:absolute;left:22px;top:4px;width:162px;height:240px;transform:rotateY(-13deg) rotateX(5deg) rotate(2.5deg);filter:drop-shadow(1.6px 1px 0 #b9ad8e) drop-shadow(0 1px 1px var(--s1)) drop-shadow(10px 16px 13px var(--s2))}
+  .lbf-w8-card{position:absolute;inset:0;display:grid;grid-template-rows:148px auto 1fr;overflow:hidden;border-radius:12px;color:#211c18;background:linear-gradient(100deg,#fff0 34%,#ffffff59 48%,#fff0 60%),var(--grain),#fbf5e6;
+    mask:radial-gradient(circle 7px at 0 148px,#0000 96%,#000) left/51% 100% no-repeat,radial-gradient(circle 7px at 100% 148px,#0000 96%,#000) right/51% 100% no-repeat}
+  .lbf-w8-pic{position:relative;display:grid;align-content:end;gap:5px;padding:12px 13px 11px;border-bottom:2px dashed #00000073;background:#2f45d9 50% 12%/cover;color:#fff}
+  .lbf-w8-pic::before{content:"";position:absolute;inset:0;background:linear-gradient(#0000 28%,#000000d1),linear-gradient(104deg,#fff0 30%,#ffffff33 44%,#fff0 56%)}
+  .lbf-w8-pic>*{position:relative}
+  .lbf-w8-pic strong{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;padding-bottom:.08em;font:var(--w-display) 1.42rem/.95 var(--f-display);font-stretch:var(--stretch);letter-spacing:var(--track);text-transform:lowercase;text-shadow:0 1px 3px #000a}
+  .lbf-w8-info{display:grid;grid-template-columns:auto auto 1fr;gap:9px;padding:11px 12px 4px 13px}
+  .lbf-w8-info span{display:grid;gap:3px}
+  .lbf-w8-info small{font-size:.46rem;color:#75695b}
+  .lbf-w8-info b{font:700 .7rem/1 var(--f-mono);white-space:nowrap}
+  .lbf-w8-code{display:grid;gap:5px;align-content:end;padding:4px 24px 12px 13px}
+  .lbf-w8-code .lbf-w6-bars{height:20px}
+  /* The foil strip. Its colours move slowly, like foil that turns in the light. */
+  .lbf-w8-foil{position:absolute;right:9px;top:190px;bottom:11px;width:9px;border-radius:2px;background:linear-gradient(170deg,#ff7ad9,#ffd36b 22%,#7dffc0 44%,#7db8ff 66%,#c98bff 84%,#ff7ad9) 0 0/100% 300%;box-shadow:inset 0 0 0 .5px #0003;animation:lbf-foil 7s linear infinite alternate}
+  @keyframes lbf-foil{to{background-position:0 100%}}
+</style>

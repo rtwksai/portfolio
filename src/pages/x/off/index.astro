@@ -1,0 +1,21 @@
+---
+// The mocks of the "off the clock" section on one page, so that the owner can compare them. The newest is first.
+import Desk from "../../../layouts/Desk.astro";
+import Panel from "../../../components/off/Panel.astro";
+import Shelf from "../../../components/off/Shelf.astro";
+import Board from "../../../components/off/Board.astro";
+---
+
+<Desk title="off the clock · mocks" page="home">
+  <p class="pick">mock c · one panel · <a class="w" href="/x/off/panel">open it alone</a></p>
+  <Panel />
+  <p class="pick sec">mock a · one shelf · <a class="w" href="/x/off/a">open it alone</a></p>
+  <Shelf />
+  <p class="pick sec">mock b · one notice board · <a class="w" href="/x/off/b">open it alone</a></p>
+  <Board />
+</Desk>
+
+<style>
+  /* A label for the owner. It is not part of either mock. */
+  .pick{margin-bottom:1.6em;padding:.7em 1em;border:1.5px dashed var(--hair);border-radius:8px;color:var(--soft);font:500 .8rem/1.4 var(--f-mono);letter-spacing:.04em}
+</style>

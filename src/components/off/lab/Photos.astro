@@ -1,0 +1,262 @@
+---
+// Mocks of the "photos" part of "off the clock". Each mock is one .lab-card. Every class here starts with lbp-.
+// sample: the four photos are drawn until real ones exist. The last one in the list is on top of a stack.
+const PHOTOS = [["after rain", 4, 5], ["the long road", 3, -6], ["window light", 2, 3], ["blue hour", 1, -2]] as const;
+// The contact sheet has six frames, so two of the four scenes show twice.
+const FRAMES = [1, 3, 2, 4, 3, 1];
+---
+
+<section class="lab-sec sec" id="lab-photos">
+  <h2>photos</h2>
+  <div class="lab-grid">
+    <figure class="lab-card">
+      <div class="lab-stage">
+        <button class="lbp-a" type="button" data-lbp="stack" aria-label="a stack of instant photos. press for the next photo">
+          {PHOTOS.map(([name, n, tilt]) => <span class="lbp-pol" style={`--pr:${tilt}deg`}><span><i class={`lbp-ph lbp-s${n}`}></i><em>{name}</em></span></span>)}
+        </button>
+      </div>
+      <figcaption><b>P1</b>instant photos<span>the stack you have now, drawn with depth: thick paper, corners that lift, gloss and grain. a press sends the top one to the back.</span></figcaption>
+    </figure>
+
+    <figure class="lab-card">
+      <div class="lab-stage">
+        <button class="lbp-b" type="button" data-lbp="mark" data-n="6" data-cols="3" aria-label="a contact sheet of six frames. press to mark the next frame" style="--c:0;--r:0">
+          <span class="lbp-sheet">
+            {[0, 1].map((r) => <span class="lbp-film">{[0, 1, 2].map((c) => <i class={`lbp-ph lbp-s${FRAMES[r * 3 + c]}`} data-no={`${r * 3 + c + 11}${c % 2 ? "a" : ""}`}></i>)}</span>)}
+            <svg class="lbp-ring" viewBox="0 0 84 62" aria-hidden="true"><path d="M44 5C20 3 5 15 5 31s17 27 39 26 36-13 35-28S66 6 38 7"></path></svg>
+            <em>roll 11 · print the one in red</em>
+          </span>
+        </button>
+      </div>
+      <figcaption><b>P2</b>contact sheet<span>six frames of one roll on photo paper. a red grease pencil rings the pick. a press moves the ring to the next frame.</span></figcaption>
+    </figure>
+
+    <figure class="lab-card">
+      <div class="lab-stage">
+        <button class="lbp-c" type="button" data-lbp="stack" aria-label="a page of a photo album. press for the next photo">
+          <span class="lbp-page">
+            <span class="lbp-pile" data-pile>
+              {PHOTOS.map(([name, n]) => <span class="lbp-print"><i class={`lbp-ph lbp-s${n}`}></i><em>{name}</em></span>)}
+            </span>
+            <i class="lbp-corner"></i><i class="lbp-corner"></i><i class="lbp-corner"></i><i class="lbp-corner"></i>
+          </span>
+        </button>
+      </div>
+      <figcaption><b>P3</b>album page<span>one print on black album paper, held by four paper corners, with the name in white pen. a press slides the next print in.</span></figcaption>
+    </figure>
+
+    <figure class="lab-card">
+      <div class="lab-stage">
+        <div class="lbp-d" role="img" aria-label={`two strips from a photo booth: ${PHOTOS.map(([name]) => name).join(", ")}`}>
+          <span class="lbp-booth lbp-booth2">{[...PHOTOS].reverse().map(([, n]) => <i class={`lbp-ph lbp-s${n}`}></i>)}<em>oct 2026</em></span>
+          <span class="lbp-booth">{PHOTOS.map(([, n]) => <i class={`lbp-ph lbp-s${n}`}></i>)}<em>nov 2026</em></span>
+          <svg class="lbp-clip" viewBox="0 0 60 58" aria-hidden="true">
+            <defs><linearGradient id="lbp-clip-g" x2="0" y2="1"><stop stop-color="#4a4541"></stop><stop offset=".5" stop-color="#1c1917"></stop><stop offset="1" stop-color="#0a0908"></stop></linearGradient></defs>
+            <path d="M22 26V10a8 8 0 0116 0v16" fill="none" stroke="#cfd2d6" stroke-width="3.2"></path><path d="M22 26V10a8 8 0 0116 0v16" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1"></path>
+            <path d="M6 24h48l5 30H1z" fill="url(#lbp-clip-g)"></path><path d="M7 25.5h46" stroke="#fff" stroke-opacity=".35" stroke-width="1.4"></path>
+          </svg>
+        </div>
+      </div>
+      <figcaption><b>P4</b>booth strips<span>two strips from a photo booth under a binder clip, one for each month. all four photos show at once, so nothing to press.</span></figcaption>
+    </figure>
+
+    <figure class="lab-card">
+      <div class="lab-stage">
+        <button class="lbp-e" type="button" data-lbp="mark" data-n="4" data-cols="2" aria-label="four slides on a light box, with a loupe on one. press to move the loupe to the next slide" data-on="3" style="--c:1;--r:1">
+          <span class="lbp-box">
+            {[...PHOTOS].reverse().map(([name, n], i) => <span class="lbp-slide" style={`--pr:${[-3, 2, 4, -2][i]}deg`}><i class={`lbp-ph lbp-s${n}`}></i><em>{name}</em><b>{i + 1}</b></span>)}
+            <span class="lbp-loupe"><i class="lbp-ph lbp-s4"></i></span>
+          </span>
+        </button>
+      </div>
+      <figcaption><b>P5</b>slides and a loupe<span>four slides on a light box that glows at night. the loupe shows one of them large. a press moves it to the next slide.</span></figcaption>
+    </figure>
+
+    <figure class="lab-card">
+      <div class="lab-stage">
+        <button class="lbp-f" type="button" data-lbp="line" aria-label="three prints on a drying line. press for the next photo">
+          <svg class="lbp-cord" viewBox="0 0 250 44" aria-hidden="true"><path d="M-4 7Q125 40 254 7" stroke="#000" stroke-opacity=".22" stroke-width="3" transform="translate(3 7)"></path><path d="M-4 7Q125 40 254 7" stroke="#8a6a45" stroke-width="2.6"></path><path d="M-4 7Q125 40 254 7" stroke="#d9bb8e" stroke-width="1" stroke-dasharray="3 3"></path></svg>
+          <span class="lbp-row" data-pile>
+            {PHOTOS.map(([name, n]) => <span class="lbp-hang"><i class="lbp-peg"></i><span class="lbp-wet"><i class={`lbp-ph lbp-s${n}`}></i><em>{name}</em></span></span>)}
+          </span>
+        </button>
+      </div>
+      <figcaption><b>P6</b>drying line<span>three prints hang from a cord on wooden pegs and move a little. a press brings the next print onto the line.</span></figcaption>
+    </figure>
+
+    <figure class="lab-card">
+      <div class="lab-stage">
+        <button class="lbp-g" type="button" data-lbp="stack" aria-label="prints in the envelope of a photo lab. press for the next photo">
+          <span class="lbp-pocket" data-pile>
+            {PHOTOS.map(([, n, tilt]) => <span class="lbp-out" style={`--pr:${tilt * 2.2}deg`}><i class={`lbp-ph lbp-s${n}`}></i></span>)}
+          </span>
+          <span class="lbp-env">
+            <b>photo lab</b>
+            <span>roll<em>no. 11</em></span><span>month<em>nov 2026</em></span><span>frames<em>36, most of it sky</em></span><span>finish<em>☑ gloss</em></span>
+          </span>
+        </button>
+      </div>
+      <figcaption><b>P7</b>lab envelope<span>the prints of the month stick out of a paper envelope from the photo lab, with the form filled in by hand. a press pulls the next print to the front.</span></figcaption>
+    </figure>
+  </div>
+</section>
+
+<style is:global>
+  /* The four drawn scenes. A vignette and a grain make each read as a photo and not as a gradient. */
+  .lbp-ph{position:relative;display:block;overflow:hidden}
+  .lbp-ph::after{content:"";position:absolute;inset:0;background:radial-gradient(#0000 50%,#00000052),var(--grain)}
+  .lbp-s1{background:radial-gradient(120% 60% at 30% 122%,#15131f 60%,#0000 61%),linear-gradient(#1c2a6b,#5a4fb0 52%,#f08a5d 76%,#f9d27a)}
+  .lbp-s2{background:linear-gradient(115deg,#0000 38%,#fff3c4d9 38% 60%,#0000 60%),linear-gradient(#c98f62,#b3764c)}
+  .lbp-s3{background:conic-gradient(from 166deg at 50% 58%,#3b3b40 0 28deg,#0000 0),linear-gradient(#0000 58%,#5c9a5b 58%),linear-gradient(#9fd3e8,#eef5dc 58%)}
+  .lbp-s4{background:radial-gradient(circle at 28% 40%,#ffd36b 0,#ffd36b00 13%),radial-gradient(circle at 62% 58%,#ff7a59 0,#ff7a5900 17%),radial-gradient(circle at 78% 28%,#8fd3ff 0,#8fd3ff00 11%),radial-gradient(circle at 44% 76%,#ffd36b99 0,#ffd36b00 9%),#12323a}
+  :is(.lbp-a,.lbp-b,.lbp-c,.lbp-e,.lbp-f,.lbp-g){appearance:none;border:0;padding:0;background:none;color:inherit;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+
+  /* ── P1: a stack of instant photos ── */
+  .lbp-a{display:grid;place-items:center;width:230px;height:240px}
+  .lbp-pol{grid-area:1/1;position:relative;width:168px;rotate:var(--pr);transition:translate .28s ease-out,rotate .28s ease-out}
+  /* Two dark wedges under the bottom corners make them lift off the tray. */
+  .lbp-pol::before,.lbp-pol::after{content:"";position:absolute;z-index:-1;bottom:12px;width:46%;height:20px;box-shadow:0 14px 9px rgb(var(--lab-sh)/0.70)}
+  .lbp-pol::before{left:7px;rotate:-5deg}
+  .lbp-pol::after{right:7px;rotate:5deg}
+  .lbp-pol>span{position:relative;display:block;padding:11px 11px 0;background:linear-gradient(#fffefa,#ece8da);box-shadow:0 0 0 .5px #00000038,0 1px 0 #d6d0c0,0 2px 0 #c2bba9,0 3px 1px #00000047}
+  .lbp-pol .lbp-ph{aspect-ratio:1;box-shadow:inset 0 0 0 1px #00000038}
+  /* The gloss of the picture. */
+  .lbp-pol .lbp-ph::before{content:"";position:absolute;z-index:1;inset:0;background:linear-gradient(120deg,#fff0 28%,#ffffff33 44%,#fff0 56%);box-shadow:inset 0 14px 16px -12px #000c}
+  .lbp-pol em{display:block;color:#211c18;font:500 1.05rem/2.5 var(--f-hand);font-style:normal;text-align:center}
+  .lbp-pol.lbp-fly{translate:62% -8%;rotate:14deg}
+
+  /* ── P2: a contact sheet ── */
+  .lbp-b{width:244px}
+  .lbp-sheet{position:relative;display:grid;gap:7px;padding:13px 13px 9px;background:linear-gradient(#fbf9f2,#ece8dc);rotate:-2deg;box-shadow:0 0 0 .5px #00000038,0 1px 0 #d6d0c0,0 2px 2px #00000047,0 7px 8px -3px rgb(var(--lab-sh)/0.25),0 24px 22px -14px rgb(var(--lab-sh)/0.70)}
+  /* The gloss of the photo paper. */
+  .lbp-sheet::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(112deg,#fff0 30%,#ffffff40 43%,#fff0 54%)}
+  /* A strip of film: black base, and the holes print white. */
+  .lbp-film{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:10px 3px 12px;
+    background:repeating-linear-gradient(90deg,#0000 0 5px,#f1ede2 5px 10px,#0000 10px 14px) 0 2px/100% 5px no-repeat,repeating-linear-gradient(90deg,#0000 0 5px,#f1ede2 5px 10px,#0000 10px 14px) 0 calc(100% - 2px)/100% 5px no-repeat,#12100e}
+  .lbp-film .lbp-ph{aspect-ratio:3/2;overflow:visible}
+  .lbp-film .lbp-ph::before{content:attr(data-no);position:absolute;left:2px;top:100%;color:#e8c86a;font:700 .38rem/1.25 var(--f-mono);letter-spacing:.08em}
+  .lbp-sheet em{color:#c8321f;font:500 .92rem/1.5 var(--f-hand);font-style:normal;text-align:left;rotate:-1deg}
+  /* The ring of the grease pencil. The two custom properties are the column and the row of the frame it marks. */
+  .lbp-ring{position:absolute;z-index:1;left:calc(9px + var(--c)*72px);top:calc(12px + var(--r)*74.3px);width:82px;overflow:visible;transition:left .3s cubic-bezier(.3,.7,.4,1.3),top .3s cubic-bezier(.3,.7,.4,1.3)}
+  .lbp-ring path{fill:none;stroke:#d6311f;stroke-width:3.4;stroke-linecap:round;filter:url(#rough)}
+
+  /* ── P3: a page of an album ── */
+  .lbp-c{width:240px}
+  .lbp-page{position:relative;display:grid;place-items:center;height:228px;padding-bottom:6px;border-radius:3px;background:linear-gradient(100deg,#00000059,#0000 9%),var(--grain),#211e1c;rotate:1.5deg;
+    box-shadow:0 0 0 1px #ffffff14,0 2px 0 #0e0c0b,0 4px 3px #00000059,0 24px 22px -14px rgb(var(--lab-sh)/0.75)}
+  /* The stitches of the binding at the left edge. */
+  .lbp-page::before{content:"";position:absolute;left:12px;top:10px;bottom:10px;border-left:2px dashed #f1e8d94d}
+  .lbp-pile{display:grid;margin-left:10px}
+  .lbp-print{grid-area:1/1;position:relative;width:170px;padding:7px;background:linear-gradient(#fffefa,#eeeadd);box-shadow:0 1px 2px #000000a6,0 8px 10px -4px #000000b3;transition:translate .28s ease-in,opacity .28s}
+  .lbp-print .lbp-ph{aspect-ratio:4/3;box-shadow:inset 0 0 0 1px #00000038}
+  /* The name in white pen, under the print. Only the print on top shows its name. */
+  .lbp-print em{position:absolute;left:0;right:0;top:calc(100% + 9px);color:#f4eee0;font:500 1rem/1 var(--f-hand);font-style:normal;text-align:center;transition:opacity .2s}
+  .lbp-print:not(:last-child) em{opacity:0}
+  /* The print leaves to the right, out from under the corners. */
+  .lbp-print.lbp-fly{translate:70% 0;opacity:0}
+  .lbp-corner{position:absolute;z-index:1;left:calc(50% + 5px);top:calc(50% - 3px);width:24px;height:24px;margin:-12px;background:linear-gradient(135deg,#f3e9cf 0 50%,#0000 50%);translate:var(--x) var(--y);rotate:var(--a);filter:drop-shadow(0 1px 1px #000a)}
+  .lbp-corner:nth-of-type(1){--x:-75px;--y:-55.5px;--a:0deg}
+  .lbp-corner:nth-of-type(2){--x:75px;--y:-55.5px;--a:90deg}
+  .lbp-corner:nth-of-type(3){--x:75px;--y:55.5px;--a:180deg}
+  .lbp-corner:nth-of-type(4){--x:-75px;--y:55.5px;--a:270deg}
+
+  /* ── P4: two strips from a photo booth, under a binder clip ── */
+  .lbp-d{position:relative;width:200px;height:250px}
+  /* The paper bends a little: it is darker at both long edges. */
+  .lbp-booth{position:absolute;left:70px;top:22px;display:grid;gap:5px;width:88px;padding:21px 7px 5px;background:linear-gradient(90deg,#d9d4c6,#fffefa 20%,#fffefa 68%,#dcd7ca);transform-origin:50% 0;rotate:5deg;
+    box-shadow:0 0 0 .5px #00000038,0 1px 0 #cfc8b7,3px 4px 3px #00000047,12px 22px 18px -8px rgb(var(--lab-sh)/0.65)}
+  .lbp-booth .lbp-ph{aspect-ratio:37/22;box-shadow:inset 0 0 0 1px #00000038}
+  .lbp-booth em{color:#5b5348;font:700 .46rem/1.5 var(--f-mono);font-style:normal;letter-spacing:.14em;text-align:center;text-transform:uppercase}
+  .lbp-booth2{left:38px;rotate:-7deg}
+  .lbp-booth2 .lbp-ph{filter:grayscale(1) contrast(1.15)}
+  .lbp-clip{position:absolute;left:68px;top:0;width:62px;rotate:-2deg;filter:drop-shadow(0 2px 1px #00000073) drop-shadow(3px 8px 5px rgb(var(--lab-sh)/0.50))}
+
+  /* ── P5: four slides on a light box, and a loupe ── */
+  .lbp-e{width:240px}
+  /* The light box: a dark metal rim round a sheet of lit white plastic. */
+  .lbp-box{position:relative;display:grid;grid-template-columns:repeat(2,1fr);gap:10px 12px;padding:16px 18px;border-radius:12px;background:radial-gradient(120% 90% at 50% 40%,#fffffb,#f3efdf 60%,#ddd7c3);
+    box-shadow:inset 0 0 0 1px #ffffffb3,inset 0 0 22px #fff,0 0 0 5px #2b2723,0 0 0 6px #4a443e,0 3px 0 6px #0f0d0c,0 26px 22px -10px rgb(var(--lab-sh)/0.70)}
+  html[data-theme=night] .lbp-box{box-shadow:inset 0 0 0 1px #ffffffb3,inset 0 0 22px #fff,0 0 0 5px #2b2723,0 0 0 6px #4a443e,0 3px 0 6px #0f0d0c,0 0 46px 4px #fff4d640}
+  /* A slide: a mount of white plastic with the film in its window. The light comes through the film. */
+  .lbp-slide{position:relative;display:grid;justify-items:center;align-content:center;gap:4px;aspect-ratio:1;border-radius:5px;background:linear-gradient(#fdfcf7,#e6e1d3);rotate:var(--pr);
+    box-shadow:0 0 0 .5px #00000047,inset 0 0 0 1.5px #ffffffcc,0 1px 0 #cdc6b5,0 2px 0 #b5ad9b,0 4px 3px #00000059,0 9px 9px -4px rgb(var(--lab-sh)/0.50)}
+  .lbp-slide .lbp-ph{width:66%;aspect-ratio:3/2;border-radius:2px;filter:saturate(1.25) brightness(1.1);box-shadow:0 0 0 1.5px #00000059,0 0 8px #fff}
+  .lbp-slide em{color:#211c18;font:500 .7rem/1 var(--f-hand);font-style:normal}
+  .lbp-slide b{position:absolute;right:6px;top:5px;color:#c8321f;font:700 .5rem/1 var(--f-mono)}
+  /* The loupe sits on one slide and shows its picture large. The two custom properties are the column and the row of that slide. */
+  .lbp-loupe{position:absolute;z-index:1;left:calc(28px + var(--c)*108px);top:calc(18px + var(--r)*106px);width:76px;aspect-ratio:1;overflow:hidden;border-radius:50%;
+    box-shadow:0 0 0 7px #1c1917,0 0 0 8px #57504a,inset 0 0 12px #000000a6,0 3px 0 8px #0a0908,0 14px 14px 2px rgb(var(--lab-sh)/0.70);transition:left .32s cubic-bezier(.3,.7,.4,1.2),top .32s cubic-bezier(.3,.7,.4,1.2)}
+  .lbp-loupe .lbp-ph{width:100%;height:100%;scale:1.25;filter:saturate(1.25) brightness(1.1)}
+  /* The curve of the lens: a bright arc at the top. */
+  .lbp-loupe::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(60% 40% at 34% 22%,#ffffff8c,#fff0 70%)}
+
+  /* ── P6: three prints on a drying line ── */
+  .lbp-f{position:relative;width:250px;height:176px}
+  .lbp-cord{position:absolute;left:0;top:0;width:100%;overflow:visible}
+  .lbp-cord path{fill:none;stroke-linecap:round}
+  .lbp-row{position:absolute;inset:0}
+  /* Three places on the cord. The middle one hangs lower, where the cord sags. The fourth print waits out of view. */
+  .lbp-hang{position:absolute;left:var(--x);top:var(--y);width:74px;transform-origin:50% 4px;animation:lbp-sway 3.4s ease-in-out infinite alternate;filter:drop-shadow(5px 9px 5px rgb(var(--lab-sh)/0.45))}
+  .lbp-hang:nth-child(1){--x:6px;--y:13px;--from:-5deg;--to:-2deg}
+  .lbp-hang:nth-child(2){--x:88px;--y:24px;--from:.5deg;--to:3.5deg;animation-delay:-1.2s}
+  .lbp-hang:nth-child(3){--x:170px;--y:13px;--from:2deg;--to:5.5deg;animation-delay:-2.3s}
+  .lbp-hang:nth-child(n+4){display:none}
+  .lbp-wet{display:block;padding:6px 6px 0;background:linear-gradient(#fffefa,#ece8da);box-shadow:0 0 0 .5px #00000038}
+  .lbp-wet .lbp-ph{aspect-ratio:1;box-shadow:inset 0 0 0 1px #00000038}
+  .lbp-wet em{display:block;overflow:hidden;color:#211c18;font:500 .56rem/2.4 var(--f-hand);font-style:normal;text-align:center;white-space:nowrap}
+  /* A wooden peg: two tones of wood and the wire of its spring. */
+  .lbp-peg{position:absolute;z-index:1;left:50%;top:-9px;width:10px;height:30px;margin-left:-5px;border-radius:2px 2px 3px 3px;
+    background:linear-gradient(#0000 11px,#8d949a 11px 13.5px,#0000 13.5px),linear-gradient(90deg,#b98a52,#e3bd84 45%,#c79a60 55%,#a57843);box-shadow:0 0 0 .5px #0000004d,1px 2px 2px #00000059}
+  @keyframes lbp-sway{from{rotate:var(--from)}to{rotate:var(--to)}}
+
+  /* ── P7: prints in the envelope of a photo lab ── */
+  .lbp-g{position:relative;width:232px;height:244px}
+  .lbp-pocket{position:absolute;inset:0 0 auto;display:grid;justify-items:center}
+  /* Each print turns about its bottom edge, which is inside the envelope, so the prints fan out. */
+  .lbp-out{grid-area:1/1;width:150px;padding:6px 6px 30px;background:linear-gradient(#fffefa,#ece8da);transform-origin:50% 100%;rotate:var(--pr);box-shadow:0 0 0 .5px #00000038,0 1px 0 #d6d0c0,0 3px 4px #00000059;transition:translate .28s ease-out}
+  .lbp-out .lbp-ph{aspect-ratio:4/3;box-shadow:inset 0 0 0 1px #00000038}
+  .lbp-out.lbp-fly{translate:0 -34%}
+  /* Kraft paper with a printed form. The dark band at the top is the mouth of the envelope. */
+  .lbp-env{position:absolute;inset:auto 6px 0;display:grid;align-content:start;gap:5px;height:152px;padding:16px 16px 12px;border-radius:2px 2px 4px 4px;background:linear-gradient(#00000059,#0000 9px),linear-gradient(100deg,#ffffff24,#0000 40%,#0000001a),var(--grain),#d2b17c;color:#3b2c18;rotate:2deg;text-align:left;
+    box-shadow:0 0 0 .5px #00000052,0 1px 0 #b08f5c,0 2px 0 #9a7b4c,0 4px 3px #00000059,0 26px 22px -14px rgb(var(--lab-sh)/.75)}
+  .lbp-env b{margin-bottom:3px;padding-bottom:5px;border-bottom:1.5px solid;font:var(--w-display) 1.2rem/1 var(--f-display);font-stretch:var(--stretch);letter-spacing:.02em;text-transform:lowercase}
+  .lbp-env span{display:flex;align-items:baseline;gap:8px;border-bottom:1px dotted #3b2c1899;font:700 .54rem/1.5 var(--f-mono);letter-spacing:.14em;text-transform:uppercase}
+  /* What the lab wrote in the form, in blue pen. */
+  .lbp-env em{color:#1d3fa8;font:500 .98rem/1.15 var(--f-hand);font-style:normal;letter-spacing:0;text-transform:none}
+
+  /* Night: paper is a little less bright. The light box keeps its light. */
+  html[data-theme=night] :is(.lbp-a,.lbp-sheet,.lbp-print,.lbp-d,.lbp-row,.lbp-g){filter:brightness(.9)}
+</style>
+
+<script>
+  import { $$, calm, sfx } from "../../../scripts/mix.js";
+
+  // A press shows the next photo. Each mock does it in its own way.
+  $$("[data-lbp]").forEach((b) => {
+    const pile = b.querySelector("[data-pile]") ?? b;
+    b.onclick = () => {
+      const kind = b.dataset.lbp;
+      if (kind === "stack") {
+        // The print on top leaves, then goes to the back of the stack.
+        const top = pile.lastElementChild;
+        if (top.classList.contains("lbp-fly")) return;
+        top.classList.add("lbp-fly");
+        // Reading the layout makes the print come back from where it went.
+        setTimeout(() => { pile.prepend(top); void top.offsetWidth; top.classList.remove("lbp-fly"); }, calm ? 0 : 270);
+      } else if (kind === "line") {
+        // The first print leaves the line, and the one that waits takes the last place.
+        pile.append(pile.firstElementChild);
+      } else {
+        // The mark moves to the next frame, row by row.
+        const on = ((+b.dataset.on || 0) + 1) % +b.dataset.n, cols = +b.dataset.cols;
+        b.dataset.on = on;
+        b.style.setProperty("--c", on % cols);
+        b.style.setProperty("--r", Math.floor(on / cols));
+        // The loupe shows the picture of the slide under it.
+        const lens = b.querySelector(".lbp-loupe i"), under = b.querySelectorAll(".lbp-slide i")[on];
+        if (lens) lens.className = under.className;
+      }
+      sfx("pop");
+    };
+  });
+</script>

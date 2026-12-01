@@ -1,0 +1,96 @@
+---
+// One cassette, with the size ratio of a real one (100 by 64 mm). A mock passes the colour of the shell and, when the label shows the cover, the picture.
+interface Props { id: string; title: string; artist: string; art?: string; shell?: keyof typeof SHELLS; class?: string }
+// For each shell: the top of its face, the bottom of its face, its edge line, and the raised part at the bottom.
+const SHELLS = { ink: ["#48413b", "#221f1c", "#0b0908", "#565049"], ivory: ["#fcf8ee", "#d6cdb8", "#8a806c", "#eee7d6"], smoke: ["#756c63", "#3d3731", "#1a1715", "#857b70"] };
+const { id, title, artist, art, shell = "ink", class: cls } = Astro.props;
+const [top, low, edge, lip] = SHELLS[shell];
+// SVG text does not wrap, so a long name is cut.
+const cut = (s: string, n: number) => (s.length > n ? s.slice(0, n - 1).trimEnd() + "…" : s);
+// Each cassette on a page needs its own names for its gradients.
+const u = (n: string) => `url(#${id}-${n})`;
+const LABEL = "M42 14h316l24 24v134H18V38z";
+---
+
+<svg class:list={["lbt", cls]} viewBox="0 0 400 254" role="img" aria-label={`a cassette: ${title} by ${artist}`}>
+  <defs>
+    <linearGradient id={`${id}-face`} x2="0" y2="1"><stop stop-color={top}></stop><stop offset="1" stop-color={low}></stop></linearGradient>
+    <linearGradient id={`${id}-lip`} x2="0" y2="1"><stop stop-color={lip}></stop><stop offset="1" stop-color={low}></stop></linearGradient>
+    <linearGradient id={`${id}-paper`} x2="0" y2="1"><stop stop-color="#fffcf1"></stop><stop offset="1" stop-color="#eee6d1"></stop></linearGradient>
+    <linearGradient id={`${id}-glass`} x2="0" y2="1"><stop stop-color="#040303"></stop><stop offset="1" stop-color="#25201c"></stop></linearGradient>
+    {/* The rings of the gradient are the layers of wound tape. */}
+    <radialGradient id={`${id}-pack`}><stop offset=".3" stop-color="#120c09"></stop><stop offset=".55" stop-color="#3b281c"></stop><stop offset=".7" stop-color="#22160f"></stop><stop offset=".86" stop-color="#412c1f"></stop><stop offset=".96" stop-color="#2a1b12"></stop><stop offset="1" stop-color="#94694a"></stop></radialGradient>
+    <radialGradient id={`${id}-hub`} cx=".38" cy=".32"><stop stop-color="#fff"></stop><stop offset="1" stop-color="#c9c1b0"></stop></radialGradient>
+    <radialGradient id={`${id}-screw`} cx=".35" cy=".3"><stop stop-color="#f7f4ee"></stop><stop offset=".55" stop-color="#a69f91"></stop><stop offset="1" stop-color="#4f4943"></stop></radialGradient>
+    <radialGradient id={`${id}-hole`} cy=".78"><stop offset=".55" stop-color="#040303"></stop><stop offset="1" stop-color="#3a342e"></stop></radialGradient>
+    {/* A fine grain on the plastic, inside the shape only. */}
+    <filter id={`${id}-grain`}><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="3" result="n"></feTurbulence><feColorMatrix in="n" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .11 0" result="g"></feColorMatrix><feComposite in="g" in2="SourceAlpha" operator="in" result="c"></feComposite><feMerge><feMergeNode in="SourceGraphic"></feMergeNode><feMergeNode in="c"></feMergeNode></feMerge></filter>
+    <clipPath id={`${id}-win`}><rect x="86" y="83" width="228" height="56" rx="28"></rect></clipPath>
+    <clipPath id={`${id}-lab`}><path d={LABEL}></path></clipPath>
+  </defs>
+
+  {/* The shell: a face that is darker at the bottom, a dark edge, and a bright line where the light meets the top. */}
+  <g filter={u("grain")}>
+    <rect width="400" height="254" rx="15" fill={u("face")}></rect>
+    <path d="M70 254l16-58h228l16 58z" fill={u("lip")}></path>
+  </g>
+  <rect x="1" y="1" width="398" height="252" rx="14" fill="none" stroke={edge} stroke-width="2"></rect>
+  <rect x="3.5" y="3.5" width="393" height="247" rx="12" fill="none" stroke="#fff" stroke-opacity=".2" stroke-width="1.5"></rect>
+  <path d="M20 4.5h360M88 197h224" stroke="#fff" stroke-opacity=".34" stroke-width="1.5" stroke-linecap="round"></path>
+  <path d="M86 196l-16 58M314 196l16 58" stroke="#000" stroke-opacity=".38" stroke-width="1.5"></path>
+  {/* The holes for the player, and the felt pad at the edge. */}
+  <circle cx="120" cy="224" r="9.5" fill={u("hole")}></circle><circle cx="280" cy="224" r="9.5" fill={u("hole")}></circle>
+  <rect x="155" y="216" width="14" height="14" rx="3" fill={u("hole")}></rect><rect x="231" y="216" width="14" height="14" rx="3" fill={u("hole")}></rect>
+  <rect x="184" y="241" width="32" height="13" fill="#c7a36b"></rect><rect x="184" y="241" width="32" height="3" fill="#000" opacity=".3"></rect>
+
+  {/* The label sits in a shallow recess, so a dark line shows above it. Its top corners are cut for the screws. */}
+  <path d={LABEL} fill="none" stroke="#000" stroke-opacity=".5" stroke-width="3"></path>
+  <path d={LABEL} fill={u("paper")}></path>
+  {
+    art ? (
+      <image href={art} x="18" y="58" width="364" height="96" preserveAspectRatio="xMidYMid slice" clip-path={u("lab")}></image>
+    ) : (
+      <g><rect x="18" y="72" width="364" height="26" fill="#e4472c"></rect><rect x="18" y="98" width="364" height="26" fill="#f6b31f"></rect><rect x="18" y="124" width="364" height="26" fill="#2f45d9"></rect></g>
+    )
+  }
+  <circle cx="46" cy="42" r="14" fill="#211c18"></circle><text class="lbt-a" x="46" y="48" text-anchor="middle">A</text>
+  <text class="lbt-t" x="70" y="50">{cut(title, 18)}</text>
+  {!art && <path d="M68 60h296" stroke="#211c18" stroke-opacity=".28" stroke-width="1.5"></path>}
+  <text class="lbt-s" x="30" y="167">side a</text><text class="lbt-s" x="370" y="167" text-anchor="end">{cut(artist, 24)}</text>
+
+  {/* The window: a raised frame, dark glass, two packs of tape, and two hubs with a shade under each. */}
+  <rect x="79" y="76" width="242" height="70" rx="35" fill={u("lip")} stroke={edge} stroke-width="1.5"></rect>
+  <rect x="81.5" y="78.5" width="237" height="65" rx="32.5" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="1.2"></rect>
+  <rect x="86" y="83" width="228" height="56" rx="28" fill={u("glass")}></rect>
+  <g clip-path={u("win")}>
+    <circle cx="115" cy="111" r="52" fill={u("pack")}></circle>
+    <circle cx="285" cy="111" r="32" fill={u("pack")}></circle>
+    {[115, 285].map((x) => (
+      <g transform={`translate(${x} 111)`}>
+        <circle cy="2.5" r="22" fill="#000" opacity=".5"></circle>
+        <g class="lbt-hub">
+          <circle r="20" fill={u("hub")}></circle><circle r="12.5" fill="#0b0908"></circle>
+          {[0, 60, 120, 180, 240, 300].map((a) => <rect x="-2.5" y="-14" width="5" height="7" fill="#e6dfd0" transform={`rotate(${a})`}></rect>)}
+        </g>
+      </g>
+    ))}
+    {/* Two streaks of light on the glass, and the shade of the frame at the top. */}
+    <path d="M86 83h84l-34 56H86z" fill="#fff" opacity=".11"></path><path d="M204 83h24l-34 56h-24z" fill="#fff" opacity=".06"></path>
+    <rect x="86" y="83" width="228" height="9" fill="#000" opacity=".4"></rect>
+  </g>
+  <rect x="86" y="83" width="228" height="56" rx="28" fill="none" stroke="#000" stroke-opacity=".65" stroke-width="2"></rect>
+
+  {[[17, 17], [383, 17], [17, 237], [383, 237], [200, 184]].map(([x, y], i) => (
+    <g transform={`translate(${x} ${y}) rotate(${i * 37})`}><circle r="6.5" fill={u("screw")} stroke="#1c1917" stroke-width=".9"></circle><path d="M-3.8 0h7.6M0-3.8v7.6" stroke="#2b2622" stroke-width="1.6"></path></g>
+  ))}
+</svg>
+
+<style is:global>
+  .lbt{display:block;height:auto;overflow:visible}
+  .lbt-t{font:500 30px var(--f-hand);fill:#211c18}
+  .lbt-s{font:700 12.5px var(--f-mono);letter-spacing:.14em;text-transform:uppercase;fill:#5b5348}
+  .lbt-a{font:700 17px var(--f-mono);fill:#fdf8ea}
+  /* The reels turn slowly: the song plays. */
+  .lbt-hub{transform-box:fill-box;transform-origin:center;animation:lbt-spin 6s linear infinite}
+  @keyframes lbt-spin{to{rotate:1turn}}
+</style>

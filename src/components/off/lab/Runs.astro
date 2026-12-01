@@ -1,0 +1,524 @@
+---
+// Mocks of the "running" part of "off the clock". Each mock is one .lab-card. Every class here starts with lbr-.
+import { running } from "../../../lib/feeds";
+
+const run = await running(true);
+const day = (iso: string, o: Intl.DateTimeFormatOptions) => new Date(iso + "T00:00Z").toLocaleDateString("en-US", { timeZone: "UTC", ...o }).toLowerCase();
+const pace = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+const r1 = (n: number) => Math.round(n * 10) / 10;
+
+// f is the share of the best month, from 0 to 1. Every mock draws from this one list.
+const peak = Math.max(...run.months.map((m) => m.km), 1);
+const M = run.months.map((m, i, all) => {
+  const name = day(m.month + "-01", { month: "short" });
+  return { ...m, i, name, f: m.km / peak, now: i === all.length - 1, tip: `${m.km} km in ${name} ${m.month.slice(0, 4)}` };
+});
+const bestI = Math.max(0, M.findIndex((m) => m.km === peak));
+const alt = `${run.total.km} km in ${run.year}. the distance of each month: ${M.map((m) => `${m.name} ${m.km} km`).join(", ")}`;
+const lastRun = run.last ? `${day(run.last.day, { weekday: "short", month: "short", day: "numeric" }).replace(",", "")} · ${run.last.km} km · ${pace(run.last.pace)} /km` : "";
+
+// R3: one pin for each month on the cork.
+const C = M.map((m) => ({ ...m, x: r1(27 + m.i * 16.9), y: r1(176 - m.f * 86) }));
+const thread = C.map((c) => `${c.x},${c.y}`).join(" ");
+
+// R4: a month sits at the hour with its number, so december is at 12.
+const D = M.map((m) => {
+  const a = (+m.month.slice(5) % 12) * 30, t = (a * Math.PI) / 180;
+  return { ...m, a, lx: r1(84.5 * Math.sin(t)), ly: r1(-84.5 * Math.cos(t) + 3.3) };
+});
+
+// R5: the top edge of the front paper follows the months.
+const RX = (i: number) => r1(14 + i * 19.3), RY = (f: number) => r1(154 - f * 76);
+const ridge = `M-8 214V${RY(M[0].f)}${M.map((m) => `L${RX(m.i)} ${RY(m.f)}`).join("")}L248 ${RY(M[11].f)}V214Z`;
+
+// R6: one ribbon for each month.
+const INKS = ["#e4472c", "#f6b31f", "#2f45d9", "#2c8f5e", "#f4a6ba"];
+const Rb = M.map((m) => ({ ...m, x: r1(15 + m.i * 17.6), len: r1(30 + m.f * 112), ink: INKS[m.i % INKS.length] }));
+
+// R7: the corners of each block, in an isometric view. x runs to the lower right, y to the lower left, z up.
+const iso = (x: number, y: number, z = 0) => [r1(40 + (x - y) * 0.866), r1(98 + (x + y) * 0.5 - z)];
+const poly = (...p: number[][]) => p.map((q) => q.join(",")).join(" ");
+const B = M.map((m) => {
+  const x = m.i * 16.6, w = 11, d = 12, h = Math.max(2, m.f * 66);
+  return {
+    ...m,
+    top: poly(iso(x, 0, h), iso(x + w, 0, h), iso(x + w, d, h), iso(x, d, h)),
+    left: poly(iso(x, d, h), iso(x + w, d, h), iso(x + w, d), iso(x, d)),
+    right: poly(iso(x + w, 0, h), iso(x + w, d, h), iso(x + w, d), iso(x + w, 0)),
+    shade: poly(iso(x, d), iso(x + w, d), iso(x + w + 3, d + 5 + h * 0.13), iso(x + 3, d + 5 + h * 0.13)),
+    edge: poly(iso(x, d, h), iso(x, 0, h), iso(x + w, 0, h)),
+    label: iso(x + w / 2 + 1, d + 13),
+    tag: iso(x + w / 2, d / 2, h),
+    // One line for each 10 km, so a tower reads as a stack.
+    tens: Array.from({ length: Math.floor((m.km - 1) / 10) }, (_, k) => { const z = ((k + 1) * 10 / peak) * 66; return poly(iso(x, d, z), iso(x + w, d, z), iso(x + w, 0, z)); }),
+  };
+});
+const ground = [iso(-8, -7), iso(204, -7), iso(204, 32), iso(-8, 32)];
+
+// R8: a bar is a box in pen with a zigzag inside. A small shake makes each bar differ, as a hand does.
+let seed = 7;
+const shake = (by: number) => ((seed = (seed * 16807) % 2147483647) / 2147483647 - 0.5) * by;
+const N = M.map((m) => {
+  const x = 6 + m.i * 16.6, h = Math.max(2.5, m.f * 60), steps = Math.max(1, Math.round(h / 2.4));
+  const zig = Array.from({ length: steps + 1 }, (_, k) => `${r1(x + (k % 2 ? 10 : 0.6) + shake(1.6))},${r1(76 - (k / steps) * h + shake(0.9))}`).join(" ");
+  return { ...m, mid: x + 5.5, zig, box: `M${r1(x + shake(1))} 76.5L${r1(x + shake(1))} ${r1(76 - h)}L${r1(x + 11 + shake(1))} ${r1(76 - h + shake(1))}L${r1(x + 11 + shake(1))} 76.5` };
+});
+---
+
+<section class="lab-sec sec" id="lab-runs">
+  <h2>running</h2>
+
+  {/* Filters and gradients that more than one mock uses. A svg with no size keeps them alive without a box. */}
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <filter id="lbr-crumple" x="0" y="0" width="100%" height="100%">
+        <feTurbulence type="fractalNoise" baseFrequency=".014 .024" numOctaves="4" seed="8" result="n" />
+        <feDiffuseLighting in="n" surfaceScale="7" diffuseConstant="1.08" lighting-color="#fff" result="l"><feDistantLight azimuth="225" elevation="56" /></feDiffuseLighting>
+        <feComposite in="l" in2="SourceAlpha" operator="in" />
+      </filter>
+      <filter id="lbr-corktex" x="0" y="0" width="100%" height="100%">
+        <feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="2" seed="3" result="n" />
+        <feColorMatrix in="n" values="0 0 0 0 .27  0 0 0 0 .15  0 0 0 0 .06  0 0 0 -2.6 1.5" result="dark" />
+        <feColorMatrix in="n" values="0 0 0 0 1  0 0 0 0 .86  0 0 0 0 .62  0 0 0 2.4 -1.5" result="light" />
+        <feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="2" seed="9" result="m" />
+        <feColorMatrix in="m" values="0 0 0 0 .3  0 0 0 0 .16  0 0 0 0 .05  0 0 0 1.4 -.62" result="blot" />
+        <feMerge><feMergeNode in="SourceGraphic" /><feMergeNode in="blot" /><feMergeNode in="light" /><feMergeNode in="dark" /></feMerge>
+        <feComposite in2="SourceAlpha" operator="in" />
+      </filter>
+      <filter id="lbr-grain" x="0" y="0" width="100%" height="100%">
+        <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="2" />
+        <feColorMatrix values="0 0 0 0 .2  0 0 0 0 .13  0 0 0 0 .05  0 0 0 .5 -.12" />
+        <feComposite in2="SourceAlpha" operator="in" />
+      </filter>
+      <filter id="lbr-tear" x="-4%" y="-14%" width="108%" height="128%">
+        <feTurbulence type="fractalNoise" baseFrequency=".075" numOctaves="3" seed="5" result="n" />
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G" result="d" />
+        <feDropShadow in="d" dx="0" dy="-1.5" stdDeviation="2.4" flood-color="#2a1a08" flood-opacity=".38" />
+      </filter>
+      <filter id="lbr-soft" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="1.5" /></filter>
+      <filter id="lbr-drop" x="-20%" y="-20%" width="150%" height="160%"><feDropShadow dx="2" dy="3" stdDeviation="1.7" flood-color="#2a1a08" flood-opacity=".42" /></filter>
+      <filter id="lbr-hang" x="-60%" y="-10%" width="260%" height="130%"><feDropShadow dx="3.5" dy="3" stdDeviation="2" flood-color="#2a1a08" flood-opacity=".34" /></filter>
+      <linearGradient id="lbr-steel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fdfdfd" /><stop offset=".45" stop-color="#aab0b6" /><stop offset="1" stop-color="#63696f" /></linearGradient>
+      <linearGradient id="lbr-wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c08d5b" /><stop offset=".45" stop-color="#a06f41" /><stop offset="1" stop-color="#6c4520" /></linearGradient>
+      <linearGradient id="lbr-ao" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0" /><stop offset="1" stop-color="#000" stop-opacity=".3" /></linearGradient>
+      <radialGradient id="lbr-pinb" cx=".34" cy=".3" r=".8"><stop offset="0" stop-color="#a9b6ff" /><stop offset=".42" stop-color="#2f45d9" /><stop offset="1" stop-color="#141f73" /></radialGradient>
+      <radialGradient id="lbr-pinr" cx=".34" cy=".3" r=".8"><stop offset="0" stop-color="#ffc3b6" /><stop offset=".42" stop-color="#e4472c" /><stop offset="1" stop-color="#7c1d0d" /></radialGradient>
+      <radialGradient id="lbr-pins" cx=".34" cy=".3" r=".8"><stop offset="0" stop-color="#fff3c4" /><stop offset=".42" stop-color="#f6b31f" /><stop offset="1" stop-color="#8f6305" /></radialGradient>
+      <radialGradient id="lbr-gold" cx=".34" cy=".28" r=".85"><stop offset="0" stop-color="#fff8cf" /><stop offset=".5" stop-color="#f0b429" /><stop offset="1" stop-color="#9c6606" /></radialGradient>
+      <radialGradient id="lbr-silver" cx=".34" cy=".28" r=".85"><stop offset="0" stop-color="#fff" /><stop offset=".5" stop-color="#c3c8cc" /><stop offset="1" stop-color="#6f757b" /></radialGradient>
+      <radialGradient id="lbr-dial" cx=".42" cy=".36" r=".75"><stop offset="0" stop-color="#fffefa" /><stop offset=".7" stop-color="#f6f0e0" /><stop offset="1" stop-color="#ddd3bc" /></radialGradient>
+      <linearGradient id="lbr-rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".5" /><stop offset=".6" stop-color="#000" stop-opacity=".08" /><stop offset="1" stop-color="#fff" stop-opacity=".5" /></linearGradient>
+      <pattern id="lbr-rib" width="4" height="2.2" patternUnits="userSpaceOnUse"><rect width="4" height=".9" fill="#000" opacity=".16" /></pattern>
+      <clipPath id="lbr-ridgeclip"><rect width="240" height="206" rx="5" /></clipPath>
+      <clipPath id="lbr-glass"><circle r="97" /></clipPath>
+    </defs>
+  </svg>
+
+  <div class="lab-grid">
+    {/* ── R1: a race bib ── */}
+    <figure class="lab-card">
+      <div class="lab-stage">
+        <div class="lbr-bib lbr-dim" role="img" aria-label={`a race bib. ${alt}`}>
+          <p class="lbr-bib-band"><span>running</span><span>{run.year}</span></p>
+          <b class="lbr-bib-no">{run.total.km}</b>
+          <p class="lbr-bib-sub">km so far{lastRun && <span>last: {lastRun}</span>}</p>
+          <div class="lbr-bib-strip">
+            {M.map((m) => <i class:list={{ "lbr-now": m.now }} style={`--f:${m.f}`} title={m.tip}><em>{m.name[0]}</em></i>)}
+          </div>
+          {
+            [0, 1, 2, 3].map((n) => (
+              <svg class={`lbr-spin lbr-spin${n}`} viewBox="0 0 46 16" aria-hidden="true">
+                <ellipse cx="15" cy="11.6" rx="1.7" ry="1.1" fill="#1a1612" /><ellipse cx="31" cy="11.6" rx="1.7" ry="1.1" fill="#1a1612" />
+                <g fill="none" stroke-linecap="round">
+                  <path d="M6 11.6H15M31 11.6H38" stroke="#79818a" stroke-width="1.7" />
+                  <circle cx="5" cy="8.1" r="3.4" stroke="#8a9198" stroke-width="1.7" />
+                  <path d="M6 4.6H39" stroke="#8a9198" stroke-width="1.7" />
+                  <path d="M6.5 4.1H37" stroke="#fff" stroke-width=".6" opacity=".85" />
+                </g>
+                <rect x="36" y="2" width="9" height="12.2" rx="3.2" fill="url(#lbr-steel)" stroke="#565c62" stroke-width=".6" />
+              </svg>
+            ))
+          }
+        </div>
+      </div>
+      <figcaption><b>R1</b>race bib<span>the total is the bib number. the 12 months are the strip you tear off at the finish.</span></figcaption>
+    </figure>
+
+    {/* ── R2: a track in 3d ── */}
+    <figure class="lab-card">
+      <div class="lab-stage">
+        <div class="lbr-trk lbr-dim" role="img" aria-label={`a running track with one lane for each month. ${alt}`}>
+          <div class="lbr-trk-plane">
+            <div class="lbr-trk-arch"><p><b>{run.total.km}</b><span>km in {run.year}</span></p></div>
+            {
+              M.map((m) => (
+                <div class:list={["lbr-lane", { "lbr-now": m.now }]} style={`--f:${m.f}`} title={m.tip}>
+                  <i></i>
+                  {(m.i === bestI || m.now) && <b>{m.km}</b>}
+                  <em>{m.name[0]}</em>
+                </div>
+              ))
+            }
+          </div>
+        </div>
+      </div>
+      <figcaption><b>R2</b>the track<span>one lane for each month, in 3d. the best month reaches the finish line.</span></figcaption>
+    </figure>
+
+    {/* ── R3: cork, pins, and a thread ── */}
+    <figure class="lab-card">
+      <div class="lab-stage">
+        <svg class="lbr-cork lbr-dim" viewBox="0 0 240 222" role="img" aria-label={`a cork board with a pin for each month and a thread from pin to pin. ${alt}`}>
+          <rect width="240" height="222" rx="5" fill="url(#lbr-wood)" />
+          <rect x=".75" y=".75" width="238.5" height="220.5" rx="4.5" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="1.5" />
+          <rect x="8" y="8" width="224" height="206" rx="1.5" fill="#c79a63" filter="url(#lbr-corktex)" />
+          <path d="M9 214V9H232" fill="none" stroke="#2a1505" stroke-opacity=".5" stroke-width="2.4" />
+          <path d="M231.5 9V213.5H9" fill="none" stroke="#fff" stroke-opacity=".28" />
+          {/* The slip of paper with the total. */}
+          <g transform="rotate(-2.5 90 34)" filter="url(#lbr-drop)">
+            <path d="M16 14h150v40H16z" fill="#fffdf6" />
+            <text x="24" y="46"><tspan class="lbr-cork-no">{run.total.km}</tspan><tspan class="lbr-cork-km" dx="3">km</tspan><tspan class="lbr-cork-yr" dx="6">in {run.year}</tspan></text>
+          </g>
+          <g transform="translate(24 18)"><ellipse cx="3" cy="4.5" rx="5" ry="3" fill="#000" opacity=".34" filter="url(#lbr-soft)" /><circle r="5" fill="url(#lbr-pinr)" /><ellipse cx="-1.6" cy="-1.9" rx="1.5" ry="1.1" fill="#fff" opacity=".8" /></g>
+          {/* A strip of masking tape with the months in pen. */}
+          <g transform="rotate(.7 120 196)">
+            <path d="M15 186h210l-3 4.5 3 4.5-3 4.5 3 4.5H15l3-4.5-3-4.5 3-4.5z" fill="#f6e7b9" fill-opacity=".9" />
+            <path d="M15 186h210" stroke="#fff" stroke-opacity=".6" />
+            {C.map((c) => <text class:list={["lbr-cork-m", { "lbr-now": c.now }]} x={c.x} y="199.5" text-anchor="middle">{c.name[0]}</text>)}
+          </g>
+          {/* The thread, with its shadow on the cork. */}
+          <polyline points={thread} transform="translate(2.5 4.5)" fill="none" stroke="#2a1505" stroke-opacity=".55" stroke-width="2.2" stroke-linejoin="round" filter="url(#lbr-soft)" />
+          <path d={`M${C[11].x} ${C[11].y}q8-1 10-8t-4-9`} fill="none" stroke="#c92f22" stroke-width="2" stroke-linecap="round" />
+          <polyline points={thread} fill="none" stroke="#c92f22" stroke-width="2.1" stroke-linejoin="round" />
+          <polyline points={thread} fill="none" stroke="#ffab9b" stroke-width=".7" stroke-dasharray="1.5 2.3" stroke-linejoin="round" />
+          {
+            C.map((c) => (
+              <g transform={`translate(${c.x} ${c.y})`}>
+                <title>{c.tip}</title>
+                <ellipse cx="3.2" cy="5" rx="5.2" ry="3" fill="#000" opacity=".4" filter="url(#lbr-soft)" />
+                <circle r="5.2" fill={c.now ? "url(#lbr-pins)" : "url(#lbr-pinb)"} />
+                <ellipse cx="-1.7" cy="-2" rx="1.6" ry="1.1" fill="#fff" opacity=".82" />
+              </g>
+            ))
+          }
+          {/* A paper tag on the best month. It goes to the left of the pin when the pin is near the right edge. */}
+          <g transform={`translate(${C[bestI].x > 170 ? C[bestI].x - 60 : C[bestI].x + 7} ${C[bestI].y - 25}) rotate(-5)`} filter="url(#lbr-drop)">
+            <path d="M0 0h54v15H0z" fill="#fffdf6" /><text class="lbr-cork-tag" x="27" y="11" text-anchor="middle">{C[bestI].km} km, best</text>
+          </g>
+        </svg>
+      </div>
+      <figcaption><b>R3</b>cork and thread<span>a pin for each month, and a red thread from pin to pin. the yellow pin is this month.</span></figcaption>
+    </figure>
+
+    {/* ── R4: a stopwatch ── */}
+    <figure class="lab-card">
+      <div class="lab-stage">
+        <div class="lbr-sw lbr-dim" role="img" aria-label={`a stopwatch with the months in place of the hours. ${alt}`}>
+          <i class="lbr-sw-push"></i><i class="lbr-sw-push lbr-sw-push2"></i><i class="lbr-sw-crown"></i>
+          <div class="lbr-sw-case">
+            <svg viewBox="-100 -100 200 200" aria-hidden="true">
+              <circle r="98" fill="url(#lbr-dial)" />
+              {Array.from({ length: 60 }, (_, k) => <path d={k % 5 ? "M0-96.5V-93" : "M0-96.5V-90.5"} stroke="#211c18" stroke-width={k % 5 ? 0.7 : 1.5} transform={`rotate(${k * 6})`} />)}
+              {
+                D.map((m) => (
+                  <g class:list={{ "lbr-now": m.now }}>
+                    <title>{m.tip}</title>
+                    <g transform={`rotate(${m.a})`}>
+                      <path d="M0-46V-76" class="lbr-sw-way" />
+                      <path d={`M0-46V${r1(-46 - Math.max(0.5, m.f * 30))}`} class="lbr-sw-bar" />
+                    </g>
+                    <text class="lbr-sw-m" x={m.lx} y={m.ly} text-anchor="middle">{m.name[0]}</text>
+                  </g>
+                ))
+              }
+              <circle r="38.5" fill="#fffefa" stroke="#211c18" stroke-opacity=".16" />
+              <text class="lbr-sw-yr" y="-17" text-anchor="middle">{run.year}</text>
+              <text class="lbr-sw-no" y="9" text-anchor="middle">{run.total.km}</text>
+              <text class="lbr-sw-yr" y="22" text-anchor="middle">km</text>
+              {/* The hand is a ring around the total, so it never hides the number. Its needle is thin and stops before the letter. */}
+              <g transform={`rotate(${D[11].a})`} filter="url(#lbr-drop)">
+                <circle r="41.5" fill="none" stroke="#e4472c" stroke-width="2.2" />
+                <path d="M0-41.5V-74" stroke="#e4472c" stroke-width="1.4" stroke-linecap="round" /><path d="M-2.7-72.5L0-79.5 2.7-72.5z" fill="#e4472c" />
+              </g>
+              <g clip-path="url(#lbr-glass)">
+                <path d="M-88-36A95 95 0 0 1 30-91 120 120 0 0 0-88-36z" fill="#fff" opacity=".38" />
+                <path d="M70 62A94 94 0 0 1 22 92 110 110 0 0 0 70 62z" fill="#fff" opacity=".22" />
+              </g>
+              <circle r="96.5" fill="none" stroke="url(#lbr-rim)" stroke-width="4" />
+            </svg>
+          </div>
+        </div>
+      </div>
+      <figcaption><b>R4</b>stopwatch<span>the 12 months sit where the 12 hours do. the red hand is on this month.</span></figcaption>
+    </figure>
+
+    {/* ── R5: a ridge of torn paper ── */}
+    <figure class="lab-card">
+      <div class="lab-stage">
+        <div class="lbr-ridge lbr-dim tape">
+          <svg viewBox="0 0 240 206" role="img" aria-label={`a ridge of torn paper, one peak for each month. ${alt}`}>
+            <g clip-path="url(#lbr-ridgeclip)">
+              <rect width="240" height="206" fill="#fdf3dc" />
+              <circle cx="199" cy="44" r="21" fill="#f6b31f" filter="url(#lbr-drop)" />
+              <text x="14" y="42"><tspan class="lbr-ridge-no">{run.total.km}</tspan><tspan class="lbr-ridge-km" dx="3">km</tspan><tspan class="lbr-ridge-yr" dx="7">in {run.year}</tspan></text>
+              {/* A far hill, for depth only. It shows no numbers. */}
+              <g filter="url(#lbr-tear)">
+                <path d="M-8 104C22 74 52 80 90 96S156 60 196 80s40 16 52 8V214H-8z" fill="#fff" transform="translate(0 -1.8)" />
+                <path d="M-8 104C22 74 52 80 90 96S156 60 196 80s40 16 52 8V214H-8z" fill="#f4a6ba" />
+              </g>
+              <g filter="url(#lbr-tear)"><path d={ridge} fill="#fff" transform="translate(0 -2)" /><path d={ridge} fill="#2f45d9" /></g>
+              {/* The flag on the best month, and a dot on this month. */}
+              <g transform={`translate(${RX(bestI)} ${RY(1)})`} filter="url(#lbr-drop)">
+                <path d="M0 2V-24" stroke="#211c18" stroke-width="1.5" stroke-linecap="round" /><path d="M.7-24l14 4.5-14 5z" fill="#e4472c" />
+              </g>
+              <text class="lbr-ridge-tag" x={RX(bestI) + (bestI > 8 ? -6 : 18)} y={RY(1) - 12} text-anchor={bestI > 8 ? "end" : "start"}>{M[bestI].km}, best</text>
+              <circle cx={RX(11)} cy={RY(M[11].f)} r="3.6" fill="#f6b31f" stroke="#211c18" stroke-width="1.3" />
+              {M.map((m) => <circle cx={RX(m.i)} cy={RY(m.f)} r="6" fill="#0000"><title>{m.tip}</title></circle>)}
+              <g filter="url(#lbr-tear)"><path d="M-8 171H248V214H-8z" fill="#fff" transform="translate(0 -1.8)" /><path d="M-8 171H248V214H-8z" fill="#d9bb8e" /></g>
+              {M.map((m) => <text class:list={["lbr-ridge-m", { "lbr-now": m.now }]} x={RX(m.i)} y="193" text-anchor="middle">{m.name[0]}</text>)}
+              <rect width="240" height="206" filter="url(#lbr-grain)" />
+            </g>
+          </svg>
+        </div>
+      </div>
+      <figcaption><b>R5</b>torn paper ridge<span>the months as a ridge of torn paper, with a flag on the best one.</span></figcaption>
+    </figure>
+
+    {/* ── R6: a rack of medals ── */}
+    <figure class="lab-card">
+      <div class="lab-stage">
+        <svg class="lbr-rack" viewBox="0 0 240 238" role="img" aria-label={`a rack with a medal ribbon for each month. ${alt}`}>
+          <g class="lbr-dim">
+            {
+              Rb.map((r) => (
+                <g filter="url(#lbr-hang)" transform={`rotate(${((r.i * 5) % 7 - 3) * 0.45} ${r.x + 6} 12)`}>
+                  <title>{r.tip}</title>
+                  <rect x={r.x} y="12" width="12" height={r.len} fill={r.ink} />
+                  <rect x={r.x + 4.5} y="12" width="3" height={r.len} fill="#fffdf6" opacity=".85" />
+                  <rect x={r.x} y="12" width="12" height={r.len} fill="url(#lbr-rib)" />
+                  <rect x={r.x} y="12" width="12" height={r.len} fill="url(#lbr-ao)" opacity=".55" />
+                  <path d={`M${r.x} ${12 + r.len}h12l-6 6z`} fill={r.ink} /><path d={`M${r.x} ${12 + r.len}h12l-6 6z`} fill="#000" opacity=".22" />
+                  <g transform={`translate(${r.x + 6} ${r1(12 + r.len + 12.5)})`}>
+                    <circle r="9" fill={r.now ? "url(#lbr-silver)" : "url(#lbr-gold)"} stroke={r.now ? "#5d6369" : "#8a5a05"} stroke-width=".8" />
+                    <circle r="6.6" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width=".8" />
+                    <text class:list={["lbr-rack-m", { "lbr-now": r.now }]} y="3.1" text-anchor="middle">{r.name[0]}</text>
+                  </g>
+                </g>
+              ))
+            }
+            {/* The rail, in front of the ribbons that loop over it. */}
+            <rect x="5" y="9" width="230" height="5" rx="2.5" fill="#000" opacity=".3" filter="url(#lbr-soft)" transform="translate(2 6)" />
+            <rect x="5" y="5" width="230" height="13" rx="6.5" fill="url(#lbr-wood)" />
+            <rect x="9" y="7" width="222" height="2" rx="1" fill="#fff" opacity=".35" />
+            {Rb.map((r) => <path d={`M${r.x} 5h12v13h-12z`} fill={r.ink} />)}
+            {Rb.map((r) => <path d={`M${r.x} 5h12v13h-12z`} fill="url(#lbr-ao)" />)}
+            <circle cx="5" cy="11.5" r="5" fill="url(#lbr-gold)" stroke="#8a5a05" stroke-width=".7" /><circle cx="235" cy="11.5" r="5" fill="url(#lbr-gold)" stroke="#8a5a05" stroke-width=".7" />
+          </g>
+          <text class="lbr-rack-tag" x={Rb[bestI].x + 6} y={r1(12 + Rb[bestI].len + 36)} text-anchor="middle">{M[bestI].km}, best</text>
+          <text x="6" y="230"><tspan class="lbr-rack-no">{run.total.km}</tspan><tspan class="lbr-rack-km" dx="3">km</tspan><tspan class="lbr-rack-yr" dx="7">in {run.year}</tspan></text>
+        </svg>
+      </div>
+      <figcaption><b>R6</b>medal rack<span>a ribbon for each month. a longer ribbon is a longer month. this month still has a silver one.</span></figcaption>
+    </figure>
+
+    {/* ── R7: blocks in 3d ── */}
+    <figure class="lab-card">
+      <div class="lab-stage">
+        <svg class="lbr-iso" viewBox="0 0 240 228" role="img" aria-label={`a row of 12 blocks, one for each month. ${alt}`}>
+          <g class="lbr-dim">
+            <polygon points={poly(...ground.map(([x, y]) => [x + 3, y + 9]))} fill="#000" opacity=".3" filter="url(#lbr-soft)" />
+            <polygon points={poly(ground[3], ground[2], [ground[2][0], ground[2][1] + 5], [ground[3][0], ground[3][1] + 5])} fill="#cfc4a8" />
+            <polygon points={poly(ground[2], ground[1], [ground[1][0], ground[1][1] + 5], [ground[2][0], ground[2][1] + 5])} fill="#b3a888" />
+            <polygon points={poly(...ground)} fill="#fffdf6" />
+            {B.map((b) => <polygon points={b.shade} fill="#2a1a08" opacity=".3" filter="url(#lbr-soft)" />)}
+            {B.map((b) => <text class:list={["lbr-iso-m", { "lbr-now": b.now }]} x={b.label[0]} y={b.label[1]} text-anchor="middle">{b.name[0]}</text>)}
+            {
+              B.map((b) => (
+                <g class:list={["lbr-iso-b", { "lbr-now": b.now }]}>
+                  <title>{b.tip}</title>
+                  <polygon class="lbr-iso-l" points={b.left} /><polygon points={b.left} fill="url(#lbr-ao)" />
+                  <polygon class="lbr-iso-r" points={b.right} /><polygon points={b.right} fill="url(#lbr-ao)" />
+                  {b.tens.map((t) => <polyline points={t} fill="none" stroke="#fff" stroke-opacity=".3" stroke-width=".7" />)}
+                  <polygon class="lbr-iso-t" points={b.top} />
+                  <polyline points={b.edge} fill="none" stroke="#fff" stroke-opacity=".55" stroke-width=".9" />
+                </g>
+              ))
+            }
+          </g>
+          <text class="lbr-iso-tag" x={B[bestI].tag[0]} y={B[bestI].tag[1] - 7} text-anchor="middle">{M[bestI].km}</text>
+          <text x="234" y="40" text-anchor="end"><tspan class="lbr-iso-no">{run.total.km}</tspan><tspan class="lbr-iso-km" dx="3">km</tspan></text>
+          <text class="lbr-iso-yr" x="234" y="58" text-anchor="end">in {run.year}</text>
+        </svg>
+      </div>
+      <figcaption><b>R7</b>blocks<span>a tower for each month, in 3d, on a sheet of card. the red tower is this month.</span></figcaption>
+    </figure>
+
+    {/* ── R8: a page of a notebook ── */}
+    <figure class="lab-card">
+      <div class="lab-stage">
+        <div class="lbr-note lbr-dim">
+          <svg class="lbr-note-wire" viewBox="0 0 232 20" aria-hidden="true">
+            {
+              Array.from({ length: 15 }, (_, k) => (
+                <g transform={`translate(${12.4 + k * 14.8} 0)`}>
+                  <ellipse cy="15" rx="2.7" ry="2" fill="#241f1a" />
+                  <path d="M.6 15.5C-4.6 12-4.2 2.5 0 2s4.4 6.5 1.4 10" fill="none" stroke="#7d848b" stroke-width="1.7" stroke-linecap="round" />
+                  <path d="M-2.6 9C-2.8 5-1.4 3.2 0 3" fill="none" stroke="#fff" stroke-width=".6" stroke-linecap="round" opacity=".9" />
+                </g>
+              ))
+            }
+          </svg>
+          <p class="lbr-note-h"><b>{run.total.km} km</b>{" "}in {run.year}</p>
+          <svg class="lbr-note-g" viewBox="0 0 204 94" role="img" aria-label={`bars in pen, one for each month. ${alt}`}>
+            <path d="M1 77.2C40 76.4 120 77.8 203 76.6" class="lbr-note-pen" />
+            {
+              N.map((n) => (
+                <g class:list={{ "lbr-now": n.now }}>
+                  <title>{n.tip}</title>
+                  <polyline points={n.zig} class="lbr-note-pen lbr-note-zig" /><path d={n.box} class="lbr-note-pen" />
+                  <text class="lbr-note-m" x={n.mid} y="90" text-anchor="middle">{n.name[0]}</text>
+                </g>
+              ))
+            }
+            <path d={`M${N[bestI].mid + 12} ${r1(76 - N[bestI].f * 60 - 9)}q-6 0-9 5`} class="lbr-note-pen" />
+            <text class="lbr-note-t" x={N[bestI].mid + 14} y={r1(76 - N[bestI].f * 60 - 6)}>{M[bestI].km}! best</text>
+          </svg>
+          <p class="lbr-note-l">{run.total.runs} runs.{lastRun && ` last one: ${lastRun}`}</p>
+        </div>
+      </div>
+      <figcaption><b>R8</b>notebook page<span>the log as i write it: a page of a spiral notebook, bars in pen, a coffee ring.</span></figcaption>
+    </figure>
+  </div>
+</section>
+
+<style is:global>
+  /* Every class starts with lbr, so these mocks and the page cannot style each other by accident. */
+  /* A real thing keeps its colours at night. It is only a little less bright. */
+  html[data-theme=night] .lbr-dim{filter:brightness(.9)}
+
+  /* ── R1: the bib ── */
+  .lbr-bib{position:relative;width:234px;border-radius:3px;background:#fbfaf3;color:#16130f;rotate:-2deg;box-shadow:0 1px 1px #4a321440,0 9px 12px -7px #4a321499,0 24px 30px -18px #4a321480}
+  /* The creases: a lit surface from a filter, laid over the paper and the print. */
+  .lbr-bib::after{content:"";position:absolute;inset:0;border-radius:inherit;background:#fff;filter:url(#lbr-crumple);mix-blend-mode:multiply;pointer-events:none}
+  .lbr-bib p{margin:0}
+  .lbr-bib-band{display:flex;justify-content:space-between;padding:10px 46px 9px;border-radius:3px 3px 0 0;background:#e4472c;color:#fff;font:700 .62rem/1 var(--f-mono);letter-spacing:.2em;text-transform:uppercase}
+  .lbr-bib-no{display:block;padding-top:9px;font:var(--w-display) 5.7rem/.84 var(--f-display);font-stretch:var(--stretch);letter-spacing:-.02em;text-align:center}
+  .lbr-bib-sub{padding:5px 0 11px;font:700 .6rem/1 var(--f-mono);letter-spacing:.16em;text-align:center;text-transform:uppercase}
+  .lbr-bib-sub span{display:block;margin-top:6px;font-weight:500;font-size:.54rem;letter-spacing:.04em;text-transform:none;opacity:.72}
+  .lbr-bib-strip{display:grid;grid-template-columns:repeat(12,1fr);align-items:end;gap:5px;height:62px;padding:9px 30px 18px;border-top:1.5px dashed #16130f80}
+  .lbr-bib-strip i{position:relative;height:calc(var(--f)*100%);min-height:2px;background:#16130f}
+  .lbr-bib-strip em{position:absolute;top:calc(100% + 3px);left:50%;translate:-50% 0;font:700 .5rem/1 var(--f-mono);font-style:normal}
+  .lbr-bib-strip .lbr-now{background:#e4472c;color:#c8391f}
+  .lbr-spin{position:absolute;z-index:1;width:44px;filter:drop-shadow(1px 2px 1.2px #0000008c)}
+  .lbr-spin0{left:-7px;top:6px;rotate:-24deg}
+  .lbr-spin1{right:-7px;top:6px;rotate:204deg}
+  .lbr-spin2{left:-7px;bottom:8px;rotate:22deg}
+  .lbr-spin3{right:-7px;bottom:8px;rotate:158deg}
+
+  /* ── R2: the track ── */
+  .lbr-trk{position:relative;width:240px;height:240px;perspective:640px;perspective-origin:50% 10%}
+  /* The shade of the slab on the table. */
+  .lbr-trk::before{content:"";position:absolute;inset:auto 2px -4px;height:22px;border-radius:50%;background:radial-gradient(closest-side,#2a1a0880,#0000)}
+  .lbr-trk-plane{position:absolute;inset:auto 2px 12px;display:grid;grid-template-columns:repeat(12,1fr);height:268px;border-inline:9px solid #4f9a63;transform-origin:50% 100%;transform:rotateX(56deg);transform-style:preserve-3d;background-clip:padding-box;
+    background:linear-gradient(#0000 16px,#00000073 16px,#0000 54px),linear-gradient(#00000038,#0000 70%),#c1482c var(--grain)}
+  /* The finish line, and the front face of the slab. */
+  .lbr-trk-plane::before{content:"";position:absolute;inset:0 0 auto;height:16px;background:repeating-conic-gradient(#16130f 0 25%,#fff 0 50%) 0 0/16px 16px}
+  .lbr-trk-plane::after{content:"";position:absolute;inset:100% -9px auto;height:10px;background:linear-gradient(90deg,#2f6a40 9px,#0000 0 calc(100% - 9px),#2f6a40 0),linear-gradient(#8a321c,#5f2010);transform-origin:50% 0;transform:rotateX(-90deg)}
+  .lbr-lane{position:relative;transform-style:preserve-3d;box-shadow:inset 1px 0 #fff,inset -1px 0 #fff}
+  .lbr-lane::before{content:"";position:absolute;inset:auto 0 34px;height:4px;background:#fff}
+  /* The paint of a lane: its length is the distance of the month. */
+  .lbr-lane i{position:absolute;inset:auto 3px 38px;height:calc(var(--f)*(100% - 54px));border-radius:1px;background:var(--grain),linear-gradient(#fff6e2,#ffe7b5)}
+  .lbr-lane.lbr-now i{background:var(--grain),#f6b31f}
+  /* A letter on the ground is drawn tall, as on a road, so it reads from this angle. */
+  .lbr-lane em{position:absolute;inset:auto 0 5px;color:#fff;font:800 14px/1 var(--f-display);font-style:normal;text-align:center;transform-origin:50% 100%;transform:scaleY(1.5)}
+  /* A small sign that stands at the end of the paint. */
+  .lbr-lane b{position:absolute;left:50%;bottom:calc(38px + var(--f)*(100% - 54px));translate:-50% 0;transform-origin:50% 100%;transform:rotateX(-56deg) translateY(-9px);padding:2px 4px;border-radius:3px;background:#fffdf6;color:#16130f;font:700 12px/1 var(--f-mono);box-shadow:0 1px 2px #00000080}
+  .lbr-lane b::after{content:"";position:absolute;left:calc(50% - 1px);top:100%;width:2px;height:9px;background:#16130f}
+  /* The arch at the far end stands up from the ground. */
+  .lbr-trk-arch{position:absolute;inset:auto -3px 100%;height:94px;border-inline:6px solid #2b2622;transform-origin:50% 100%;transform:rotateX(-56deg)}
+  .lbr-trk-arch p{display:flex;align-items:baseline;justify-content:center;gap:8px;margin:0 -6px;padding:7px 0 8px;border-radius:4px;background:linear-gradient(#2f2924,#16130f);color:#fffdf6;box-shadow:0 4px 5px #00000059,inset 0 1px #ffffff40}
+  .lbr-trk-arch b{font:var(--w-display) 2.5rem/.9 var(--f-display);font-stretch:var(--stretch);letter-spacing:var(--track)}
+  .lbr-trk-arch span{color:#f6b31f;font:500 1.25rem/1 var(--f-hand)}
+
+  /* ── R3: the cork board ── */
+  .lbr-cork{display:block;width:240px;height:auto;rotate:-1deg;border-radius:5px;box-shadow:0 1px 1px #4a321440,0 12px 14px -8px #4a3214a6,0 26px 30px -18px #4a321480}
+  .lbr-cork-no{font:var(--w-display) 31px var(--f-display);font-stretch:var(--stretch);letter-spacing:var(--track);fill:#16130f}
+  .lbr-cork-km{font:var(--w-display) 15px var(--f-display);font-stretch:var(--stretch);fill:#16130f}
+  .lbr-cork-yr{font:500 13px var(--f-hand);fill:#5b5348}
+  .lbr-cork-m{font:500 10.5px var(--f-hand);fill:#3a2f25}
+  .lbr-cork-m.lbr-now{fill:#c8391f;font-weight:700}
+  .lbr-cork-tag{font:500 8.8px var(--f-hand);fill:#16130f}
+
+  /* ── R4: the stopwatch ── */
+  .lbr-sw{position:relative;width:212px;height:244px}
+  .lbr-sw-case{position:absolute;inset:32px 0 0;padding:10px;border-radius:50%;
+    background:conic-gradient(from 25deg,#fcfcf9,#9a9fa4 11%,#f4f5f1 24%,#787e84 38%,#eceeea 51%,#8a9095 63%,#fff 76%,#80868b 89%,#fcfcf9);
+    box-shadow:0 1px 1px #00000066,0 13px 15px -8px #4a3214b3,0 30px 32px -20px #4a321499,inset 0 0 0 1px #ffffffbf,inset 0 0 0 2.5px #00000033}
+  .lbr-sw-case svg{display:block;width:100%;height:100%;border-radius:50%;box-shadow:0 0 0 1.5px #4d5257,0 0 0 3px #ffffff80}
+  .lbr-sw-crown{position:absolute;left:50%;top:0;width:28px;height:19px;translate:-50% 0;border-radius:5px 5px 2px 2px;box-shadow:0 1px 1px #00000073,inset 0 1px #ffffffb3;
+    background:repeating-linear-gradient(90deg,#0000 0 2px,#00000038 2px 3px),linear-gradient(90deg,#7d8388,#fafaf7 34%,#b6babd 62%,#666c71)}
+  .lbr-sw-crown::after{content:"";position:absolute;left:calc(50% - 7px);top:100%;width:14px;height:15px;background:linear-gradient(90deg,#666c71,#f1f2ef 42%,#7d8388)}
+  .lbr-sw-push{position:absolute;left:calc(50% - 8px);top:129px;width:16px;height:20px;border-radius:4px 4px 1px 1px;background:linear-gradient(90deg,#70767b,#f6f7f4 40%,#868c91);box-shadow:inset 0 1px #ffffffb3,0 1px 1px #00000059;transform:rotate(-36deg) translateY(-121px)}
+  .lbr-sw-push2{transform:rotate(36deg) translateY(-121px)}
+  .lbr-sw-way{stroke:#211c1817;stroke-width:8.5;stroke-linecap:round}
+  .lbr-sw-bar{stroke:#2f45d9;stroke-width:8.5;stroke-linecap:round}
+  .lbr-now .lbr-sw-bar{stroke:#e4472c}
+  .lbr-sw-m{font:700 9.5px var(--f-mono);fill:#211c18;text-transform:uppercase}
+  .lbr-now .lbr-sw-m{fill:#c8391f}
+  .lbr-sw-no{font:var(--w-display) 27px var(--f-display);font-stretch:var(--stretch);letter-spacing:var(--track);fill:#16130f}
+  .lbr-sw-yr{font:700 7.4px var(--f-mono);letter-spacing:.2em;fill:#5b5348;text-transform:uppercase}
+
+  /* ── R5: the ridge ── */
+  .lbr-ridge{position:relative;width:240px;rotate:1.3deg;border-radius:5px;box-shadow:0 1px 1px #4a321440,0 11px 13px -8px #4a321499,0 26px 30px -18px #4a321480}
+  .lbr-ridge svg{display:block;width:100%;height:auto;border-radius:5px}
+  .lbr-ridge-no{font:var(--w-display) 38px var(--f-display);font-stretch:var(--stretch);letter-spacing:var(--track);fill:#16130f}
+  .lbr-ridge-km{font:var(--w-display) 17px var(--f-display);font-stretch:var(--stretch);fill:#16130f}
+  .lbr-ridge-yr{font:500 14px var(--f-hand);fill:#5b5348}
+  .lbr-ridge-tag{font:500 10px var(--f-hand);fill:#16130f;paint-order:stroke;stroke:#fdf3dc;stroke-width:3;stroke-linejoin:round}
+  .lbr-ridge-m{font:500 11.5px var(--f-hand);fill:#3a2f25}
+  .lbr-ridge-m.lbr-now{fill:#a82b14;font-weight:700}
+
+  /* ── R6: the rack ── */
+  .lbr-rack{display:block;width:240px;height:auto;overflow:visible}
+  .lbr-rack-m{font:800 7.6px var(--f-display);fill:#6b4703;text-transform:uppercase}
+  .lbr-rack-m.lbr-now{fill:#3c4146}
+  .lbr-rack-tag{font:500 10px var(--f-hand);fill:var(--ink)}
+  .lbr-rack-no{font:var(--w-display) 36px var(--f-display);font-stretch:var(--stretch);letter-spacing:var(--track);fill:var(--ink)}
+  .lbr-rack-km{font:var(--w-display) 16px var(--f-display);font-stretch:var(--stretch);fill:var(--ink)}
+  .lbr-rack-yr{font:500 14px var(--f-hand);fill:var(--soft)}
+
+  /* ── R7: the blocks ── */
+  .lbr-iso{display:block;width:240px;height:auto;overflow:visible}
+  .lbr-iso-t{fill:#6f80ff}
+  .lbr-iso-r{fill:#2f45d9}
+  .lbr-iso-l{fill:#1d2c9c}
+  .lbr-now .lbr-iso-t{fill:#ff8a70}
+  .lbr-now .lbr-iso-r{fill:#e4472c}
+  .lbr-now .lbr-iso-l{fill:#a52d14}
+  .lbr-iso-m{font:700 8.4px var(--f-mono);fill:#3a2f25;text-transform:uppercase}
+  .lbr-iso-m.lbr-now{fill:#c8391f}
+  .lbr-iso-tag{font:500 10px var(--f-hand);fill:var(--ink)}
+  .lbr-iso-no{font:var(--w-display) 38px var(--f-display);font-stretch:var(--stretch);letter-spacing:var(--track);fill:var(--ink)}
+  .lbr-iso-km{font:var(--w-display) 17px var(--f-display);font-stretch:var(--stretch);fill:var(--ink)}
+  .lbr-iso-yr{font:500 14px var(--f-hand);fill:var(--soft)}
+
+  /* ── R8: the notebook ── */
+  .lbr-note{position:relative;width:234px;padding:30px 15px 13px;border-radius:2px 2px 4px 12px;color:#1c2b96;rotate:-1.6deg;
+    background:linear-gradient(#0000 16px,#2f45d926 0) 0 12px/100% 17px,linear-gradient(#fffefa,#f9f4e6);box-shadow:0 1px 1px #4a321440,0 2px 0 -1px #e9e1cc,0 4px 0 -2px #dcd2ba,0 12px 14px -8px #4a321499,0 26px 30px -18px #4a321480}
+  /* A ring of coffee, from the cup that stood on the page. */
+  .lbr-note::after{content:"";position:absolute;right:8px;bottom:26px;width:62px;height:62px;border-radius:50%;border:4px solid #8a5524;opacity:.17;filter:blur(.7px);pointer-events:none;
+    mask:conic-gradient(from 40deg,#000 0 62%,#0006 70%,#000 78%,#0003 90%,#000)}
+  .lbr-note-wire{position:absolute;inset:-9px 1px auto;filter:drop-shadow(0 1.5px 1px #00000073)}
+  .lbr-note p{margin:0}
+  .lbr-note-h{isolation:isolate;font:500 1.02rem/17px var(--f-hand)}
+  .lbr-note-h b{position:relative;font-weight:700;font-size:1.5rem}
+  .lbr-note-h b::after{content:"";position:absolute;z-index:-1;inset:auto -4% .02em;height:.5em;background:#f6b31fb3;border-radius:40% 60% 50% 40%/60% 50% 60% 50%;rotate:-1.2deg;filter:url(#rough)}
+  .lbr-note-g{display:block;width:100%;height:auto;margin-top:5px;overflow:visible}
+  .lbr-note-pen{fill:none;stroke:#1c2b96;stroke-width:1.15;stroke-linecap:round;stroke-linejoin:round}
+  .lbr-note-zig{stroke-width:.9;opacity:.85}
+  .lbr-note .lbr-now .lbr-note-pen{stroke:#c8391f}
+  .lbr-note-m{font:500 10px var(--f-hand);fill:#1c2b96}
+  .lbr-note .lbr-now .lbr-note-m{fill:#c8391f;font-weight:700}
+  .lbr-note-t{font:700 10px var(--f-hand);fill:#c8391f}
+  .lbr-note-l{margin-top:3px!important;font:500 .8rem/17px var(--f-hand);text-wrap:balance}
+</style>

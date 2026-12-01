@@ -1,0 +1,49 @@
+---
+// Many mocks of each of the four parts of "off the clock". The owner picks one of each by its code.
+import Desk from "../../../layouts/Desk.astro";
+import Songs from "../../../components/off/lab/Songs.astro";
+import Films from "../../../components/off/lab/Films.astro";
+import Photos from "../../../components/off/lab/Photos.astro";
+import Runs from "../../../components/off/lab/Runs.astro";
+---
+
+<Desk title="off the clock · the lab" description="mocks of each part of off the clock." page="home">
+  <div class="lab">
+    <h1>off the clock<b>.</b><span class="hand">pick one of each</span></h1>
+    <p class="lab-lede">every card is one way to show one part. each card has a code, like <b>L3</b>. tell me one code for each part, and i build the panel from those four.</p>
+    <nav class="lab-nav" aria-label="the four parts">
+      <a class="chip" href="#lab-songs">listening</a><a class="chip" href="#lab-films">watching</a><a class="chip" href="#lab-photos">photos</a><a class="chip" href="#lab-runs">running</a>
+    </nav>
+    <Songs />
+    <Films />
+    <Photos />
+    <Runs />
+  </div>
+</Desk>
+
+<style is:global>
+  /* The frame of the gallery. Each part file draws only what is inside a .lab-stage, with its own class prefix. */
+  /* The colour of the soft shadows, as three numbers: warm brown on paper by day, black at night. Use it as rgb(var(--lab-sh)/.5). */
+  .lab{--lab-sh:74 50 20}
+  html[data-theme=night] .lab{--lab-sh:0 0 0}
+  .lab h1{margin:0 0 .3em;font:var(--w-display) clamp(2.6rem,6vw,4.4rem)/.9 var(--f-display);font-stretch:var(--stretch);letter-spacing:var(--track)}
+  .lab h1 b{color:var(--red)}
+  .lab h1 .hand{margin-left:14px;font-size:1.1rem}
+  .lab-lede{max-width:38em;margin:0 0 1em}
+  .lab-nav{display:flex;flex-wrap:wrap;gap:8px}
+  .lab-nav .chip{text-decoration:none}
+  .lab-sec{margin-top:clamp(44px,6vw,76px)}
+  .lab-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(288px,1fr));gap:16px}
+  /* A card has the colour of a cell of the panel, so a mock shows as it will show there. */
+  .lab-card{display:grid;grid-template-rows:1fr auto;margin:0;overflow:hidden;border-radius:20px;background:color-mix(in srgb,var(--ink) 4%,var(--sheet)) var(--grain);box-shadow:inset 0 0 0 1.5px var(--hair)}
+  html[data-theme=night] .lab-card{background:color-mix(in srgb,#000 22%,var(--sheet)) var(--grain)}
+  .lab-stage{position:relative;display:grid;place-items:center;min-height:300px;padding:28px 12px 22px}
+  .lab-card figcaption{padding:11px 16px 14px;border-top:1.5px dashed var(--hair);font-size:.92rem;line-height:1.35}
+  .lab-card figcaption b{margin-right:.6em;padding:.18em .5em;border-radius:6px;background:var(--ink);color:var(--sheet);font:700 .74rem/1 var(--f-mono);letter-spacing:.06em}
+  .lab-card figcaption span{display:block;margin-top:.4em;color:var(--soft);font-size:.84rem}
+</style>
+
+<script>
+  // A picture that fails to load leaves the drawn stand-in under it in view.
+  document.querySelectorAll<HTMLImageElement>(".lab img").forEach((i) => { const drop = () => i.remove(); i.complete && !i.naturalWidth ? drop() : i.addEventListener("error", drop); });
+</script>
