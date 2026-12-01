@@ -1,0 +1,134 @@
+---
+import { getCollection, type CollectionEntry } from "astro:content";
+import Desk from "../../layouts/Desk.astro";
+import { BASE } from "../../lib/desk";
+
+type Post = CollectionEntry<"log">;
+const posts = (await getCollection("log", (p) => !p.data.draft)).sort((a, b) => +b.data.date - +a.data.date);
+
+// A date in the front matter has no time zone. Read it in UTC, or a build west of Greenwich prints the day before.
+const day = (p: Post, o?: Intl.DateTimeFormatOptions) => p.data.date.toLocaleDateString("en-US", { timeZone: "UTC", month: "short", day: "2-digit", ...o }).replace(",", "").toLowerCase();
+const iso = (p: Post) => p.data.date.toISOString().slice(0, 10);
+const year = (p: Post) => p.data.date.getUTCFullYear();
+const mins = (p: Post) => Math.ceil((p.body ?? "").split(/\s+/).length / 220);
+
+// The newest post leaves the list and gets the blue card. The other posts make one group for each year.
+const [top, ...rest] = posts;
+const years = [...new Set(rest.map(year))].map((y) => ({ y, rows: rest.filter((p) => year(p) === y) }));
+---
+
+<Desk title="writing · rtwksai" description="the long ones: every post, newest first." page="blog">
+  <div class="bx">
+    <header class="bx-head">
+      <h1><em>writing</em><b>.</b><span class="hand">the long ones</span></h1>
+      <p class="bx-lede">
+        {top ? `i write it down here so i stop forgetting it. these are the ones that got long: ${posts.length} ${posts.length === 1 ? "post" : "posts"}, about ${posts.reduce((n, p) => n + mins(p), 0)} minutes of reading, going back to ${year(posts.at(-1)!)}. newest on top.` : "nothing long yet. the first post lands here."}
+      </p>
+    </header>
+
+    {
+      top && (
+        <a class="feat obj up tape" style="--r:-.8deg" href={`${BASE}/blog/${top.id}`}>
+          <span class="stamp">newest</span>
+          <span class="meta"><time datetime={iso(top)}>{day(top, { year: "numeric" })}</time> · {mins(top)} min</span>
+          <strong>{top.data.title}</strong>
+          <span class="desc">{top.data.description}</span>
+          <span class="bx-tags">{top.data.tags.map((t) => <i class="chip">{t}</i>)}</span>
+        </a>
+      )
+    }
+
+    <div class="bx-list">
+      {
+        years.map(({ y, rows }) => (
+          <section class="bx-year">
+            <h2>{y}</h2>
+            <ol class="posts">
+              {rows.map((p) => (
+                <li>
+                  <a href={`${BASE}/blog/${p.id}`}>
+                    <time datetime={iso(p)}>{day(p)}</time>
+                    <span><b>{p.data.title}</b><small>{p.data.description}</small></span>
+                    <i>{mins(p)} min</i>
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </section>
+        ))
+      }
+      <p class="fine bx-end">{top && "that is every post so far. "}new ones land in the <a class="w" href="/rss.xml">rss feed</a>.</p>
+    </div>
+
+    <aside class="bx-side">
+      <div class="bx-card obj tape" style="--r:1.8deg">
+        <h2>want something shorter?</h2>
+        <p class="fine">the small things i learn come out on a paper tape, a line or two at a time.</p>
+        <a class="key" style="--c:var(--sun);--on:var(--on-sun)" href={`${BASE}/til`}><span>learn one small thing</span></a>
+      </div>
+    </aside>
+  </div>
+</Desk>
+
+<style is:global>
+  /* Every selector starts with a class of this page, so nothing leaks into the kit. */
+  /* Two columns for the heading, the card, and the note. The rows below take the full width. The note is last in the source, so a phone shows it last. */
+  .bx{display:grid;grid-template-columns:minmax(0,7fr) minmax(270px,4fr);column-gap:clamp(30px,6vw,88px);padding-top:clamp(6px,2vw,26px)}
+  .bx-head,.bx .feat{grid-column:1}
+  .bx-list{grid-area:3/1/auto/-1}
+  .bx-side{grid-area:1/2/span 2}
+
+  .bx h1{isolation:isolate;margin:0 0 .34em;font:var(--w-display) clamp(3.4rem,8.4vw,6.6rem)/.86 var(--f-display);font-stretch:var(--stretch);letter-spacing:var(--track)}
+  .bx h1 em{position:relative;font-style:normal}
+  /* A stroke of highlighter under the word. */
+  .bx h1 em::after{content:"";position:absolute;z-index:-1;left:-3%;right:-3%;bottom:.04em;height:.3em;background:var(--sun);border-radius:40% 60% 50% 40%/60% 50% 60% 50%;rotate:-1.2deg;filter:url(#rough)}
+  .bx h1 b{color:var(--red)}
+  .bx h1 .hand{margin-left:16px;font-size:1.2rem}
+  .bx-lede{max-width:33em;margin:0 0 clamp(34px,4.6vw,54px);font-size:clamp(1.12rem,1.65vw,1.36rem);line-height:1.48}
+
+  /* The card at full size: more room, a larger title, and the tags of the post. */
+  .bx .feat{padding:clamp(26px,3.4vw,40px) clamp(22px,3.4vw,40px) clamp(24px,3vw,34px)}
+  .bx .feat :is(.meta,strong,.desc){text-transform:lowercase}
+  .bx .feat strong{font-size:clamp(1.9rem,3.7vw,3.1rem)}
+  .bx .feat .desc{font-size:1.1rem;line-height:1.45}
+  .bx .stamp{right:26px;top:-28px;width:82px;height:82px}
+  .bx-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:1.4em}
+  .bx-tags .chip{color:inherit;font-style:normal}
+
+  /* One group for each year. The year stays in view while its rows scroll past. */
+  .bx-year{display:grid;grid-template-columns:max-content minmax(0,1fr);column-gap:clamp(18px,3vw,40px);margin-top:clamp(40px,5.4vw,66px);border-top:1.5px dashed var(--hair)}
+  /* The baseline puts the year on the line of the first title, whatever the size of the numeral. */
+  .bx-year h2{position:sticky;top:12px;align-self:baseline;display:block;margin:0;font:var(--w-display) clamp(1.9rem,3.2vw,2.7rem)/1 var(--f-display);font-stretch:var(--stretch);letter-spacing:var(--track)}
+  .bx-year .posts{margin:0}
+  .bx-year .posts a{padding-block:18px}
+  .bx-year .posts span{text-transform:lowercase}
+  .bx-year small{display:block;margin-top:.4em;color:var(--soft);font:400 .98rem/1.45 var(--f-body);font-stretch:100%;letter-spacing:0}
+  .bx-end{margin-top:1.5em}
+  /* The padding makes the link a 40px target and moves no text. */
+  .bx-end a{padding-block:12px}
+
+  /* A paper note in the side column: the short way to the small entries. */
+  .bx-side{place-self:center;width:min(100%,320px)}
+  .bx-card{position:relative;display:grid;justify-items:start;gap:14px;padding:32px 24px 26px;background:var(--raise);border-radius:4px 4px 14px 14px;box-shadow:var(--shadow)}
+  .bx-card h2{display:block;margin:0;font-size:1.7rem}
+
+  html[data-theme=night] .bx .feat{box-shadow:var(--shadow),0 0 46px -14px var(--blue)}
+
+  @media (max-width:880px){
+    .bx{grid-template-columns:minmax(0,1fr)}
+    .bx-list,.bx-side{grid-area:auto}
+    .bx-side{margin-top:54px}
+  }
+  @media (max-width:560px){
+    .bx h1 .hand{font-size:1.05rem}
+    .bx .stamp{right:12px;top:-24px;width:74px;height:74px;font-size:.92rem}
+    .bx-year{grid-template-columns:minmax(0,1fr);padding-top:14px}
+    .bx-year h2{position:static}
+    /* A narrow row puts the date and the read time on one line, and gives the title the full width. */
+    .bx-year .posts a{grid-template-columns:max-content minmax(0,1fr);gap:10px 8px}
+    .bx-year .posts span{grid-area:2/1/auto/-1}
+    .bx-year .posts i{display:block;grid-area:1/2}
+    .bx-year .posts i::before{content:"· "}
+    .bx-side{margin-bottom:10px}
+  }
+</style>

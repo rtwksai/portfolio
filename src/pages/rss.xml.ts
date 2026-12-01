@@ -8,7 +8,7 @@ export async function GET(context: APIContext) {
   );
 
   return rss({
-    title: "rtwksai — log",
+    title: "rtwksai — blog",
     description: "Sai Rithwik M on distributed systems, payments, and taking things apart.",
     site: context.site!,
     items: posts.map((p) => ({
@@ -16,7 +16,7 @@ export async function GET(context: APIContext) {
       description: p.data.description,
       pubDate: p.data.date,
       categories: p.data.tags,
-      link: `/log/${p.id}/`,
+      link: `/blog/${p.id}/`,
     })),
     customData: "<language>en</language>",
   });

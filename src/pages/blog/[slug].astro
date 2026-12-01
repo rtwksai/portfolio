@@ -1,0 +1,172 @@
+---
+import type { InferGetStaticPropsType } from "astro";
+import { getCollection, render } from "astro:content";
+import Desk from "../../layouts/Desk.astro";
+import { BASE } from "../../lib/desk";
+
+export async function getStaticPaths() {
+  const posts = (await getCollection("log", (p) => !p.data.draft)).sort((a, b) => +a.data.date - +b.data.date);
+  return posts.map((post, i) => ({ params: { slug: post.id }, props: { post, prev: posts[i - 1], next: posts[i + 1] } }));
+}
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+
+const { post, prev, next } = Astro.props;
+const { headings } = await render(post);
+const toc = headings.filter((h) => h.depth === 2);
+const mins = Math.ceil((post.body ?? "").split(/\s+/).length / 220);
+// A date in the front matter has no time zone. Read it in UTC, or a build west of Greenwich prints the day before.
+const date = post.data.date.toLocaleDateString("en-GB", { timeZone: "UTC", day: "numeric", month: "long", year: "numeric" });
+// A keycap has room for the part of a title before the colon.
+const short = (p: typeof post) => p.data.title.split(":")[0].toLowerCase();
+
+// ponytail: a string pass on the stored HTML does the work of a rehype plugin, because the Astro config is outside this page.
+// It skips the step of render() that resolves an image in src/, so a post must keep its images in public/.
+if (post.rendered?.metadata?.imagePaths?.length) throw new Error(`${post.id}: this page cannot resolve an image in src/. Put the image in public/.`);
+// Markup, entities, and spaces differ between an alt attribute and a paragraph. The letters do not.
+const letters = (s: string) => s.replace(/&#?\w+;|<[^>]+>|[^\p{L}\p{N}]+/gu, "");
+const body = (post.rendered?.html ?? "")
+  .replace(/<p>(<img [^>]*alt="([^"]*)"[^>]*>)<\/p>/g, '<figure class="tape">$1<figcaption>$2</figcaption></figure>')
+  // The posts repeat the alt text as a paragraph after each image. The caption says it once.
+  .replace(/(<figcaption>([^<]*)<\/figcaption><\/figure>)\s*<p>(.*?)<\/p>/gs, (all, fig, cap, p) => (letters(cap) === letters(p) ? fig : all))
+  // The wrapper holds the language label and the copy button, because the block itself scrolls sideways.
+  .replace(/<pre [^>]*data-language="([^"]*)".*?<\/pre>/gs, '<div class="code" data-lang="$1">$&</div>');
+---
+
+<Desk title={`${post.data.title} · rtwksai`} description={post.data.description} page="blog" published={post.data.date}>
+  <article class="post">
+    <a class="back w" href={`${BASE}/blog`}>← all writing</a>
+    <p class="p-meta">
+      <time datetime={post.data.date.toISOString().slice(0, 10)}>{date}</time>
+      <span>{mins} min</span>
+      {post.data.tags.map((t) => <span class="chip">{t}</span>)}
+    </p>
+    <h1 class="p-title">{post.data.title}</h1>
+    <p class="p-desc">{post.data.description}</p>
+
+    <div class="p-cols">
+      <div class="p-body" set:html={body} />
+      {
+        toc.length > 0 && (
+          <aside class="p-rail">
+            <nav class="toc tape" aria-label="in this post">
+              <b>in this post</b>
+              <ol>{toc.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
+            </nav>
+          </aside>
+        )
+      }
+    </div>
+
+    <div class="p-end">
+      <span class="hand">that's the whole post.</span>
+      {next && <a class="key" style="--c:var(--blue);--on:var(--on-blue)" href={`${BASE}/blog/${next.id}`}><span>next: {short(next)}</span></a>}
+      {prev && <a class="key" style="--c:var(--sun);--on:var(--on-sun)" href={`${BASE}/blog/${prev.id}`}><span>previous: {short(prev)}</span></a>}
+      <a class="key" style="--c:var(--leaf);--on:var(--on-leaf)" href={`${BASE}/guestbook`}><span>say hi in the garden</span></a>
+    </div>
+  </article>
+</Desk>
+
+<script>
+  import { $$, el, sfx } from "../../scripts/mix.js";
+
+  // The slip marks the last heading that passed the top third of the window.
+  // A short last section never gets that high, so the end of the page marks it.
+  const heads = $$(".post .p-body h2"), links = $$(".post .toc a");
+  const mark = () => {
+    const cur = innerHeight + scrollY > document.documentElement.scrollHeight - 2 ? heads.at(-1) : heads.findLast((h) => h.getBoundingClientRect().top < innerHeight * 0.3);
+    links.forEach((a, i) => (heads[i] === cur ? a.setAttribute("aria-current", "location") : a.removeAttribute("aria-current")));
+  };
+  addEventListener("scroll", mark, { passive: true });
+  mark();
+
+  // The clipboard exists only on a secure origin. Without it, a copy button does nothing.
+  if (navigator.clipboard)
+    for (const box of $$(".post .code")) {
+      // Read the code before the button joins the box, or the copy ends with the word "copy".
+      const code = box.textContent ?? "", b = el("button", { className: "copy", textContent: "copy" });
+      b.onclick = () => navigator.clipboard.writeText(code).then(() => { b.textContent = "copied"; sfx("up"); setTimeout(() => (b.textContent = "copy"), 1400); }, () => {});
+      box.append(b);
+    }
+</script>
+
+<style is:global>
+  /* Every selector starts with .post, so nothing leaks into the kit. The code colours follow the theme tokens, so one map serves day and night. */
+  .post{
+    --astro-code-foreground:var(--ink);--astro-code-background:var(--raise);--astro-code-token-comment:var(--soft);--astro-code-token-punctuation:var(--soft);--astro-code-token-parameter:var(--ink);
+    --astro-code-token-keyword:color-mix(in oklab,var(--red) 82%,var(--ink));--astro-code-token-function:color-mix(in oklab,var(--blue) 86%,var(--ink));--astro-code-token-constant:var(--astro-code-token-function);--astro-code-token-link:var(--astro-code-token-function);
+    --astro-code-token-string:color-mix(in oklab,var(--leaf) 78%,var(--ink));--astro-code-token-string-expression:var(--astro-code-token-string);
+    /* The kit red is too light for a small number on paper. */
+    --pen:color-mix(in oklab,var(--red) 78%,var(--ink))}
+
+  /* Reading progress. Without a scroll timeline the animation has no duration and jumps to its end, so only a browser that has one gets the bar. */
+  @keyframes post-read{to{scale:1 1}}
+  @supports (animation-timeline:scroll()){
+    .post::before{content:"";position:fixed;inset:0 0 auto;z-index:50;height:6px;background:var(--red);transform-origin:0 0;scale:0 1;animation:post-read linear both;animation-timeline:scroll(root)}
+  }
+
+  .post .back{display:inline-grid;align-items:center;min-height:40px;margin-bottom:.9em;font:500 .86rem/1 var(--f-mono)}
+  .post .p-meta{display:flex;flex-wrap:wrap;align-items:center;gap:.5em .7em;margin:0 0 1.2em;color:var(--soft);font:500 .82rem/1 var(--f-mono);text-transform:lowercase}
+  .post .p-meta span:nth-child(2)::before{content:"· "}
+  .post .p-title{max-width:15em;margin:0 0 .36em;font:var(--w-display) clamp(2.5rem,6.2vw,5rem)/.92 var(--f-display);font-stretch:var(--stretch);letter-spacing:var(--track);text-transform:lowercase}
+  .post .p-desc{max-width:36em;margin:0;color:var(--soft);font-size:clamp(1.12rem,1.65vw,1.36rem);line-height:1.48;text-transform:lowercase}
+  .post .p-cols{display:grid;grid-template-columns:minmax(0,43rem) minmax(190px,250px);justify-content:space-between;gap:clamp(30px,5vw,80px);margin-top:clamp(28px,4vw,46px);padding-top:clamp(30px,4vw,50px);border-top:1.5px dashed var(--hair)}
+
+  /* The body comes from Markdown, so these rules reach elements that carry no class. */
+  .post .p-body{counter-reset:h;font-size:1.13rem;line-height:1.72}
+  .post .p-body>*{margin:0 0 1.15em}
+  .post .p-body h2{display:block;margin:2.1em 0 .55em;font-size:clamp(1.65rem,2.7vw,2.15rem);line-height:1.04;scroll-margin-top:26px}
+  .post .p-body h2:first-child{margin-top:0}
+  .post .p-body h2::before{counter-increment:h;content:counter(h,decimal-leading-zero);display:block;margin-bottom:.55em;color:var(--pen);font:500 .8rem/1 var(--f-mono);letter-spacing:.04em}
+  .post .p-body h3{margin:1.8em 0 .5em}
+  .post .p-body a{text-decoration:underline var(--red) 1.5px;text-underline-offset:.2em;overflow-wrap:anywhere}
+  .post .p-body a:hover{background:color-mix(in srgb,var(--sun) 40%,transparent)}
+  .post .p-body :is(ul,ol){padding-left:1.3em}
+  .post .p-body li{margin-bottom:.45em}
+  .post .p-body li::marker{color:var(--red)}
+  .post .p-body blockquote{margin-inline:0;padding-left:1em;border-left:4px solid var(--sun);color:var(--soft)}
+
+  /* A figure is a print that is taped to the page, with a pencil caption under it. */
+  .post .p-body figure{position:relative;width:fit-content;max-width:100%;margin:2.6em auto 2.2em}
+  /* The print is rotated, so it paints over an earlier sibling. The tape must lie on top. */
+  .post .p-body figure::before{z-index:1}
+  .post .p-body img{display:block;max-width:100%;height:auto;margin-inline:auto;padding:10px;background:var(--print);box-shadow:var(--shadow);rotate:-.6deg}
+  .post .p-body figure:nth-of-type(even) img{rotate:.7deg}
+  .post .p-body figcaption{margin-top:.9em;color:var(--soft);font:500 1.08rem/1.3 var(--f-hand);text-align:center}
+  .post .p-body figcaption:empty{display:none}
+
+  .post .code{position:relative;margin:1.9em 0}
+  .post .code pre{margin:0;padding:24px 20px 18px;border-radius:14px;box-shadow:var(--shadow);font:400 .88rem/1.65 var(--f-mono)}
+  .post .code code{padding:0;background:none;font:inherit}
+  .post .code:not([data-lang=plaintext])::before{content:attr(data-lang);position:absolute;left:16px;top:-10px;padding:.34em .75em;border-radius:99px;background:var(--sun);color:var(--on-sun);font:500 .7rem/1 var(--f-mono)}
+  .post .copy{position:absolute;right:12px;top:-12px;padding:.5em .9em;border:0;border-radius:99px;background:var(--ink);color:var(--sheet);font:500 .72rem/1 var(--f-mono);cursor:pointer}
+  /* The pill stays small. This box around it makes the press target 40px high. */
+  .post .copy::after{content:"";position:absolute;inset:-9px -4px}
+
+  /* The table of contents is a slip that is taped to the margin. */
+  .post .p-rail{position:sticky;top:30px;align-self:start}
+  .post .toc{position:relative;display:block;padding:24px 16px 14px;background:var(--raise);border-radius:4px 4px 16px 16px;box-shadow:var(--shadow);rotate:1.2deg;font-size:.93rem;line-height:1.3}
+  .post .toc b{display:block;margin:0 4px .7em;color:var(--soft);font:500 .78rem/1 var(--f-mono)}
+  .post .toc ol{margin:0;padding:0;list-style:none;counter-reset:t}
+  .post .toc a{display:grid;grid-template-columns:2.1em 1fr;padding:.42em 4px;border-radius:7px 12px 8px 13px/12px 7px 13px 8px;text-decoration:none}
+  .post .toc a::before{counter-increment:t;content:counter(t,decimal-leading-zero);color:var(--soft);font:500 .76rem/1.6 var(--f-mono)}
+  .post .toc a:hover{text-decoration:underline wavy var(--red) 1.5px;text-underline-offset:.24em}
+  /* The current section gets a stroke of highlighter. A bold face would change the line breaks while the visitor scrolls. */
+  .post .toc a[aria-current]{background:color-mix(in srgb,var(--sun) 46%,transparent)}
+  .post .toc a[aria-current]::before{color:var(--pen)}
+
+  .post .p-end{display:flex;flex-wrap:wrap;align-items:center;gap:18px 14px;margin-top:clamp(40px,6vw,72px);padding-top:30px;border-top:1.5px dashed var(--hair)}
+  .post .p-end .hand{margin-right:auto}
+  .post .p-end .key span{line-height:1.2}
+
+  html[data-theme=night] .post .toc a[aria-current]{background:color-mix(in srgb,var(--sun) 26%,transparent)}
+  /* A white print glares on a dark page. */
+  html[data-theme=night] .post .p-body img{filter:brightness(.84)}
+
+  @media (max-width:880px){
+    .post .p-cols{grid-template-columns:minmax(0,1fr)}
+    .post .p-rail{position:static;order:-1}
+    .post .toc{rotate:0deg}
+    .post .toc a{align-items:center;min-height:40px}
+    .post .p-body{font-size:1.0625rem}
+  }
+</style>
