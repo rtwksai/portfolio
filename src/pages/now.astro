@@ -2,7 +2,7 @@
 import { getEntry, render } from "astro:content";
 import Desk from "../layouts/Desk.astro";
 
-// The owner writes this page in src/content/pages/now.md. An empty file gives an empty sheet.
+// The owner writes this page in content/pages/now.md. An empty file gives an empty sheet.
 const now = await getEntry("pages", "now");
 const Body = now?.body?.trim() ? (await render(now)).Content : null;
 const { updated, status = "" } = now?.data ?? {};

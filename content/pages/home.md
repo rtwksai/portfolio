@@ -7,6 +7,6 @@ now: ""
 # curious: the band "lately curious about". One item in each line.
 curious: []
 # photos: the stack of instant photos in "off the clock". The first one is on top.
-# Put each file in public/photos/, then add an item: { src: "/photos/blue-hour.jpg", name: "blue hour" }
+# Put each file in content/media/photos/, then add an item: { src: "/photos/blue-hour.jpg", name: "blue hour" }
 photos: []
 ---

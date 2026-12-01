@@ -5,7 +5,7 @@ import { BASE } from "../lib/desk";
 
 // Most recent first, as on the old projects page.
 const projects = (await getCollection("projects")).sort((a, b) => b.data.year - a.data.year);
-// The owner writes the letter in src/content/pages/about.md. An empty file hides the letter.
+// The owner writes the letter in content/pages/about.md. An empty file hides the letter.
 const about = await getEntry("pages", "about");
 const Letter = about?.body?.trim() ? (await render(about)).Content : null;
 // Each index card sits at its own small angle.

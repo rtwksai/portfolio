@@ -37,7 +37,7 @@ td.addRule("unwrapDivs", {
   replacement: (content) => content,
 });
 
-mkdirSync("src/content/log", { recursive: true });
+mkdirSync("content/log", { recursive: true });
 
 for (const p of POSTS) {
   let html = readFileSync(`${SRC}/${p.file}`, "utf8");
@@ -66,6 +66,6 @@ for (const p of POSTS) {
     "",
   ].join("\n");
 
-  writeFileSync(`src/content/log/${p.slug}.md`, fm + md + "\n");
+  writeFileSync(`content/log/${p.slug}.md`, fm + md + "\n");
   console.log(`${p.slug}.md — ${md.length} chars, ${md.split("\n").length} lines`);
 }

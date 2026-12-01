@@ -9,7 +9,7 @@ import { GUESTS, drawing } from "../components/desk/marks";
 const fmt = (d: Date, o: Intl.DateTimeFormatOptions) => d.toLocaleDateString("en-US", { timeZone: "UTC", ...o }).replace(",", "").toLowerCase();
 
 /* ── hero ── */
-// The owner writes the words of this page in src/content/pages/home.md. An empty field hides its part.
+// The owner writes the words of this page in content/pages/home.md. An empty field hides its part.
 const home = await getEntry("pages", "home");
 const { hello: HI = "", now = "", curious: CURIOUS = [] } = home?.data ?? {};
 const Intro = home?.body?.trim() ? (await render(home)).Content : null;

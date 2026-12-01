@@ -13,7 +13,7 @@ const stars = (r?: number) => (r ? "★".repeat(Math.floor(r)) + (r % 1 ? "½" :
 const pace = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 const r1 = (n: number) => Math.round(n * 10) / 10;
 
-// The owner lists the photos in src/content/pages/home.md. The first photo in the list is on top of the stack.
+// The owner lists the photos in content/pages/home.md. The first photo in the list is on top of the stack.
 const photos = [...((await getEntry("pages", "home"))?.data.photos ?? [])].reverse();
 const TILT = [5, -6, 3, -2];
 
