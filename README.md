@@ -1,49 +1,68 @@
 # rtwksai.com
 
-Astro → Cloudflare Workers. Static by default, one on-demand route for the guestbook.
+Astro builds every page to static HTML. Cloudflare Workers serves it.
 
 ```sh
 npm run dev            # localhost:4321  (add --background to detach)
 npm run check          # astro check
 npm run build
-npm run shoot /log     # screenshots a route in both themes at 820px and 420px
+node src/lib/feeds.ts  # a check of the run numbers and the graph scale
 ```
 
-## The design language
+## Pages
 
-Read `src/styles/tokens.css` first — that's the whole system. Two rules matter:
+| Route | File |
+|---|---|
+| `/` | `src/pages/index.astro` |
+| `/blog`, `/blog/<slug>` | `src/pages/blog/` |
+| `/til` | `src/pages/til.astro` |
+| `/now` | `src/pages/now.astro` |
+| `/about` | `src/pages/about.astro` |
+| `/guestbook` | `src/pages/guestbook.astro` |
 
-**1. Structure is drawn with type, not CSS boxes.** `Frame`, `Rule` and `Fig` render real jgs7
-glyphs. jgs7 only interlocks when `font-size == line-height` at a multiple of **14px**. Break that
-and the lines stop joining.
+The frame of every page is `src/layouts/Desk.astro`. The shared styles are in `src/styles/desk.css`.
 
-**2. One grid, shared natively.** jgs7 at 14px and Departure Mono at 11px both have a **7px**
-advance, so `--col: 7px` is the horizontal unit for both. `--unit: 14px` is the vertical half-unit
-(one jgs7 line); `--line: 28px` is one prose line. Every vertical measure is a multiple of 14.
+## Write content
 
-Known glyph quirk: in jgs7 the thin blocks (`▁ ▂ ▃`) do **not** span the full 7px cell, so they tile
-with gaps and read as a dashed hairline. `─`, `▄`, `█`, `░` and `▒` tile solid. Use those.
+| To change | Edit |
+|---|---|
+| A blog post | A Markdown file in `src/content/log/` |
+| A TIL entry | A Markdown file in `src/content/til/`, named `YYYY-MM-DD-slug.md`, with `date`, `topic`, and an optional `media` list. Media files go in `public/til/`. |
+| The words and the photos of the home page | `src/content/pages/home.md` |
+| The letter of the about page | `src/content/pages/about.md` |
+| The now page | `src/content/pages/now.md` |
+| The project cards of the about page | `src/content/projects/` |
 
-Sligoil's weight axis is **90–120**, not 400–700. Asking for `400` clamps to the top of the range
-and renders bold. Always use `--w-regular` / `--w-medium` / `--w-bold`.
+An empty field hides its part of the page.
 
-Faces (all SIL OFL 1.1, self-hosted in `public/fonts`): jgs7 (Adel Faure), Departure Mono (Helena
-Zhang), Sligoil (Ariel Martín Pérez), Basteleur (Keussel).
+## Off the clock
 
-## Components
+`src/lib/feeds.ts` reads the feeds at build time. A source with no keys shows as an empty part.
 
-`Frame` `Rule` `Fig` `StatusRow` `Meta` `ThemeToggle` `Footer`. That's the inventory — pages compose
-these rather than adding to them.
+- Films: the public Letterboxd diary. It needs no key.
+- Songs: `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`, `SPOTIFY_REFRESH_TOKEN` in `.env`.
+- Runs: `STRAVA_CLIENT_ID`, `STRAVA_CLIENT_SECRET`, `STRAVA_REFRESH_TOKEN` in `.env`.
 
-## One-off interactive pages
+## Fonts
 
-`src/pages/x/<slug>.astro` on the `Bare` layout: no grid frame, colocated JS, free to break every
-rule above. That's where visualisations and experiments go. Add a framework island only on the page
-that needs it, never globally.
+The font files are in `public/fonts/`, and `src/styles/desk.css` names them. No page loads a font from another site.
 
-## Notes
+| Family | Use | Licence |
+|---|---|---|
+| Bricolage Grotesque | Text and headings | SIL Open Font License 1.1 |
+| Iosevka Charon Mono | Labels and code | SIL Open Font License 1.1 |
+| Shantell Sans | Handwritten notes | SIL Open Font License 1.1 |
+| Departure Mono | The two displays | SIL Open Font License 1.1 |
 
-- `npm audit` flags `undici` via `miniflare`/`wrangler`. That's the local dev emulator chain; the
-  deployed Worker runs on Cloudflare's runtime. Not worth force-bumping the adapter.
-- `astro.config.mjs` validates redirect targets against real routes, so `/blog → /log` can only be
-  enabled once `/log/[...slug]` exists.
+The first three come from Google Fonts, as the Latin, extended Latin, and symbol ranges.
+
+## Not built yet
+
+- The guestbook keeps each entry in the browser of the visitor. `wrangler.jsonc` names a D1 database for the shared book.
+- No page publishes a TIL entry from a phone.
+
+## Other folders
+
+- `archive/old-site/`: the pages of the site before this design, with their README. To restore a page, move it back to the same path under `src/pages/`.
+- `src/pages/x/mix/`: a saved copy of an earlier design. Do not edit it.
+- `src/pages/x/off/`: mock pages of the "off the clock" section.
