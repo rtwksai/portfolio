@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>rtwksai · taste board</title>
+<style>
+/* The board stays plain on purpose, so it does not compete with the directions. */
+*{box-sizing:border-box}
+body{margin:0;padding:clamp(16px,3vw,40px);background:#141417;color:#ececf1;font:15px/1.5 ui-monospace,Menlo,monospace}
+header{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 24px;margin-bottom:28px}
+h1{margin:0;font-size:1.5rem}
+p{max-width:62ch;margin:.3em 0 0;color:#a3a3ae}
+fieldset{display:flex;gap:4px;margin:0;padding:4px;border:1px solid #3a3a42;border-radius:99px}
+label{padding:6px 14px;border-radius:99px;cursor:pointer}
+label:has(:checked){background:#ececf1;color:#141417}
+label:has(:focus-visible){outline:2px solid #f6b31f;outline-offset:2px}
+input{position:absolute;opacity:0}
+main{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr));gap:30px 26px}
+article{position:relative}
+.frame{aspect-ratio:16/10;overflow:hidden;border-radius:12px;background:#222;box-shadow:0 0 0 1px #3a3a42}
+iframe{width:1280px;height:800px;border:0;transform-origin:0 0;scale:var(--s,.3);pointer-events:none}
+h2{margin:12px 0 0;font-size:1.05rem}
+h2 a{color:inherit;text-decoration:none}
+h2 a::after{content:"";position:absolute;inset:0} /* the whole card is the link */
+h2 a:focus-visible{outline:0}
+article:hover .frame,article:focus-within .frame{box-shadow:0 0 0 2px #f6b31f}
+small{margin-left:.5em;color:#f6b31f;font-weight:400}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>taste board</h1>
+    <p>Six directions with the same content. Press a card to open the full page. Each one has a day theme, a night theme, and a reader for the two real posts.</p>
+  </div>
+  <fieldset aria-label="theme of the previews">
+    <label><input type="radio" name="theme" value="day"> day</label>
+    <label><input type="radio" name="theme" value="night"> night</label>
+  </fieldset>
+</header>
+<main></main>
+<script>
+const DIRS = [
+  ['desk', 'A paper desk with index tabs. Guests plant a garden.', 'playful'],
+  ['pond', 'A pond from above. Guests draw fish that swim together.', 'organic'],
+  ['cabinet', 'A museum specimen wall. Guests donate a specimen.', 'curious'],
+  ['sampler', 'A beat machine. Guests leave a one-bar beat.', 'tactile'],
+  ['blackbook', 'A graffiti sketchbook. Guests hit the book.', 'raw, warm'],
+  ['flyer', 'A wall of photocopied flyers. Guests tag the wall.', 'raw'],
+];
+const main = document.querySelector('main');
+const url = (name, theme) => `/x/mock/${name === 'desk' ? '' : name + '/'}index.html?theme=${theme}`;
+// A preview is a full 1280px page, scaled to the width of its card.
+const fit = new ResizeObserver(es => es.forEach(e => e.target.style.setProperty('--s', e.contentRect.width / 1280)));
+function show(theme) {
+  fit.disconnect();
+  main.replaceChildren(...DIRS.map(([name, idea, vibe], i) => {
+    const card = document.createElement('article');
+    card.innerHTML = `<div class="frame"><iframe src="${url(name, theme)}" title="" loading="lazy" tabindex="-1" aria-hidden="true"></iframe></div><h2><a href="${url(name, theme)}">${i + 1}. ${name}</a><small>${vibe}</small></h2><p>${idea}</p>`;
+    fit.observe(card.firstChild);
+    return card;
+  }));
+}
+let theme = 'day';
+try { if (JSON.parse(localStorage.getItem('mock-theme')) === 'night') theme = 'night'; } catch {}
+document.querySelectorAll('input').forEach(i => { i.checked = i.value === theme; i.onchange = () => show(i.value); });
+show(theme);
+</script>
+</body>
+</html>

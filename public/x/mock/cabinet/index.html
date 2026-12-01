@@ -1,0 +1,918 @@
+<!doctype html>
+<html lang="en" data-theme="day">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>rtwksai · home (mock: cabinet)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- One link for each family: a wrong family name fails only its own request. -->
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=zodiak@400,401,700,701&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Reenie+Beanie&display=swap">
+<style>
+/* ── tokens ─────────────────────────────────────────────────────────── */
+:root{
+  color-scheme:light;
+  --wall:#ebe9df; --card:#fbfaf3; --card2:#efede2; --ink:#17201c; --soft:#566159; --hair:#17201c2b;
+  --cloth:#0f4c3e; --cloth2:#0a372d; --ox:#8a1d2f; --on-cloth:#f4f0df; --frame:#1a1f1c;
+  --accent:#8a1d2f; --pen:#22306b; --focus:#ff6a2b;
+  --brass:#c9a441; --brass-l:#f6e3a3; --brass-d:#7c5e15; --on-brass:#1c1606;
+  --metal:linear-gradient(135deg,var(--brass-l),var(--brass) 40%,var(--brass-d) 80%,var(--brass));
+  --plate:linear-gradient(#f3dd97,#d3af4c 58%,#c39b38);
+  --pin:radial-gradient(circle at 35% 30%,#fff7d6 0 14%,var(--brass) 42%,var(--brass-d));
+  --pinc:#fff7d6 0 1.5px,var(--brass) 2px 4.5px,var(--brass-d) 4.5px 5.5px,#0000 6px;
+  --weave:repeating-linear-gradient(0deg,#0000 0 2px,#00000017 2px 3px),repeating-linear-gradient(90deg,#0000 0 2px,#ffffff0b 2px 3px);
+  --glass:linear-gradient(112deg,#fff0 30%,#ffffff1c 38%,#fff0 46%,#fff0 56%,#ffffff0f 59%,#fff0 64%);
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .17 0 0 0 0 .13 0 0 0 .2 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  --shadow:0 1px 1px #0b1a1424,0 8px 16px -8px #0b1a1466;
+  --lift:0 2px 2px #0b1a1424,0 20px 32px -12px #0b1a1488;
+  --tk1:#8a1d2f; --tk2:#0f5c4b; --tk3:#775708; --sk:#f4f0df;
+  --f-serif:"Zodiak",Georgia,serif; --f-type:"Courier Prime","Courier New",monospace; --f-hand:"Reenie Beanie","Bradley Hand",cursive;
+}
+html[data-theme=night]{
+  color-scheme:dark;
+  --wall:#070a09; --card:#181e1b; --card2:#0e1311; --ink:#ece6d4; --soft:#a2aa9e; --hair:#ece6d42b;
+  --cloth:#0b2a22; --cloth2:#071b16; --ox:#3d0f19; --on-cloth:#e6dfca; --frame:#020403;
+  --accent:#ff9e8c; --pen:#bcc6ff;
+  --brass:#b18d37; --brass-l:#ffe7a3; --brass-d:#4f3c0e;
+  --plate:linear-gradient(#e2c97f,#b9963d 58%,#a3822f);
+  --glass:linear-gradient(112deg,#fff0 30%,#ffffff0d 38%,#fff0 46%);
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .96 0 0 0 0 .86 0 0 0 .1 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  --shadow:0 0 0 1px #ffffff12,0 12px 26px -12px #000;
+  --lift:0 0 0 1px #ffffff24,0 22px 40px -14px #000;
+  --tk1:#ff9e8c; --tk2:#8fdcc4; --tk3:#f2d27c; --sk:#e6dfca;
+}
+
+/* ── base ───────────────────────────────────────────────────────────── */
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;overflow-x:hidden;background:var(--wall) var(--grain);color:var(--ink);font:400 1.08rem/1.55 var(--f-serif);-webkit-font-smoothing:antialiased}
+/* After hours, one green exit light stays on. */
+html[data-theme=night] body{background:radial-gradient(70vw 60vh at 100% 0,#1fa37a24,#0000 70%) fixed,var(--wall) var(--grain)}
+a{color:inherit}
+[id]{scroll-margin-top:18px}
+.u{text-decoration:underline var(--accent) 1.5px;text-underline-offset:.22em}
+.u:hover{text-decoration-thickness:3px}
+.more{display:inline-block;padding:.55em 0}
+.type{font:400 .78rem/1.3 var(--f-type);letter-spacing:.1em;text-transform:uppercase}
+.hand{display:inline-block;font:400 1.65rem/1 var(--f-hand);color:var(--soft);letter-spacing:0;text-transform:none;rotate:-2deg}
+.fine{margin:0;font-size:.92rem;color:var(--soft)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+code{padding:.05em .3em;border-radius:2px;background:color-mix(in srgb,var(--brass) 28%,transparent);font:400 .9em var(--f-type)}
+h2{display:flex;flex-wrap:wrap;align-items:baseline;gap:.12em .5em;margin:0 0 .65em;font:700 clamp(2.2rem,3.8vw,3.1rem)/1 var(--f-serif);letter-spacing:-.025em}
+h2 .type{flex-basis:100%;margin-bottom:.55em;color:var(--soft)}
+h3{margin:0 0 .4em;font:700 1.7rem/1.05 var(--f-serif);letter-spacing:-.02em}
+.pin{position:absolute;z-index:2;width:11px;height:11px;border-radius:50%;background:var(--pin);box-shadow:1px 3px 2px #0007}
+.label{background:var(--card);color:var(--ink);border-radius:2px;box-shadow:var(--shadow)}
+.holder{display:inline-block;padding:.55em .95em .45em;border:3px solid #0000;border-radius:3px;background:linear-gradient(var(--card),var(--card)) padding-box,var(--metal) border-box;box-shadow:0 1px 2px #0006;color:var(--ink);font:700 .78rem/1 var(--f-type);letter-spacing:.1em;text-transform:uppercase}
+
+/* An exhibit push-button: the dome sits in a dark ring and sinks on press. */
+.push{--c:#c5283d;appearance:none;display:inline-flex;align-items:center;gap:.65em;min-height:46px;padding:5px 16px 5px 7px;border:0;border-radius:99px;background:var(--card2);box-shadow:inset 0 0 0 1.5px var(--hair);color:var(--ink);font:700 .95rem/1.1 var(--f-type);text-align:left;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none}
+.push i{flex:none;width:32px;height:32px;border-radius:50%;background:radial-gradient(circle at 36% 28%,#ffffffa6 0 7%,#fff0 32%),var(--c);box-shadow:0 0 0 3px var(--frame),0 4px 0 3px #0000004d,inset 0 -6px 7px #0000004d;transition:translate .12s,box-shadow .12s}
+.push:hover i{translate:0 -1px}
+.push:active i{translate:0 3px;box-shadow:0 0 0 3px var(--frame),0 1px 0 3px #0000004d,inset 0 -2px 4px #0000004d}
+
+/* ── frame: wall, header, drawer bank ───────────────────────────────── */
+.wrap{max-width:1240px;margin:0 auto;padding:18px clamp(12px,3vw,36px) 30px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:2px 2px 14px}
+.mark{display:inline-flex;align-items:center;gap:9px;min-height:42px;font:700 2.05rem/1 var(--f-serif);letter-spacing:-.03em;text-decoration:none}
+.mark svg{width:34px;height:26px}
+.mark small{margin-left:8px;padding-left:14px;border-left:1.5px solid var(--hair);color:var(--soft)}
+.switches{display:flex;gap:8px}
+.sw{appearance:none;display:inline-flex;align-items:center;gap:9px;height:42px;white-space:nowrap;padding:0 13px 0 9px;border:0;border-radius:3px;background:var(--plate);color:var(--on-brass);box-shadow:var(--shadow),inset 0 0 0 1px #ffffff66;font:700 .76rem/1 var(--f-type);letter-spacing:.06em;cursor:pointer}
+.sw i{position:relative;width:16px;height:26px;border-radius:3px;background:var(--on-brass);box-shadow:inset 0 1px 2px #000}
+.sw i::after{content:"";position:absolute;inset:3px 3px auto;height:10px;border-radius:2px;background:#f6edcf;transition:translate .15s}
+#snd[aria-pressed=false] i::after,#theme[aria-pressed=true] i::after{translate:0 10px}
+
+.bank{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;padding:5px;background:var(--frame);border-radius:4px;box-shadow:var(--shadow)}
+.drawer{position:relative;display:grid;place-items:center;height:66px;padding-bottom:15px;border-radius:2px;background:linear-gradient(var(--card),var(--card2));box-shadow:inset 0 1px 0 #ffffff80,inset 0 -2px 0 #00000026;text-decoration:none;transition:translate .22s cubic-bezier(.3,.7,.4,1.6),box-shadow .22s}
+.drawer::after{content:"";position:absolute;left:50%;bottom:9px;width:36px;height:8px;translate:-50% 0;border-radius:1px 1px 9px 9px;background:var(--metal);box-shadow:0 2px 2px #0006}
+.drawer:hover,.drawer:focus-visible{z-index:1;translate:0 5px;box-shadow:inset 0 1px 0 #ffffff80,0 -5px 0 var(--card2),0 12px 14px -6px #000c}
+.drawer.on .holder{background:linear-gradient(var(--cloth),var(--cloth)) padding-box,var(--metal) border-box;color:var(--on-cloth)}
+html[data-theme=night] .drawer{box-shadow:inset 0 1px 0 #ffffff14}
+html[data-theme=night] .drawer.on .holder{background:linear-gradient(#1b6b56,#1b6b56) padding-box,var(--metal) border-box}
+
+/* A case: cloth lining, a dark frame, and a sheet of glass that catches the light. */
+.case{position:relative;padding:clamp(16px,2.8vw,36px);border:7px solid var(--frame);border-radius:4px;background:var(--weave),var(--cloth);color:var(--on-cloth);box-shadow:var(--shadow),inset 0 0 0 1.5px var(--brass-d),inset 0 14px 26px -12px #000c}
+.case::after,.frame::after{content:"";position:absolute;inset:0;z-index:3;background:var(--glass) calc(var(--mx,.3)*100%) 0/220% 100%;pointer-events:none}
+.sec{margin-top:clamp(56px,7.6vw,104px)}
+
+/* ── hero ───────────────────────────────────────────────────────────── */
+.hero{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(240px,1fr);gap:clamp(16px,2.4vw,30px);align-items:start;margin-top:22px;overflow:clip}
+.lead{padding:clamp(20px,3.2vw,44px);padding-bottom:clamp(18px,2.4vw,30px);
+  background:radial-gradient(circle at 15px 15px,var(--pinc)),radial-gradient(circle at calc(100% - 15px) 15px,var(--pinc)),radial-gradient(circle at 15px calc(100% - 15px),var(--pinc)),radial-gradient(circle at calc(100% - 15px) calc(100% - 15px),var(--pinc)),var(--grain),var(--card)}
+.lead .row{display:flex;justify-content:space-between;flex-wrap:wrap;gap:0 1em;margin:0;padding-bottom:.9em;border-bottom:1.5px solid var(--ink);color:var(--soft)}
+h1{margin:.26em 0 .3em;font:700 clamp(3.2rem,8.4vw,6.9rem)/.9 var(--f-serif);letter-spacing:-.04em}
+h1 em{font-style:italic}
+h1 b{color:var(--accent)}
+.lede{max-width:34em;margin:0 0 1.4em;font-size:clamp(1.12rem,1.55vw,1.32rem);line-height:1.5}
+.lede .q{color:var(--soft)}
+.cta{display:flex;flex-wrap:wrap;gap:10px}
+.touch{display:block;margin:.9em 0 0;text-align:right}
+.touch .n,html[data-theme=night] .touch .d{display:none}
+html[data-theme=night] .touch .n{display:inline}
+
+.me{display:grid;gap:12px;margin:0}
+.spec{position:relative;display:block;width:100%;padding:11px;border:8px solid var(--frame);border-radius:3px;background:var(--card);box-shadow:var(--lift);cursor:zoom-in}
+.fig{display:block;width:100%;height:auto}
+.fig text{font:700 7px var(--f-type);fill:var(--on-cloth)}
+.fig .micro text{font:400 3.1px var(--f-type);fill:#1a1f1c;text-anchor:middle}
+.loupe{position:absolute;z-index:4;left:var(--lx,50%);top:var(--ly,40%);width:150px;height:150px;margin:-75px 0 0 -75px;overflow:hidden;border:5px solid #0000;border-radius:50%;background:var(--metal) border-box;box-shadow:var(--lift),inset 0 0 0 2px #0008;opacity:0;scale:.55;pointer-events:none;transition:opacity .18s,scale .2s cubic-bezier(.3,.7,.4,1.5)}
+.spec:hover .loupe,.spec:focus-visible .loupe,.spec.on .loupe{opacity:1;scale:1}
+.spec.on .loupe{transition:opacity .18s,scale .2s,left .35s,top .35s}
+.loupe svg{position:absolute;left:calc(70px - var(--px,0px)*2.5);top:calc(70px - var(--py,0px)*2.5);width:calc(var(--w,100px)*2.5);max-width:none}
+.spec.on .loupe svg{transition:left .35s,top .35s}
+.loupe::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 30% 24%,#ffffff59,#fff0 42%)}
+.me figcaption{padding:11px 14px 9px;font-size:.92rem;line-height:1.35}
+.me figcaption b{display:block;margin-bottom:.35em;color:var(--accent)}
+.me .hand{display:block;margin-top:.25em;color:var(--pen);rotate:-1deg}
+
+.dets .hand{color:var(--on-cloth);opacity:.85}
+.dets ul{display:flex;flex-wrap:wrap;gap:9px 8px;margin:8px 0 0;padding:0;list-style:none}
+.dets li{position:relative;padding:.42em .75em .36em 1.7em;background:var(--card);color:var(--ink);box-shadow:var(--shadow);font:400 .86rem/1.25 var(--f-type)}
+.dets li::before{content:"";position:absolute;left:.55em;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:var(--pin);box-shadow:1px 2px 1px #0006}
+.dets li:nth-child(3n+1){rotate:-1.2deg}
+.dets li:nth-child(4n+2){rotate:1deg}
+.tray{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;padding:11px 12px;border:5px solid var(--card);border-radius:3px;background:var(--cloth2);box-shadow:var(--shadow),inset 0 7px 10px -5px #000c;text-decoration:none}
+.compass{width:58px;height:58px}
+.needle{animation:wobble 6s ease-in-out infinite alternate}
+.tray:hover .needle{animation:spin .9s cubic-bezier(.3,.7,.4,1)}
+.tag{position:relative;display:block;padding:10px 12px 9px 30px;background:var(--card);color:var(--ink);font-size:.97rem;line-height:1.34;clip-path:polygon(13px 0,100% 0,100% 100%,13px 100%,0 calc(100% - 13px),0 13px)}
+.tag::before{content:"";position:absolute;left:10px;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:var(--cloth2);box-shadow:0 0 0 2.5px var(--brass)}
+.tag b{display:block;margin-bottom:.3em;color:var(--accent);font-weight:700}
+.tag small{display:block;margin-top:.45em;color:var(--soft);font:400 .74rem/1 var(--f-type)}
+/* The motion sensor is the only thing awake at night. */
+html[data-theme=night] .hero::before{content:"";position:absolute;right:10px;top:10px;width:5px;height:5px;border-radius:50%;background:#ff3b30;box-shadow:0 0 8px 2px #ff3b3099;animation:led 4s steps(1) infinite}
+
+/* ── writing: a framed specimen and the register ────────────────────── */
+.split{display:grid;grid-template-columns:minmax(0,7fr) minmax(300px,5fr);gap:clamp(30px,5vw,72px);align-items:start}
+.frame{position:relative;display:grid;gap:12px;padding:16px 20px 22px;border:9px solid var(--frame);border-radius:3px;background:var(--weave),var(--cloth);color:var(--on-cloth);box-shadow:var(--shadow),inset 0 0 0 1.5px var(--brass-d),inset 0 14px 24px -12px #000c;text-decoration:none;transition:translate .25s cubic-bezier(.3,.7,.4,1.5),box-shadow .25s}
+.frame:hover,.frame:focus-visible{translate:0 -5px;box-shadow:var(--lift),inset 0 0 0 1.5px var(--brass),inset 0 14px 24px -12px #000c}
+.frame::after{transition:background-position .7s}
+.frame:hover::after{background-position:95% 0}
+.well{position:relative;display:block;padding-right:110px}
+.well svg{display:block;width:100%;max-width:400px;height:auto}
+.well text{font:700 8.5px var(--f-type);letter-spacing:.08em;fill:var(--on-cloth);text-anchor:middle}
+.tick{animation:tick 60s steps(60) var(--d) infinite}
+.hang{position:absolute;right:8px;top:40px;z-index:1;width:92px;padding:22px 8px 9px;background:var(--card);color:var(--accent);box-shadow:var(--shadow);font:700 .72rem/1.2 var(--f-type);letter-spacing:.08em;text-align:center;text-transform:uppercase;transform-origin:50% -30px;animation:sway 5.5s ease-in-out infinite alternate}
+.hang::before{content:"";position:absolute;left:50%;top:-30px;height:38px;border-left:1.5px solid var(--on-cloth)}
+.hang::after{content:"";position:absolute;left:50%;top:7px;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:var(--cloth2);box-shadow:0 0 0 2px var(--brass)}
+.well .pin{right:49px;top:2px}
+.plate{position:relative;justify-self:start;padding:.7em 2em .62em;border-radius:2px;background:var(--plate);color:var(--on-brass);box-shadow:0 2px 3px #0009,inset 0 0 0 1px #ffffff80}
+.plate::before,.plate::after{content:"";position:absolute;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#a8872c,#3d2e08);box-shadow:inset 0 0 0 1px #0005}
+.plate::before{left:9px}.plate::after{right:9px}
+.plate strong{display:block;font:700 clamp(1.45rem,2.5vw,2.1rem)/1.04 var(--f-serif);letter-spacing:-.02em;text-shadow:0 1px 0 #ffffff66;text-wrap:balance}
+.frame .desc{max-width:34em}
+.register{margin:26px 0 16px;padding:0;border-top:2px solid var(--ink);list-style:none}
+.register a{display:grid;grid-template-columns:6.4em 1fr auto;gap:14px;align-items:baseline;padding:14px 4px 12px;border-bottom:1px solid var(--hair);text-decoration:none}
+.register i{color:var(--soft);font:400 .82rem/1 var(--f-type)}
+.register span{font:700 1.26rem/1.2 var(--f-serif);letter-spacing:-.01em}
+.register b{font-weight:inherit;background:linear-gradient(var(--brass),var(--brass)) no-repeat 0 100%/0 3px;transition:background-size .35s}
+.register a:hover b,.register a:focus-visible b{background-size:100% 3px}
+.register a:hover i:first-child{color:var(--accent)}
+.register i:last-child::after{content:" →";display:inline-block;transition:translate .2s}
+.register a:hover i:last-child::after{translate:5px 0}
+
+/* ── TIL: a card catalogue drawer ───────────────────────────────────── */
+.tilcol{display:grid;justify-items:end}
+.tilcol>.hand{margin:10px 8px 14px 0;rotate:3deg}
+.cat{width:100%;padding:62px 14px 0;border-radius:4px;background:linear-gradient(#0c100e,#000);box-shadow:var(--shadow)}
+.cards{display:grid;cursor:pointer}
+.icard{grid-area:1/1;position:relative;min-height:262px;padding:0 20px 66px;border-radius:0 3px 0 0;color:var(--ink);transform-origin:50% 100%;transition:translate .3s,filter .3s;
+  background:linear-gradient(var(--card) 0 46px,#d6455a 46px 47.5px,#0000 47.5px),repeating-linear-gradient(#0000 0 27px,#5a8fd640 27px 28px) 0 48px,var(--card)}
+.icard::before{content:attr(data-topic);position:absolute;left:calc(var(--t)*31%);bottom:100%;padding:.5em 1em .3em;border-radius:5px 5px 0 0;background:var(--card);color:var(--accent);font:700 .74rem/1 var(--f-type);letter-spacing:.1em;text-transform:uppercase}
+.icard header{display:flex;align-items:center;justify-content:space-between;height:48px;color:var(--soft)}
+.icard p{margin:4px 0 0;font-size:1.13rem;line-height:28px}
+.icard:nth-last-child(2){translate:0 -10px;filter:brightness(.93)}
+.icard:nth-last-child(3){translate:0 -20px;filter:brightness(.86)}
+.icard:nth-last-child(n+4){translate:0 -30px;filter:brightness(.79)}
+.icard:nth-last-child(n+4)::before{visibility:hidden}
+.icard.flick{z-index:2;pointer-events:none;animation:flick .4s cubic-bezier(.5,0,.8,.5) forwards}
+.dfront{position:relative;z-index:3;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 12px;margin:-48px -14px 0;padding:13px 14px;border:5px solid var(--frame);border-radius:0 0 4px 4px;background:linear-gradient(var(--card),var(--card2));box-shadow:0 -10px 14px -8px #000c}
+
+/* ── off the clock: a shadow box ────────────────────────────────────── */
+.box{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:0;background:var(--weave),var(--ox)}
+/* The figures share one caption row, so the three labels start on one line. */
+.box figure{display:grid;grid-row:span 2;grid-template-rows:subgrid;justify-items:center;align-items:center;gap:24px;margin:0;padding:clamp(22px,2.8vw,36px) clamp(14px,2vw,26px) clamp(16px,2vw,26px);overflow:clip}
+.box figure+figure{border-left:6px solid var(--card);box-shadow:inset 8px 0 10px -6px #0009}
+.box figcaption{align-self:start;width:100%;max-width:22em;padding:12px 14px 11px;font-size:.98rem;line-height:1.4}
+.box figcaption b{display:block;margin-bottom:.4em;color:var(--accent);font-weight:700}
+
+.tape{position:relative;width:min(272px,100%);aspect-ratio:1.58;padding:0;border:0;border-radius:9px;background:linear-gradient(#f7f4ea,#dcd8c8);box-shadow:var(--lift),inset 0 0 0 2px #00000026;color:#1a1f1c;cursor:pointer;rotate:-2.5deg}
+.tape::before{content:"";position:absolute;left:17%;right:17%;bottom:0;height:19%;background:#cbc6b4;clip-path:polygon(6% 0,94% 0,100% 100%,0 100%)}
+.tlabel{position:absolute;inset:7% 5.5% 26%;padding:7px 10px;border-radius:5px;background:linear-gradient(#0000 68%,#f2762e 68% 78%,#f4bd3a 78% 89%,#9a86f5 89%),#fffdf5;box-shadow:inset 0 0 0 1.5px #00000033;text-align:left}
+.tlabel b{font:700 1.2rem/1 var(--f-serif);letter-spacing:-.02em}
+.tlabel small{float:right;font:700 .62rem/1.9 var(--f-type);letter-spacing:.08em;text-transform:uppercase}
+.twin{position:absolute;left:21%;right:21%;top:35%;display:flex;align-items:center;justify-content:space-between;height:27%;padding:0 4%;border-radius:99px;background:#1a1f1c;box-shadow:inset 0 2px 5px #000}
+.reel{height:84%;aspect-ratio:1;border-radius:50%;background:radial-gradient(#1a1f1c 0 22%,#0000 23%),repeating-conic-gradient(#f4f0df 0 16deg,#565c58 0 60deg);box-shadow:0 0 0 3px #f4f0df;animation:spin 5s linear infinite}
+.tape[aria-pressed=false] .reel{animation-play-state:paused}
+.tape .pin{left:50%;top:-5px;margin-left:-5px}
+
+.stubs{position:relative;display:grid;width:142px;height:236px;padding:0;border:0;background:none;color:#1a1f1c;cursor:pointer;filter:drop-shadow(0 6px 5px #00000073)}
+/* The title sits on the outer end of a stub, so it still shows when the stubs fan out. */
+.stub{grid-area:1/1;position:relative;display:grid;align-content:start;gap:9px;padding:32px 11px 10px;background:var(--c);text-align:left;transform-origin:50% 11px;rotate:calc(var(--a)*5deg);transition:rotate .5s cubic-bezier(.3,.7,.4,1.4);
+  mask:radial-gradient(circle 7px at 0 60%,#0000 96%,#000) left/51% 100% no-repeat,radial-gradient(circle 7px at 100% 60%,#0000 96%,#000) right/51% 100% no-repeat}
+.stub.r{text-align:right}
+.stub::before{content:"";position:absolute;inset:calc(60% - 30px) 11px auto;height:20px;background:repeating-linear-gradient(90deg,#1a1f1c 0 2px,#0000 2px 4px,#1a1f1c 4px 5px,#0000 5px 9px,#1a1f1c 9px 12px,#0000 12px 14px);opacity:.75}
+.stub::after{content:"";position:absolute;left:10px;right:10px;top:60%;border-top:2px dashed #00000080}
+.stub small{font:700 .58rem/1.3 var(--f-type);letter-spacing:.08em;text-transform:uppercase}
+.stub b{position:absolute;inset:65% 11px auto;font:700 1.42rem/.95 var(--f-serif);letter-spacing:-.03em}
+.stub em{position:absolute;inset:auto 11px 10px;font:700 .8rem/1 var(--f-type);font-style:normal}
+.stubs[aria-pressed=true] .stub{rotate:calc(var(--a)*40deg)}
+.stubs .pin{left:50%;top:6px;margin-left:-5.5px}
+
+.lightbox{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;width:min(264px,100%);padding:14px;counter-reset:s;border:4px solid #1a1f1c;border-radius:5px;background:radial-gradient(#fff,#e4eaec);box-shadow:var(--lift),0 0 36px #ffffff40}
+.slide{display:grid;justify-items:center;gap:5px;padding:5px 9px 7px;border:0;border-radius:3px;background:#fbfaf3;box-shadow:0 1px 3px #0007;color:#1a1f1c;font:700 .58rem/1 var(--f-type);letter-spacing:.06em;text-transform:uppercase;cursor:pointer;transition:translate .2s,box-shadow .2s}
+.slide::before{counter-increment:s;content:"35mm · " counter(s,decimal-leading-zero);opacity:.6}
+.slide i{display:block;width:100%;aspect-ratio:3/2;border-radius:2px;box-shadow:inset 0 0 0 1px #000a;filter:brightness(.24) saturate(.4);transition:filter .3s}
+.slide[aria-pressed=true]{translate:0 -3px;box-shadow:0 8px 12px -2px #0008,0 0 22px 4px #fff6cf}
+.slide[aria-pressed=true] i{filter:none}
+/* At night the lit slide is the only bright thing in the box. */
+html[data-theme=night] .tape{filter:brightness(.7)}
+html[data-theme=night] .stubs{filter:brightness(.76) drop-shadow(0 6px 5px #000)}
+html[data-theme=night] .lightbox{background:radial-gradient(#3a4448,#141a1c);box-shadow:var(--lift)}
+html[data-theme=night] .slide{background:#d9d5c6}
+html[data-theme=night] .slide[aria-pressed=true]{background:#fffdf5;box-shadow:0 0 0 1px #fff,0 0 34px 10px #fff3c499}
+.ph1{background:radial-gradient(120% 60% at 30% 122%,#15131f 60%,#0000 61%),linear-gradient(#1c2a6b,#5a4fb0 52%,#f08a5d 76%,#f9d27a)}
+.ph2{background:linear-gradient(115deg,#0000 38%,#fff3c4d9 38% 60%,#0000 60%),linear-gradient(#c98f62,#b3764c)}
+.ph3{background:conic-gradient(from 166deg at 50% 58%,#3b3b40 0 28deg,#0000 0),linear-gradient(#0000 58%,#5c9a5b 58%),linear-gradient(#9fd3e8,#eef5dc 58%)}
+.ph4{background:radial-gradient(circle at 28% 40%,#ffd36b 0,#ffd36b00 13%),radial-gradient(circle at 62% 58%,#ff7a59 0,#ff7a5900 17%),radial-gradient(circle at 78% 28%,#8fd3ff 0,#8fd3ff00 11%),#12323a}
+
+/* ── about: a specimen folder with a folded sheet of field notes ────── */
+.about{max-width:600px;margin-inline:auto}
+.sheet summary{position:relative;display:grid;grid-template-columns:150px 1fr;gap:18px;align-items:center;padding:26px 26px 28px;border-radius:2px;background:linear-gradient(#0000 80%,#0000002e),var(--grain),var(--ox);box-shadow:var(--shadow);cursor:pointer;list-style:none}
+/* The sheet is folded under the cover, and its edge shows. */
+.sheet summary::after{content:"";position:absolute;inset:100% 0 auto;height:9px;background:var(--card2);box-shadow:var(--shadow);clip-path:polygon(0 0,100% 0,99.4% 100%,.6% 100%)}
+.sheet[open] summary::after{display:none}
+.sheet summary::before{content:"";position:absolute;left:34px;top:-13px;z-index:1;width:15px;height:46px;border:2.5px solid var(--brass);border-radius:9px;box-shadow:1px 2px 2px #0005}
+.sheet summary::-webkit-details-marker{display:none}
+.sheet summary svg{display:block;width:150px;height:150px;rotate:-8deg}
+.herb{display:grid;gap:.25em;padding:14px 16px 12px;background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
+.herb b{padding-bottom:.5em;border-bottom:1.5px solid var(--ink);font-weight:700}
+.herb .hand{margin-top:.2em;color:var(--pen)}
+.sheet[open] .herb .hand{visibility:hidden}
+.notes{position:relative;padding:26px 30px 22px;border-top:1.5px dashed var(--hair);border-radius:0 0 2px 2px;background:linear-gradient(#00000021,#0000 30px),var(--grain),var(--card);box-shadow:var(--shadow);color:var(--pen);font:400 1.68rem/1.22 var(--f-hand);transform-origin:50% 0;animation:unfold .65s cubic-bezier(.2,.8,.3,1.15)}
+.notes p{margin:0 0 .55em}
+.notes .sig{font-size:2.3rem;rotate:-4deg}
+.notes .u{color:var(--ink);font:400 1rem/1.5 var(--f-serif)}
+
+/* ── guestbook: one compartment for each specimen ───────────────────── */
+.g-head{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:16px;margin-bottom:22px}
+.g-head h2{margin-bottom:.3em}
+.g-head p{max-width:35em;margin:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(126px,1fr));padding:0}
+.cell{position:relative;display:grid;justify-items:center;align-content:space-between;gap:4px;min-height:150px;padding:14px 8px 10px;border:0;background:none;box-shadow:inset -2px -2px 0 #ffffff24,inset 2px 2px 5px #000000a6;color:inherit;font:inherit;cursor:zoom-in}
+.cell svg,.cell img{display:block;width:calc(86px*var(--s,1));height:calc(86px*var(--s,1));overflow:visible;transition:scale .25s cubic-bezier(.3,.7,.4,1.6)}
+.cell:hover>svg,.cell:focus-visible>svg,.cell:hover>img,.cell:focus-visible>img{scale:1.2}
+.cell small{display:block;min-width:76%;padding:.4em .6em .3em;background:var(--card);color:var(--ink);font:400 .68rem/1.25 var(--f-type);text-align:center}
+.cell small b{display:block;font-weight:700}
+.cell.mine::before{content:"";position:absolute;left:50%;top:22px;z-index:1;width:9px;height:9px;margin-left:-4.5px;border-radius:50%;background:var(--pin);box-shadow:1px 3px 2px #0007}
+.note{position:absolute;left:-4px;right:-4px;bottom:calc(100% - 16px);z-index:5;padding:9px 10px 8px;background:var(--card);color:var(--ink);box-shadow:var(--lift);font:400 .82rem/1.3 var(--f-type);text-align:left;opacity:0;translate:0 8px;pointer-events:none;transition:opacity .18s,translate .18s}
+.cell:hover .note,.cell:focus-visible .note{opacity:1;translate:0 0}
+.vacant{cursor:pointer;color:var(--on-cloth)}
+.vacant i{display:grid;place-items:center;width:64px;height:64px;margin-top:10px;border:2px dashed;border-radius:50%;font:400 2rem/1 var(--f-type);font-style:normal;opacity:.75;transition:rotate .4s,opacity .2s}
+.vacant:hover i{rotate:90deg;opacity:1}
+.tw{transform-box:fill-box;transform-origin:50% 50%;animation:twitch 9s ease-in-out var(--d,0s) infinite}
+.cell:hover .tw,.cell:focus-visible .tw,.mark:hover .tw{animation:flap .3s ease-in-out infinite}
+
+footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 24px;padding:26px 6px 70px;font-size:.92rem;color:var(--soft)}
+footer nav{display:flex;gap:6px}
+footer nav a{padding:10px 9px}
+.board{position:fixed;left:10px;bottom:10px;z-index:45;padding:.75em .9em;border-radius:2px;background:var(--frame);color:#f4f0df;font:700 .72rem/1 var(--f-type);letter-spacing:.06em;text-decoration:none;opacity:.8}
+
+/* ── dialog, placard, torch ─────────────────────────────────────────── */
+dialog{width:min(400px,94vw);padding:24px;border:0;border-radius:3px;background:var(--grain),var(--card);color:var(--ink);box-shadow:var(--lift)}
+dialog::backdrop{background:#06100cc7;backdrop-filter:blur(3px)}
+dialog .type{margin:0 0 .8em;padding-bottom:.7em;border-bottom:1.5px solid var(--ink);color:var(--soft)}
+#cv{display:block;width:244px;height:244px;margin:14px auto 12px;border:6px solid var(--frame);border-radius:3px;background:var(--weave),var(--cloth);touch-action:none;cursor:crosshair}
+.inks{display:flex;justify-content:center;margin-bottom:11px}
+.inks label{padding:5px}
+.inks input{position:absolute;opacity:0}
+.inks i{display:block;width:30px;height:30px;border-radius:50%;background:var(--c);box-shadow:0 0 0 3px var(--card),0 0 0 4.5px var(--hair);cursor:pointer;transition:scale .15s}
+.inks input:checked+i{scale:1.18;box-shadow:0 0 0 3px var(--card),0 0 0 6px var(--ink)}
+.inks input:focus-visible+i{outline:3px solid var(--focus);outline-offset:6px}
+.f{display:grid;grid-template-columns:3.6em 1fr;align-items:center;gap:10px;margin-bottom:9px;font:700 .8rem/1 var(--f-type)}
+.f input{min-width:0;padding:.7em .8em;border:1.5px solid var(--hair);border-radius:2px;background:var(--card2);color:inherit;font:400 1rem/1 var(--f-serif)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:14px}
+.plain{min-height:40px;padding:0 .3em;border:0;background:none;color:var(--soft);font:700 .8rem/1 var(--f-type);text-decoration:underline;cursor:pointer}
+
+.advice{position:fixed;right:20px;bottom:20px;z-index:40;width:min(310px,86vw);padding:16px 18px 18px;border:4px solid #0000;border-radius:3px;background:linear-gradient(var(--card),var(--card)) padding-box,var(--metal) border-box;color:var(--ink);box-shadow:var(--lift);translate:0 170%;transition:translate .6s cubic-bezier(.2,.9,.3,1.2)}
+.advice.in{translate:0 0}
+.advice b{color:var(--accent);font-weight:700}
+.advice p{margin:.45em 0 .8em;font:700 1.36rem/1.2 var(--f-serif);letter-spacing:-.01em}
+
+/* The torch only adds light. The page reads without it, and the reader has none. */
+.torch{display:none;position:fixed;inset:0;z-index:55;pointer-events:none;mix-blend-mode:screen;background:radial-gradient(circle 300px at var(--tx,50%) var(--ty,34%),#ffe2a05c,#ffd07824 44%,#0000 72%)}
+@media (hover:hover) and (pointer:fine){html[data-theme=night]:not([data-view=post]) .torch{display:block}}
+
+/* ── motion ─────────────────────────────────────────────────────────── */
+@keyframes sway{from{rotate:-2.6deg}to{rotate:2.6deg}}
+@keyframes wobble{0%{rotate:-11deg}45%{rotate:8deg}100%{rotate:-4deg}}
+@keyframes spin{to{rotate:1turn}}
+@keyframes tick{to{rotate:1turn}}
+@keyframes twitch{0%,84%,100%{transform:scaleX(1)}88%{transform:scaleX(.8)}92%{transform:scaleX(1)}95%{transform:scaleX(.88)}}
+@keyframes flap{50%{transform:scaleX(.5)}}
+@keyframes led{0%{opacity:1}6%,100%{opacity:.15}}
+@keyframes flick{to{transform:perspective(700px) rotateX(-72deg) translateY(34px);opacity:0}}
+@keyframes unfold{from{transform:perspective(900px) rotateX(-70deg)}}
+@keyframes read{to{scale:1 1}}
+
+/* ── reader: a catalogue essay on plain card ────────────────────────── */
+.post{display:none;padding:clamp(20px,4.6vw,64px);border-radius:2px;background:var(--grain),var(--card);box-shadow:var(--shadow);margin-top:22px;
+  --astro-code-foreground:var(--ink);--astro-code-background:var(--card2);--astro-code-token-comment:var(--soft);--astro-code-token-punctuation:var(--soft);--astro-code-token-parameter:var(--ink);
+  --astro-code-token-keyword:var(--tk1);--astro-code-token-function:var(--tk2);--astro-code-token-constant:var(--tk2);--astro-code-token-link:var(--tk2);--astro-code-token-string:var(--tk3);--astro-code-token-string-expression:var(--tk3)}
+html[data-view=post] .post{display:block}
+html[data-view=post] main>:not(.post){display:none}
+/* The bar has no width without the scroll timeline, so it stays hidden under reduced motion. */
+html[data-view=post] body::after{content:"";position:fixed;inset:0 0 auto;z-index:50;height:5px;background:var(--brass);transform-origin:0 0;scale:0 1;animation:read linear both;animation-timeline:scroll()}
+.back{display:inline-block;margin-bottom:1.2em;padding:1.05em 0;font:700 .82rem/1 var(--f-type)}
+.p-meta{display:flex;flex-wrap:wrap;align-items:center;gap:.5em .8em;margin:0 0 1.3em;color:var(--soft);font:400 .82rem/1 var(--f-type);text-transform:lowercase}
+.p-meta span:nth-child(2)::before{content:"· "}
+.chip{padding:.4em .7em .3em;border:1.5px solid;border-radius:2px;color:var(--accent)}
+.p-title{max-width:16em;margin:0 0 .3em;font-size:clamp(2.3rem,5.4vw,4.3rem);line-height:.96;letter-spacing:-.035em;text-transform:lowercase;text-wrap:balance}
+.p-desc{max-width:36em;margin:0;color:var(--soft);text-transform:lowercase}
+.p-cols{display:grid;grid-template-columns:minmax(0,39rem) minmax(180px,240px);justify-content:space-between;gap:clamp(30px,5vw,80px);margin-top:clamp(26px,4vw,44px);padding-top:clamp(28px,4vw,48px);border-top:2px solid var(--ink)}
+.p-body{counter-reset:h;font-size:1.14rem;line-height:1.72}
+.p-body>*{margin:0 0 1.15em}
+.p-body h2{display:block;margin:2.1em 0 .55em;font-size:clamp(1.6rem,2.6vw,2.05rem);line-height:1.08;letter-spacing:-.02em;scroll-margin-top:26px}
+.p-body h2:first-child{margin-top:0}
+.p-body h2::before{counter-increment:h;content:"§ " counter(h,decimal-leading-zero);display:block;margin-bottom:.6em;color:var(--accent);font:700 .8rem/1 var(--f-type);letter-spacing:.06em}
+.p-body h3{margin:1.8em 0 .5em;font-size:1.36rem}
+.p-body a{text-decoration:underline var(--accent) 1.5px;text-underline-offset:.2em;overflow-wrap:anywhere}
+.p-body a:hover{background:color-mix(in srgb,var(--brass) 30%,transparent)}
+.p-body li{margin-bottom:.45em}
+.p-body li::marker{color:var(--accent)}
+.p-body blockquote{margin-inline:0;padding-left:1em;border-left:3px solid var(--brass);color:var(--soft)}
+.p-body figure{margin:2.2em 0;text-align:center}
+.p-body img{max-width:100%;height:auto;padding:10px;border:1px solid var(--hair);background:#fbfaf3}
+html[data-theme=night] .p-body img{filter:brightness(.88)}
+.p-body figcaption{margin-top:.9em;color:var(--soft);font:400 .84rem/1.4 var(--f-type)}
+.code{position:relative;margin:1.8em 0}
+.code pre{margin:0;padding:22px 20px 18px;border:1px solid var(--hair);border-radius:2px;font:400 .92rem/1.6 var(--f-type)}
+.code code{padding:0;background:none;font:inherit}
+.code[data-lang]::before{content:attr(data-lang);position:absolute;left:14px;top:-10px;padding:.4em .7em .3em;border-radius:2px;background:var(--plate);color:var(--on-brass);font:700 .7rem/1 var(--f-type);letter-spacing:.06em}
+.copy{position:absolute;right:10px;top:-13px;min-height:28px;padding:.5em .8em .4em;border:0;border-radius:2px;background:var(--ink);color:var(--card);font:700 .72rem/1 var(--f-type);cursor:pointer}
+.p-rail{position:sticky;top:26px;align-self:start}
+.p-rail:has(ol:empty){display:none}
+.toc{padding:14px 16px 10px;border:1.5px solid var(--ink);font-size:.95rem;line-height:1.3}
+.toc b{display:block;margin-bottom:.5em;padding-bottom:.7em;border-bottom:1.5px solid var(--ink);color:var(--soft);font-weight:700}
+.toc ol{margin:0;padding:0;list-style:none;counter-reset:t}
+.toc a{display:grid;grid-template-columns:2.2em 1fr;padding:.45em 0;text-decoration:none}
+.toc a::before{counter-increment:t;content:counter(t,decimal-leading-zero);color:var(--soft);font:400 .76rem/1.7 var(--f-type)}
+.toc a:hover{text-decoration:underline var(--accent) 1.5px;text-underline-offset:.22em}
+.toc a.on{font-weight:700}
+.toc a.on::before{color:var(--accent)}
+.p-end{display:flex;flex-wrap:wrap;align-items:center;gap:14px 12px;margin-top:clamp(40px,6vw,70px);padding-top:28px;border-top:2px solid var(--ink)}
+.p-end .hand{margin-right:auto}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+@media (max-width:880px){
+  .mark{font-size:1.8rem}
+  .mark small{display:none}
+  .sw{gap:6px;padding:0 9px 0 7px;font-size:.7rem}
+  .bank{grid-template-columns:repeat(3,1fr)}
+  .drawer{height:58px}
+  .drawer .holder{padding-inline:.6em;letter-spacing:.06em}
+  .hero,.split{grid-template-columns:minmax(0,1fr)}
+  .me{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:end}
+  .well{min-height:104px}
+  .loupe{width:120px;height:120px;margin:-60px 0 0 -60px}
+  .loupe svg{left:calc(55px - var(--px,0px)*2.5);top:calc(55px - var(--py,0px)*2.5)}
+  .tilcol>.hand{margin-top:0}
+  .box{grid-template-columns:minmax(0,1fr)}
+  .box figure+figure{border-left:0;border-top:6px solid var(--card);box-shadow:inset 0 8px 10px -6px #0009}
+  .stubs{scale:.9}
+  .stubs[aria-pressed=true] .stub{rotate:calc(var(--a)*31deg)}
+  .sheet summary{grid-template-columns:92px 1fr;gap:10px;padding:22px 16px}
+  .sheet summary svg{width:92px;height:92px}
+  .notes{padding:22px 20px 18px}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(98px,1fr))}
+  .cell svg,.cell img{width:calc(70px*var(--s,1));height:calc(70px*var(--s,1))}
+  .board{padding:1.3em .9em}
+  .register a{grid-template-columns:5.7em 1fr auto;gap:10px}
+  .register span{font-size:1.12rem}
+  .p-cols{grid-template-columns:minmax(0,1fr)}
+  .p-rail{position:static;order:-1}
+  .toc a{padding:.7em 0}
+  .p-body{font-size:1.06rem}
+  .copy{min-height:40px}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <radialGradient id="pinG" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#fff7d6"/><stop offset=".45" stop-color="#c9a441"/><stop offset="1" stop-color="#6b5010"/></radialGradient>
+</svg>
+
+<div class="wrap">
+  <header class="top">
+    <a class="mark" href="#top">rtwksai<svg viewBox="0 0 40 30" aria-hidden="true"><g class="tw" style="--d:-3s"><path d="M20 12C14 2 4 2 2 9c2 7 10 9 18 7zM20 12c6-10 16-10 18-3-2 7-10 9-18 7z" fill="var(--accent)"/><path d="M20 16c-6 0-12 3-10 9 5 3 9-1 10-6zM20 16c6 0 12 3 10 9-5 3-9-1-10-6z" fill="var(--brass)"/></g><path d="M20 9v15" stroke="var(--ink)" stroke-width="2.6" stroke-linecap="round"/></svg><small class="type">a cabinet of one<br>person's curiosity</small></a>
+    <div class="switches">
+      <button class="sw" id="snd" aria-pressed="true"><i></i><span>sound on</span></button>
+      <button class="sw" id="theme" aria-pressed="false" aria-label="switch day and night"><i></i><span>day</span></button>
+    </div>
+  </header>
+
+  <nav class="bank" aria-label="main">
+    <a class="drawer on" href="#top" aria-current="page"><span class="holder">home</span></a>
+    <a class="drawer" href="#writing"><span class="holder">blog</span></a>
+    <a class="drawer" href="#til"><span class="holder">til</span></a>
+    <a class="drawer" href="#now"><span class="holder">now</span></a>
+    <a class="drawer" href="#about"><span class="holder">about</span></a>
+    <a class="drawer" href="#guestbook"><span class="holder">guestbook</span></a>
+  </nav>
+
+  <main>
+    <section class="case hero">
+      <div class="label lead">
+        <p class="type row"><span>cat. no. 0000 · homo curiosus</span><span>on permanent display</span></p>
+        <h1>hi, i'm <em>rithwik</em><b>.</b></h1>
+        <p class="lede">i make money move later, on purpose. <span class="q">(payments at cred.)</span> the rest of the time i'm curious about nearly everything: <a class="u" href="#read/dynamic_clocks">clocks that disagree</a>, <a class="u" href="#read/building_custom_containers">containers without docker</a>, and whatever is <a class="u" href="#off">on loop</a> this week. i write it down here so i stop forgetting it.</p>
+        <div class="cta">
+          <a class="push" href="#writing"><i></i><span>read something</span></a>
+          <a class="push" href="#til" style="--c:#e3b23a"><i></i><span>learn one small thing</span></a>
+          <a class="push" href="#guestbook" style="--c:#15a07e"><i></i><span>donate a specimen</span></a>
+        </div>
+        <span class="hand touch"><span class="d">please do touch the exhibits.</span><span class="n">after hours. mind the moths.</span></span>
+      </div>
+      <figure class="me">
+        <button class="spec" id="me" aria-label="self-portrait specimen: move the loupe">
+          <svg class="fig" viewBox="0 0 200 240" aria-hidden="true">
+            <rect width="200" height="240" fill="var(--ox)"/>
+            <path d="M153 86l27-28M110 44l-6-24M122 200l50 20" fill="none" stroke="var(--on-cloth)" stroke-width=".7"/>
+            <text x="183" y="56">a</text><text x="99" y="17">b</text><text x="176" y="226">c</text>
+            <g style="filter:drop-shadow(0 2px 2px #0007)">
+            <path d="M30 240c0-46 24-64 52-68v-18h36v18c28 4 52 22 52 68z" fill="var(--on-cloth)"/>
+            <circle cx="100" cy="106" r="46" fill="var(--on-cloth)"/>
+            <path d="M55 100c-5-36 17-59 45-59s50 23 45 59c-8-19-20-31-40-31-14 0-18 10-30 10-9 0-16 8-20 21z" fill="var(--frame)"/>
+            <path d="M49 110c-6-52 22-82 51-82s57 30 51 82" fill="none" stroke="var(--brass)" stroke-width="7" stroke-linecap="round"/>
+            <rect x="39" y="98" width="19" height="40" rx="8.5" fill="var(--brass)"/><rect x="142" y="98" width="19" height="40" rx="8.5" fill="var(--brass)"/>
+            </g>
+            <g class="micro">
+              <path d="M93 128q7 5 14 0" fill="none" stroke="#1a1f1c" stroke-width=".8" stroke-linecap="round"/>
+              <text x="100" y="139">hi!</text><text x="151" y="119">that tickles</text><text x="62" y="205">ok, one more</text>
+              <text x="125" y="186">have you seen</text><text x="125" y="190.5">the big case?</text>
+              <text x="100" y="218">i am a</text><text x="100" y="222.5">placeholder</text><text x="100" y="227">for a photo</text>
+            </g>
+            <circle cx="100" cy="66" r="3.4" fill="url(#pinG)"/><circle cx="58" cy="216" r="3.4" fill="url(#pinG)"/><circle cx="142" cy="216" r="3.4" fill="url(#pinG)"/>
+          </svg>
+          <span class="loupe" aria-hidden="true"></span>
+        </button>
+        <figcaption class="label"><b class="type">fig. 1 · the author, approx.</b>a. headphones, fused. b. curiosity gland, enlarged. c. heart, retries often.<span class="hand" id="say" aria-live="polite">press for the loupe.</span></figcaption>
+      </figure>
+      <div class="dets">
+        <span class="hand">lately curious about</span>
+        <ul>
+          <li>interval tree clocks</li><li>why one bad message blocks a whole partition</li><li>film grain</li><li>filter coffee ratios</li>
+          <li>how a record fits stereo in one groove</li><li>jitter</li><li>why idli batter likes the warm side of the fridge</li><li>cgroups v2</li>
+        </ul>
+      </div>
+      <a class="tray" id="now" href="#now">
+        <svg class="compass" viewBox="-30 -30 60 60" aria-hidden="true"><circle r="27" fill="var(--card)" stroke="var(--brass)" stroke-width="4"/><path d="M0-22v5M0 17v5M-22 0h5M17 0h5" stroke="var(--ink)" stroke-width="1.6"/><g class="needle"><path d="M0-19L5 0H-5z" fill="var(--accent)"/><path d="M0 19L5 0H-5z" fill="var(--ink)"/></g><circle r="2.8" fill="url(#pinG)"/></svg>
+        <span class="tag"><b class="type">currently on the bench</b>retry budgets for mandate debits. many spreadsheets.<small>changed 25 days ago</small></span>
+      </a>
+    </section>
+
+    <section class="split sec" id="writing">
+      <div>
+        <h2><span class="type">wall ii · accession register</span>writing <span class="hand">the long ones</span></h2>
+        <a class="frame" href="#read/dynamic_clocks">
+          <span class="well">
+            <svg viewBox="0 0 330 122" id="dials" aria-hidden="true"></svg>
+            <i class="pin"></i><span class="hang">curator's pick</span>
+          </span>
+          <span class="plate"><strong>causality and clocks in a dynamic distributed setting</strong></span>
+          <span class="type">acc. no. 2022.02.13 · 15 min · distributed systems</span>
+          <span class="desc">lamport and vector clocks break when actors come and go. interval tree clocks do not.</span>
+        </a>
+        <ol class="register">
+          <li><a href="#read/what-a-mandate-promises" data-sample><i>2023.06.18</i><span><b>what a mandate promises</b></span><i>9 min</i></a></li>
+          <li><a href="#read/building_custom_containers"><i>2022.12.07</i><span><b>unpacking containers</b></span><i>6 min</i></a></li>
+          <li><a href="#read/retries-are-a-load-test" data-sample><i>2022.08.30</i><span><b>retries are a load test you did not schedule</b></span><i>7 min</i></a></li>
+          <li><a href="#read/reading-a-circuit-breakers-mind" data-sample><i>2022.03.11</i><span><b>reading a circuit breaker's mind</b></span><i>11 min</i></a></li>
+        </ol>
+        <a class="u more" href="#">all 14 posts</a>
+      </div>
+      <div class="tilcol" id="til">
+        <span class="hand">flick a card</span>
+        <div class="cat">
+          <div class="cards" id="cards"></div>
+          <div class="dfront">
+            <span class="holder">today i learned · <span id="left"></span></span>
+            <button class="push" id="flick" style="--c:#e3b23a"><i></i><span>next card</span></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="off">
+      <h2><span class="type">case iii · a shadow box</span>off the clock <span class="hand">press things</span></h2>
+      <div class="case box">
+        <figure>
+          <button class="tape" id="deck" aria-pressed="true" aria-label="cassette: play or pause">
+            <span class="tlabel"><small>side a · on loop</small><b>seedhe maut</b></span>
+            <span class="twin"><i class="reel"></i><i class="reel"></i></span><i class="pin"></i>
+          </button>
+          <figcaption class="label"><b class="type">listening</b>seedhe maut, on loop. j. cole, prabh deep, travis scott, and slowthai fill the gaps.</figcaption>
+        </figure>
+        <figure>
+          <button class="stubs" id="stubs" aria-pressed="false" aria-label="pinned ticket stubs: fan them out">
+            <span class="stub r" style="--a:-1;--c:#f08aa6"><small>admit one</small><small>row c · alone, on purpose</small><b>perfect days</b><em>0039</em></span>
+            <span class="stub" style="--a:1;--c:#8fd6c2"><small>admit one</small><small>seat: floor · no notes</small><b>aftersun</b><em>0041</em></span>
+            <span class="stub" style="--a:0;--c:#f4bd3a"><small>admit one · now watching</small><small>seat: sofa, left side · 2nd rewatch</small><b>past lives</b><em>0042</em></span>
+            <i class="pin"></i>
+          </button>
+          <figcaption class="label"><b class="type">watching</b>past lives, again. i have opinions about the last scene.</figcaption>
+        </figure>
+        <figure>
+          <div class="lightbox" role="group" aria-label="35mm slides on a lightbox">
+            <button class="slide" aria-pressed="true"><i class="ph1"></i>blue hour</button>
+            <button class="slide" aria-pressed="false"><i class="ph2"></i>window light</button>
+            <button class="slide" aria-pressed="false"><i class="ph3"></i>the long road</button>
+            <button class="slide" aria-pressed="false"><i class="ph4"></i>after rain</button>
+          </div>
+          <figcaption class="label"><b class="type">photos</b>one roll a month. most of it is sky.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="about sec" id="about">
+      <details class="sheet">
+        <summary>
+          <span id="pressed"></span>
+          <span class="herb type"><b>herb. rtwksai · sheet 0001</b><span>field notes</span><span>subject: the collector</span><span>for: you</span><span class="hand">press to unfold</span></span>
+        </summary>
+        <div class="notes">
+          <p>dear visitor,</p>
+          <p>glad you're here. i'm rithwik: backend engineer by day, inspector of rabbit holes by night.</p>
+          <p>this site is my notebook. it has half-finished thoughts, things i learned today, and a cabinet that strangers keep pinning things in.</p>
+          <p>leave a specimen. write to me if something here made you think.</p>
+          <p class="sig">r.</p>
+          <a class="u more" href="#">the longer version</a>
+        </div>
+      </details>
+    </section>
+
+    <section class="sec" id="guestbook">
+      <div class="g-head">
+        <div>
+          <h2><span class="type">case iv · the collection</span>donate a specimen <span class="hand">a.k.a. the guestbook</span></h2>
+          <p>everyone who drops by pins one thing. hover a specimen to read the note. <b id="g-count"></b> in the case so far.</p>
+        </div>
+        <button class="push" id="g-open" style="--c:#15a07e"><i></i><span>donate yours</span></button>
+      </div>
+      <div class="case grid" id="bed"><button class="cell vacant" id="g-vacant" aria-label="vacant compartment: donate a specimen"><i>+</i><small><b>vacant</b>reserved for you</small></button></div>
+    </section>
+
+    <article class="post" id="read">
+      <a class="back u" href="#writing">← back to the register</a>
+      <p class="p-meta" id="p-meta"></p>
+      <h1 class="p-title" id="p-title"></h1>
+      <p class="lede p-desc" id="p-desc"></p>
+      <div class="p-cols">
+        <div class="p-body" id="p-body"></div>
+        <aside class="p-rail"><nav class="toc" aria-label="in this post"><b class="type">in this post</b><ol id="p-toc"></ol></nav></aside>
+      </div>
+      <div class="p-end">
+        <span class="hand">that's the whole post.</span>
+        <a class="push" id="p-next" style="--c:#e3b23a"><i></i><span></span></a>
+        <a class="push" href="#guestbook" style="--c:#15a07e"><i></i><span>say hi in the case</span></a>
+      </div>
+    </article>
+  </main>
+
+  <footer>
+    <span>made by hand in astro. no trackers, one cabinet.</span>
+    <nav aria-label="footer"><a class="u" href="#">rss</a><a class="u" href="#">email</a><a class="u" href="#">colophon</a></nav>
+  </footer>
+</div>
+
+<dialog id="draw" aria-labelledby="draw-h">
+  <form method="dialog">
+    <p class="type">accession form · <span id="draw-no"></span></p>
+    <h3 id="draw-h">donate a specimen</h3>
+    <p class="fine">draw a bug, a leaf, a shell, or a rock. it gets a pin, a label, and a number.</p>
+    <canvas id="cv" width="440" height="440"></canvas>
+    <div class="inks" role="radiogroup" aria-label="ink colour">
+      <label><input type="radio" name="ink" value="#f2762e" checked><i style="--c:#f2762e"></i></label>
+      <label><input type="radio" name="ink" value="#9a86f5"><i style="--c:#9a86f5"></i></label>
+      <label><input type="radio" name="ink" value="#f4bd3a"><i style="--c:#f4bd3a"></i></label>
+      <label><input type="radio" name="ink" value="#f08aa6"><i style="--c:#f08aa6"></i></label>
+      <label><input type="radio" name="ink" value="#f4f0df"><i style="--c:#f4f0df"></i></label>
+    </div>
+    <label class="f">name <input id="g-name" maxlength="24" placeholder="someone curious" autocomplete="off"></label>
+    <label class="f">note <input id="g-msg" maxlength="90" placeholder="hi from..." autocomplete="off"></label>
+    <div class="row">
+      <span><button type="button" class="plain" id="g-clear">start over</button> <button class="plain" value="cancel">close</button></span>
+      <button type="button" class="push" id="g-pin" style="--c:#15a07e"><i></i><span>pin it</span></button>
+    </div>
+  </form>
+</dialog>
+
+<aside class="advice" id="advice" role="status">
+  <b class="type">a note from the docent</b><p></p>
+  <button class="push" id="advice-ok"><i></i><span>noted</span></button>
+</aside>
+<a class="board" href="/x/mock/board.html">← board</a>
+<div class="torch" aria-hidden="true"></div>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const root = document.documentElement;
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// ponytail: marks live in localStorage. The real site stores them in D1 behind /api/guestbook.
+const store = {
+  get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+};
+const rng = seed => () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+addEventListener('click', e => { if (e.target.closest('a[href="#"]')) e.preventDefault(); });
+
+/* ── sound: synthesised, so the mock has no audio files ── */
+let ac, snd = store.get('mock-snd', true);
+function sfx(kind) {
+  if (!snd) return;
+  ac ??= new (window.AudioContext || window.webkitAudioContext)();
+  if (ac.state === 'suspended') ac.resume();
+  const t = ac.currentTime, out = ac.createGain();
+  out.gain.value = .5; out.connect(ac.destination);
+  const tone = (type, f0, f1, dur, vol, at = 0) => {
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = type; o.frequency.setValueAtTime(f0, t + at); o.frequency.exponentialRampToValueAtTime(f1, t + at + dur);
+    g.gain.setValueAtTime(vol, t + at); g.gain.exponentialRampToValueAtTime(.001, t + at + dur);
+    o.connect(g).connect(out); o.start(t + at); o.stop(t + at + dur + .02);
+  };
+  const hiss = (dur, type, f0, f1, vol) => {
+    const b = ac.createBuffer(1, Math.ceil(ac.sampleRate * dur), ac.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+    s.buffer = b; f.type = type; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+    s.connect(f).connect(g).connect(out); s.start(t);
+  };
+  ({
+    down() { tone('square', 130, 62, .05, .22); hiss(.03, 'highpass', 2400, 2400, .16); },
+    up() { tone('square', 210, 150, .03, .12); hiss(.02, 'highpass', 3600, 3600, .1); },
+    flick() { hiss(.13, 'bandpass', 2800, 900, .5); tone('sine', 230, 110, .05, .3, .11); },
+    fan() { hiss(.28, 'bandpass', 900, 3200, .45); },
+    clack() { tone('square', 92, 60, .06, .35); tone('square', 176, 90, .04, .22, .08); },
+    pop() { tone('sine', 320, 900, .08, .4); },
+    ting() { tone('sine', 1568, 1560, .5, .2); tone('sine', 2349, 2340, .3, .09); },
+    pin() { tone('triangle', 587, 580, .4, .35); tone('triangle', 880, 872, .5, .3, .11); },
+  })[kind]();
+}
+const pressable = e => e.target.closest('.push,.drawer,.sw');
+addEventListener('pointerdown', e => { if (pressable(e)) sfx('down'); });
+addEventListener('pointerup', e => { if (pressable(e)) sfx('up'); });
+
+const sndB = $('#snd');
+const paintSnd = () => { sndB.setAttribute('aria-pressed', snd); sndB.lastElementChild.textContent = snd ? 'sound on' : 'sound off'; };
+sndB.onclick = () => { snd = !snd; store.set('mock-snd', snd); paintSnd(); sfx('pop'); };
+paintSnd();
+
+/* ── day and night ── */
+const themeB = $('#theme');
+function setTheme(t, keep = true) { root.dataset.theme = t; if (keep) store.set('mock-theme', t); themeB.setAttribute('aria-pressed', t === 'night'); themeB.lastElementChild.textContent = t; }
+// The board adds ?theme=day or ?theme=night to show a theme, and that must not change the stored one.
+const forced = ['day', 'night'].find(t => location.search.includes('theme=' + t));
+setTheme(forced ?? store.get('mock-theme', matchMedia('(prefers-color-scheme: dark)').matches ? 'night' : 'day'), !forced);
+themeB.onclick = () => {
+  const t = root.dataset.theme === 'night' ? 'day' : 'night';
+  if (!document.startViewTransition || calm) return setTheme(t);
+  // A hidden tab aborts the transition. The theme still changes, so the rejection is safe to drop.
+  const vt = document.startViewTransition(() => setTheme(t));
+  ['ready', 'finished', 'updateCallbackDone'].forEach(k => vt[k].catch(() => {}));
+};
+// The pointer moves the glass reflection by day and carries the torch by night.
+if (matchMedia('(hover: hover) and (pointer: fine)').matches) addEventListener('pointermove', e => {
+  root.style.setProperty('--tx', e.clientX + 'px'); root.style.setProperty('--ty', e.clientY + 'px'); root.style.setProperty('--mx', (e.clientX / innerWidth).toFixed(3));
+}, { passive: true });
+
+/* ── the self-portrait and its loupe ── */
+const me = $('#me'), fig = $('.fig', me), say = $('#say');
+$('.loupe', me).append(fig.cloneNode(true));
+// x and y are in the units of the drawing (200 by 240).
+function aim(x, y) {
+  const b = me.getBoundingClientRect(), f = fig.getBoundingClientRect(), k = f.width / 200;
+  me.style.cssText = `--w:${f.width}px;--px:${x * k}px;--py:${y * k}px;--lx:${x * k + f.left - b.left - me.clientLeft}px;--ly:${y * k + f.top - b.top - me.clientTop}px`;
+}
+const SPOTS = [[100, 132, 'hi!'], [151, 118, 'that tickles'], [62, 204, 'ok, one more'], [125, 187, 'have you seen the big case?'], [100, 221, 'i am a placeholder for a photo']];
+let spot = 0;
+me.onpointermove = e => {
+  if (e.pointerType !== 'mouse') return;
+  const f = fig.getBoundingClientRect();
+  me.classList.remove('on'); aim((e.clientX - f.left) * 200 / f.width, (e.clientY - f.top) * 200 / f.width);
+};
+(me.onfocus = () => aim(...SPOTS[spot % SPOTS.length]))(); // also at load, so the first press does not slide in from a corner
+me.onclick = () => {
+  const [x, y, line] = SPOTS[spot++ % SPOTS.length];
+  me.classList.add('on'); aim(x, y); say.textContent = 'it says: ' + line; sfx('ting');
+};
+// A finger leaves on every tap, so only the mouse puts the loupe away by leaving.
+me.onpointerleave = e => e.pointerType === 'mouse' && me.classList.remove('on');
+me.onblur = () => me.classList.remove('on');
+
+/* ── the featured frame: three clocks that disagree ── */
+{ const ticks = Array.from({ length: 12 }, (_, i) => `<path d="M0-35v${i % 3 ? 3 : 6}" transform="rotate(${i * 30})"/>`).join('');
+  $('#dials').innerHTML = [[304, 48, 'a', 0], [311, 96, 'b', -17], [296, 342, 'c', -41]].map(([h, m, n, d], i) =>
+    `<g transform="translate(${52 + i * 112} 50)" stroke-linecap="round"><circle r="42" fill="var(--card)" stroke="var(--frame)" stroke-width="4"/><g stroke="var(--ink)" stroke-width="1.6">${ticks}</g>
+    <path d="M0 0V-19" stroke="var(--ink)" stroke-width="4.5" transform="rotate(${h})"/><path d="M0 0V-30" stroke="var(--ink)" stroke-width="2.8" transform="rotate(${m})"/>
+    <path class="tick" style="--d:${d}s" d="M0 8V-33" stroke="var(--accent)" stroke-width="1.5"/><circle r="3.6" fill="url(#pinG)"/><text y="64">node ${n}</text></g>`).join('');
+}
+
+/* ── TIL drawer ── */
+const TILS = [
+  ['nov', '10', 'postgres', '<code>select ... for update skip locked</code> turns a table into a work queue.'],
+  ['nov', '06', 'css', '<code>text-wrap: pretty</code> fixes orphans without a single nbsp.'],
+  ['nov', '02', 'git', '<code>git worktree add</code> beats stashing when you switch context.'],
+  ['oct', '27', 'kafka', 'a poison pill blocks its whole partition, not only itself.'],
+  ['oct', '21', 'java', '<code>@TimeLimiter</code> wraps exceptions in <code>CompletionException</code>. unwrap first.'],
+  ['oct', '15', 'life', 'idli batter ferments faster near the warm back of the fridge.'],
+];
+const cards = $('#cards');
+// The last child is the front card, so the list goes in backwards.
+cards.innerHTML = TILS.map(([m, d, t, x], i) => `<article class="icard" data-topic="${t}" style="--t:${i % 3}"><header class="type"><span>${m} ${d}</span><span>til ${String(TILS.length - i).padStart(3, '0')}</span></header><p>${x}</p></article>`).reverse().join('');
+let nth = 0;
+const countCards = () => $('#left').textContent = `${nth % TILS.length + 1}/${TILS.length}`;
+function flick() {
+  const c = cards.lastElementChild;
+  if (c.classList.contains('flick')) return;
+  sfx('flick'); c.classList.add('flick'); nth++; countCards();
+  setTimeout(() => { c.classList.remove('flick'); cards.prepend(c); }, calm ? 0 : 380);
+}
+$('#flick').onclick = cards.onclick = flick; countCards();
+
+/* ── cassette, ticket stubs, slides ── */
+const flip = b => b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true');
+$('#deck').onclick = e => { flip(e.currentTarget); sfx('clack'); };
+$('#stubs').onclick = e => { flip(e.currentTarget); sfx('fan'); };
+const slides = $$('.slide');
+slides.forEach(s => s.onclick = () => { const lit = s.getAttribute('aria-pressed') !== 'true'; slides.forEach(o => o.setAttribute('aria-pressed', o === s && lit)); sfx('pop'); });
+
+/* ── specimens: beetle, moth, leaf, shell ── */
+const INKS = ['#f2762e', '#9a86f5', '#f4bd3a', '#f08aa6', '#5aa9f0', '#d3e85a'];
+const PINNED = '<circle cx="50" cy="48" r="3.2" fill="url(#pinG)"/>';
+function specimen(seed, kind = seed % 4) {
+  const r = rng(seed * 7919 + 13), f = n => n.toFixed(1), a = INKS[r() * 6 | 0], b = INKS[(INKS.indexOf(a) + 1 + (r() * 5 | 0)) % 6];
+  const line = 'fill="none" stroke="var(--sk)" stroke-linecap="round" stroke-linejoin="round"', both = h => `<g>${h}</g><g transform="matrix(-1 0 0 1 100 0)">${h}</g>`;
+  let s;
+  if (kind === 0) {
+    const w = 17 + r() * 9, l = 26 + r() * 10, n = r() * 4 | 0;
+    let h = `<path d="M48 27q-7-13-17-10M45 46l-18-8-7 5M43 58l-20 2-5 10M45 70l-15 9-1 11" ${line} stroke-width="2.2"/><path d="M50 43C${f(50 - w * 1.3)} 43 ${f(50 - w * 1.3)} ${f(54 + l)} 50 ${f(58 + l)}z" fill="${a}"/>`;
+    for (let i = 0; i < n; i++) h += `<circle cx="${f(50 - w * .5)}" cy="${f(56 + i * l / n)}" r="${f(2 + r() * 1.6)}" fill="${b}"/>`;
+    s = both(h) + `<path d="M50 44V${f(58 + l)}" ${line} stroke-width="1.3"/><ellipse cx="50" cy="37" rx="${f(w * .66)}" ry="8" fill="${b}"/><ellipse cx="50" cy="27" rx="7" ry="5.5" fill="var(--sk)"/>`;
+  } else if (kind === 1) {
+    const e = 21 + r() * 7;
+    s = `<g class="tw" style="--d:${f(-r() * 9)}s">` + both(`<path d="M50 46C36 ${f(14 + r() * 10)} 12 20 5 ${f(30 + r() * 8)}c6 17 27 21 45 18z" fill="${a}"/><path d="M50 54c-16 0-33 8-28 23 12 8 24-2 28-15z" fill="${b}"/>
+      <circle cx="${f(e)}" cy="37" r="${f(4 + r() * 2.5)}" fill="${b}" stroke="var(--sk)" stroke-width="1.4"/><path d="M11 42q17 9 35 7M27 70q10 0 18-8" ${line} stroke-width="1.2" stroke-opacity=".7"/>`) + '</g>'
+      + both(`<path d="M49 40q-5-14-14-17" ${line} stroke-width="1.6"/>`) + '<ellipse cx="50" cy="54" rx="4.6" ry="16" fill="var(--sk)"/>';
+  } else if (kind === 2) {
+    const w = 14 + r() * 14;
+    let veins = '';
+    for (let y = 74; y > 26; y -= 13) veins += `M50 ${y}l${f(-w * .62)}-9M50 ${y}l${f(w * .62)}-9`;
+    s = `<g transform="rotate(${f((r() - .5) * 34)} 50 50)"><path d="M50 88Q${f(50 - w * 2)} 50 50 10Q${f(50 + w * 2)} 50 50 88z" fill="${a}"/><path d="M50 88Q${f(50 + w * 2)} 50 50 10z" fill="${b}" fill-opacity=".55"/><path d="M50 97V15${veins}" ${line} stroke-width="1.5"/></g>`;
+  } else if (r() > .5) {
+    let ribs = '';
+    for (let i = -3; i <= 3; i++) ribs += `M50 82L${f(50 + Math.sin(i * .29) * 52)} ${f(82 - Math.cos(i * .29) * 52)}`;
+    s = `<path d="M50 85L4.6 52.8A54 54 0 0 1 95.4 52.8z" fill="${a}"/><path d="M19.7 62.5A36 36 0 0 1 80.3 62.5" fill="none" stroke="${b}" stroke-width="7" stroke-opacity=".7"/><path d="${ribs}" ${line} stroke-width="1.4"/><path d="M39 82h22v8H39z" fill="${b}"/>`;
+  } else {
+    let d = '';
+    for (let t = 0; t < 15.8; t += .3) d += `${t ? 'L' : 'M'}${f(50 + (3 + t * 2.5) * Math.cos(t))} ${f(52 + (3 + t * 2.5) * Math.sin(t))}`;
+    s = `<path d="${d}" fill="none" stroke="${a}" stroke-width="8.5" stroke-linecap="round"/><path d="${d}" ${line} stroke-width="1.3" stroke-dasharray="1 5"/>`;
+  }
+  return `<svg viewBox="0 0 100 100" aria-hidden="true">${s}${PINNED}</svg>`;
+}
+const CAT = `<svg viewBox="0 0 100 100" aria-hidden="true"><g fill="#f08aa6" stroke="var(--sk)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M74 60c12-3 17-15 10-25" fill="none"/><path d="M36 64v20M52 66v18M68 64v20"/><path d="M29 66C24 47 36 39 54 41c17 0 25 10 23 25z"/><path d="M19 28l-2-15 11 8M35 20l9-8v15"/><circle cx="31" cy="35" r="15"/><path d="M26 34v.5M36 34v.5M29 39q2 2.5 4 0" fill="none"/></g>${PINNED}</svg>`;
+
+/* ── guestbook ── */
+const KEY = 'mock-cabinet-marks', vacant = $('#g-vacant');
+// art is trusted markup or an <img>. Name and note come from people, so they go in as text.
+function pinUp(n, name, msg, art) {
+  const b = document.createElement('button'), tag = document.createElement('small'), no = document.createElement('b'), note = document.createElement('span');
+  b.className = 'cell'; b.setAttribute('aria-label', `specimen ${n}, collected by ${name}: ${msg}`);
+  typeof art === 'string' ? b.innerHTML = art : b.append(art);
+  no.textContent = 'no. ' + String(n).padStart(4, '0'); tag.append(no, 'coll. ' + name);
+  note.className = 'note'; note.textContent = msg;
+  b.append(tag, note); vacant.before(b);
+  return b;
+}
+const GUESTS = [
+  ['mira', 'found you through a webring. the clocks post was lovely'], ['tejas', 'hi from pune! the cabinet is the best page'],
+  ['anon', 'your retries post saved my on-call week'], ['zoe', 'i came for kafka and stayed for the beetles'],
+  ['k', 'drew you a cat. it has three legs, by choice', 'cat'], ['ishaan', 'bookmarked. waiting for forensics part two'],
+  ['arjun', 'flicked through the whole TIL drawer. no regrets'], ['nila', 'pinning a big one so you can see it from the blog', 'big'],
+  ['sam', 'the docent told me to drink water. i did'], ['priya', 'this site feels like a museum i want to get locked in'],
+  ['leo', 'first'], ['ana', 'the cassette got me'], ['dev', 'shared the mandates post with my whole team'],
+  ['yuki', 'hello from osaka'], ['noor', 'please never make this minimal'], ['ben', 'i like that the moths twitch'],
+];
+// The moth comes first in each run of four, so the first row has wings.
+GUESTS.forEach(([name, msg, opt], i) => { const c = pinUp(i + 1, name, msg, opt === 'cat' ? CAT : specimen(i + 3, (i + 1) % 4)); if (opt === 'big') c.style.setProperty('--s', 1.22); });
+$('#pressed').innerHTML = specimen(40, 2);
+let mine = store.get(KEY, []).filter(p => typeof p.src === 'string' && p.src.startsWith('data:image/png'));
+function showMine() {
+  $$('.cell.mine').forEach(c => c.remove());
+  $('#g-count').textContent = GUESTS.length + mine.length;
+  return mine.map((p, i) => { const img = new Image(); img.src = p.src; img.alt = ''; const c = pinUp(GUESTS.length + 1 + i, p.name, p.msg, img); c.classList.add('mine'); return c; });
+}
+showMine();
+
+/* ── drawing pad ── */
+const dlg = $('#draw'), cv = $('#cv'), ctx = cv.getContext('2d');
+let down = false, drew = false;
+ctx.lineCap = ctx.lineJoin = 'round'; ctx.lineWidth = 15;
+const at = e => { const b = cv.getBoundingClientRect(); return [(e.clientX - b.left - cv.clientLeft) * cv.width / cv.clientWidth, (e.clientY - b.top - cv.clientTop) * cv.height / cv.clientHeight]; };
+cv.onpointerdown = e => {
+  cv.setPointerCapture(e.pointerId); down = drew = true;
+  const [x, y] = at(e);
+  ctx.strokeStyle = $('input[name=ink]:checked').value; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + .1, y); ctx.stroke();
+};
+cv.onpointermove = e => { if (down) { ctx.lineTo(...at(e)); ctx.stroke(); } };
+cv.onpointerup = cv.onpointercancel = () => down = false;
+const wipe = () => { ctx.clearRect(0, 0, cv.width, cv.height); drew = false; };
+$('#g-open').onclick = vacant.onclick = () => { $('#draw-no').textContent = 'no. ' + String(GUESTS.length + Math.min(mine.length, 5) + 1).padStart(4, '0'); dlg.showModal(); };
+$('#g-clear').onclick = wipe;
+$('#g-pin').onclick = () => {
+  if (!drew) return;
+  const p = { src: cv.toDataURL('image/png'), name: $('#g-name').value.trim() || 'someone curious', msg: $('#g-msg').value.trim() || 'left this here' };
+  mine = [...mine, p].slice(-6); store.set(KEY, mine);
+  dlg.close(); wipe(); sfx('pin');
+  showMine().pop().scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' });
+};
+
+/* ── idle advice ── */
+const ADVICE = ['go outside. the page will still be here.', 'the bug is in the part you were sure about.', 'write it down before you understand it, not after.', 'drink some water.', 'delete it. you can get it back from git.', 'the clock on the other machine is wrong. plan for it.'];
+const advice = $('#advice');
+let idleT;
+const showAdvice = () => { $('p', advice).textContent = ADVICE[Math.random() * ADVICE.length | 0]; advice.classList.add('in'); sfx('pop'); };
+const wake = () => { clearTimeout(idleT); idleT = setTimeout(showAdvice, 60000); };
+['pointermove', 'pointerdown', 'keydown', 'scroll'].forEach(ev => addEventListener(ev, wake, { passive: true }));
+$('#advice-ok').onclick = () => advice.classList.remove('in');
+wake();
+
+/* ── reader ── */
+// ponytail: post bodies come from the old /log pages. The real build renders the content collection.
+const posts = $$('#writing a[href^="#read/"]'), pBody = $('#p-body');
+const el = (tag, props) => Object.assign(document.createElement(tag), props);
+let homeY = 0;
+async function route() {
+  const hash = location.hash, slug = hash.match(/^#read\/([\w-]+)$/)?.[1], was = root.dataset.view === 'post';
+  if (slug) {
+    const link = posts.find(a => a.hash === hash);
+    // A sample title has no page, so it skips the request.
+    const doc = link?.hasAttribute('data-sample') ? document : await fetch('/log/' + slug).then(r => r.ok ? r.text() : '').then(t => new DOMParser().parseFromString(t, 'text/html')).catch(() => document);
+    if (location.hash !== hash) return; // a newer press won
+    const real = $('.e-content', doc);
+    const meta = real ? $$('.meta span:not(.meta__sep)', doc).map(s => s.textContent) : ['sample', 'not written yet'];
+    // The date becomes an accession number, like the entries in the register.
+    const acc = real && $('time.dt-published', doc)?.dateTime.slice(0, 10).replaceAll('-', '.');
+    if (acc) meta[0] = 'acc. no. ' + acc;
+    $('#p-title').textContent = real ? $('.p-name', doc).textContent : link ? $('b', link).textContent : slug;
+    $('#p-desc').textContent = real ? $('meta[name=description]', doc)?.content ?? '' : 'this title is a sample. the post does not exist yet.';
+    $('#p-meta').replaceChildren(...meta.map((m, i) => el('span', { textContent: m, className: i > 1 ? 'chip' : '' })));
+    pBody.innerHTML = real ? real.innerHTML : '';
+    $$('p > img:only-child', pBody).forEach(img => {
+      const p = img.parentElement;
+      if (p.textContent.trim()) return;
+      if (p.nextElementSibling?.textContent.trim() === img.alt) p.nextElementSibling.remove();
+      const fig = el('figure'); p.replaceWith(fig); fig.append(img, el('figcaption', { textContent: img.alt }));
+    });
+    $$('pre', pBody).forEach(pre => {
+      const box = el('div', { className: 'code' }), lang = pre.dataset.language;
+      if (lang && lang !== 'plaintext') box.dataset.lang = lang;
+      pre.replaceWith(box); box.append(pre, el('button', { className: 'copy', textContent: 'copy' }));
+    });
+    $('#p-toc').replaceChildren(...$$('h2', pBody).map((h, i) => {
+      h.id = 'h-' + i;
+      const li = el('li'); li.append(el('a', { href: '#' + h.id, textContent: h.textContent }));
+      return li;
+    }));
+    const next = posts[(posts.indexOf(link) + 1) % posts.length];
+    $('#p-next').href = next.hash; $('#p-next span').textContent = 'next: ' + $('b,strong', next).textContent;
+    if (!was) homeY = scrollY;
+    root.dataset.view = 'post';
+    scrollTo({ top: 0, behavior: 'instant' });
+  } else {
+    root.dataset.view = 'home';
+    // The browser cannot scroll to a section that was hidden at the press, so do it here.
+    if (was) { const t = hash.length > 1 && document.getElementById(hash.slice(1)); t ? t.scrollIntoView({ behavior: 'instant' }) : scrollTo({ top: hash ? 0 : homeY, behavior: 'instant' }); }
+  }
+  $$('.drawer').forEach((t, i) => { const on = i === (slug ? 1 : 0); t.classList.toggle('on', on); on ? t.setAttribute('aria-current', 'page') : t.removeAttribute('aria-current'); });
+}
+$('#read').addEventListener('click', e => {
+  const b = e.target.closest('.copy'), a = e.target.closest('a[href^="#h-"]');
+  if (b) navigator.clipboard?.writeText(b.previousElementSibling.textContent).then(() => { b.textContent = 'copied'; sfx('up'); setTimeout(() => b.textContent = 'copy', 1400); }, () => {});
+  if (a) { e.preventDefault(); $(a.hash).scrollIntoView(); } // a hash change would leave the reader
+});
+addEventListener('scroll', () => {
+  if (root.dataset.view !== 'post') return;
+  const hs = $$('h2', pBody), cur = hs.findLast(h => h.getBoundingClientRect().top < innerHeight * .3);
+  $$('#p-toc a').forEach((a, i) => a.classList.toggle('on', hs[i] === cur));
+}, { passive: true });
+addEventListener('hashchange', route);
+route();
+</script>
+</body>
+</html>

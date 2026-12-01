@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>directions · board</title>
+<style>
+  :root { color-scheme: dark; --bg: #18181b; --fg: #e4e4e7; --mu: #a1a1aa; --line: #3f3f46; --hi: #fbbf24; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 13px/1.5 ui-monospace, Menlo, monospace; }
+  a { color: inherit; }
+  header { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; padding: .6rem 1rem; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--bg); z-index: 2; }
+  header b { color: var(--hi); }
+  button, select { font: inherit; color: var(--fg); background: #27272a; border: 1px solid var(--line); border-radius: 4px; padding: .2rem .6rem; cursor: pointer; }
+  button.on { border-color: var(--hi); color: var(--hi); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 1.5rem; padding: 1.5rem; }
+  .card { border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: #27272a; text-decoration: none; display: block; }
+  .card:hover { border-color: var(--hi); }
+  .thumb { position: relative; aspect-ratio: 1280 / 800; overflow: hidden; background: #fff; }
+  .thumb iframe { position: absolute; top: 0; left: 0; width: 1280px; height: 800px; border: 0; transform-origin: 0 0; pointer-events: none; }
+  .meta { padding: .7rem .9rem; }
+  .meta h2 { margin: 0 0 .2rem; font-size: 14px; color: var(--hi); }
+  .meta p { margin: .2rem 0; color: var(--mu); }
+  #full { position: fixed; left: 0; right: 0; bottom: 0; width: 100%; border: 0; background: #fff; }
+</style>
+</head>
+<body>
+<header id="bar"><b>directions</b><span id="sub" class="mu"></span></header>
+<main id="main"></main>
+<script type="module">
+import { loadDirections, defaults, IDS } from "./directions/index.js";
+import { PAGES } from "./content.js";
+const D = await loadDirections();
+const q = new URLSearchParams(location.search);
+const $ = (s) => document.querySelector(s);
+const go = (o) => { const u = new URLSearchParams(location.search); for (const [k, v] of Object.entries(o)) v == null ? u.delete(k) : u.set(k, v); location.search = u; };
+
+if (!q.get("d")) {
+  const page = q.get("p") || "home";
+  $("#sub").innerHTML = PAGES.map((p) => `<button data-p="${p}" class="${p === page ? "on" : ""}">${p}</button>`).join(" ") +
+    ` <span style="color:var(--mu)">${Object.keys(D).length}/${IDS.length} loaded</span>`;
+  $("#sub").onclick = (e) => e.target.dataset.p && go({ p: e.target.dataset.p });
+  $("#main").innerHTML = `<div class="grid">${Object.values(D).map((d) => `<a class="card" href="?d=${d.id}&p=${page}">
+    <div class="thumb"><iframe loading="lazy" data-id="${d.id}"></iframe></div>
+    <div class="meta"><h2>${d.name}</h2><p>${d.pitch}</p><p>type: ${d.fonts.join(" · ")}</p></div></a>`).join("")}</div>`;
+  const fit = () => document.querySelectorAll(".thumb iframe").forEach((f) => (f.style.transform = `scale(${f.parentElement.clientWidth / 1280})`));
+  document.querySelectorAll(".thumb iframe").forEach((f) => (f.srcdoc = D[f.dataset.id].render(page, defaults(D[f.dataset.id]))));
+  fit(); addEventListener("resize", fit);
+} else {
+  const d = D[q.get("d")], page = q.get("p") || "home";
+  const k = { ...defaults(d), ...JSON.parse(q.get("k") || "{}") };
+  const ids = Object.keys(D), i = ids.indexOf(d.id);
+  $("#sub").innerHTML = `<a href="?p=${page}">all</a> · <button data-d="${ids[(i + ids.length - 1) % ids.length]}">←</button> <b>${d.name}</b> <button data-d="${ids[(i + 1) % ids.length]}">→</button> · ` +
+    PAGES.map((p) => `<button data-p="${p}" class="${p === page ? "on" : ""}">${p}</button>`).join(" ") + " · " +
+    Object.entries(d.knobs).map(([key, vals]) => `${key} <select data-k="${key}">${vals.map((v) => `<option${v === k[key] ? " selected" : ""}>${v}</option>`).join("")}</select>`).join(" ");
+  $("#sub").onclick = (e) => { if (e.target.dataset.p) go({ p: e.target.dataset.p }); if (e.target.dataset.d) go({ d: e.target.dataset.d }); };
+  $("#sub").onchange = (e) => go({ k: JSON.stringify({ ...k, [e.target.dataset.k]: e.target.value }) });
+  $("#main").innerHTML = `<iframe id="full"></iframe>`;
+  $("#full").srcdoc = d.render(page, k);
+  const top = () => { const h = $("#bar").offsetHeight; $("#full").style.top = h + "px"; $("#full").style.height = `calc(100% - ${h}px)`; }; // the bar wraps on narrow screens
+  top(); addEventListener("resize", top);
+  addEventListener("message", (e) => e.data?.taste === "page" && PAGES.includes(e.data.page) && go({ p: e.data.page }));
+  addEventListener("keydown", (e) => { if (e.key === "ArrowRight") go({ d: ids[(i + 1) % ids.length] }); if (e.key === "ArrowLeft") go({ d: ids[(i + ids.length - 1) % ids.length] }); });
+}
+</script>
+</body>
+</html>

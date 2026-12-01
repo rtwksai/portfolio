@@ -1,0 +1,979 @@
+<!doctype html>
+<html lang="en" data-theme="day">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>rtwksai · pond (mock)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- One link for each family: a wrong family name fails only its own request. -->
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=boska@700,701,900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sometype+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Reenie+Beanie&display=swap">
+<style>
+:root{
+  color-scheme:light;
+  --w1:#b9e6d4; --w2:#7fc8b8; --w3:#3f9895; --caus:.5; --focus:#123c8f;
+  --pad:#8fc673; --pad2:#6aa957; --on-pad:#11251a; --frog:#3f9145; --frog2:#2c7036; --belly:#d3e8a9;
+  --stone:#d9d3c4; --stone2:#b0a998; --on-stone:#25221b; --rock:#3f4b4e; --on-rock:#f6f0df;
+  --sand:#f3e6c8; --wet:#d9c296; --paper:#fffaf0; --ink:#1b2824; --soft:#56655d; --hair:#1b28242b;
+  --wood:#c9a273; --on-wood:#24170a; --still:#e2f4ea; --on-still:#14302c;
+  --koi:#f2733a; --on-koi:#2a1104; --kt:#b03f17; --sun:#f6c445; --on-sun:#2a1d05; --lotus:#f5a9bd; --reed:#4a7d43; --leaf:#efc257; --on-leaf:#2a1d05;
+  --tk-key:#a8401a; --tk-fn:#1b6672; --tk-str:#39702b;
+  --shadow:0 2px 3px #0a3a4233,0 12px 22px -10px #0a3a428c;
+  --lift:0 3px 4px #0a3a4233,0 22px 34px -12px #0a3a42a6;
+  --rings:0 0 0 3px #ffffff38,0 0 0 10px #ffffff1a;
+  --caustic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360'%3E%3Cfilter id='c' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.014' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 1 0 0 0 0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='table' tableValues='0 0 0 0 0 0 .2 1 .2 0 0 0 0 0 0'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='360' height='360' filter='url(%23c)'/%3E%3C/svg%3E");
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .36 0 0 0 0 .25 0 0 0 0 .1 0 0 0 .26 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+  --woodg:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='144'%3E%3Cfilter id='w' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .3' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .1 0 0 0 0 0 .5 0 0 0 -.1'/%3E%3C/filter%3E%3Crect width='400' height='144' filter='url(%23w)'/%3E%3C/svg%3E");
+  --f-display:"Boska",Georgia,serif; --f-body:"Atkinson Hyperlegible Next",system-ui,sans-serif;
+  --f-mono:"Sometype Mono",ui-monospace,Menlo,monospace; --f-hand:"Reenie Beanie","Bradley Hand",cursive;
+}
+html[data-theme=night]{
+  color-scheme:dark;
+  --w1:#13294f; --w2:#0b1836; --w3:#060b1c; --caus:.1; --focus:#ffd166;
+  --pad:#1f5244; --pad2:#153b31; --on-pad:#e9f3e3; --frog:#4fa06a; --frog2:#2f7449; --belly:#bfe0a6;
+  --stone:#353f5e; --stone2:#232a45; --on-stone:#eceff8; --rock:#46557d; --on-rock:#f4f1e2;
+  --sand:#161d36; --wet:#0e1530; --paper:#1d2644; --ink:#eeead9; --soft:#a4abc6; --hair:#eeead92b;
+  --wood:#35293b; --on-wood:#efe6d6; --still:#16305a; --on-still:#e8eefc;
+  --koi:#ff8b52; --kt:#ffa373; --sun:#f7d774; --lotus:#f7b3c8; --reed:#2b5a47; --leaf:#5b4b22; --on-leaf:#f7edd2;
+  --tk-key:#ffa06e; --tk-fn:#86dccf; --tk-str:#b4dd92;
+  --shadow:0 0 0 1px #ffffff12,0 14px 30px -12px #000;
+  --lift:0 0 0 1px #ffffff26,0 24px 44px -14px #000;
+  --rings:0 0 0 3px #b9d4ff26,0 0 0 10px #b9d4ff12;
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .8 0 0 0 0 .86 0 0 0 0 1 0 0 0 .1 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+*{box-sizing:border-box}
+/* The water gets deeper down the page. The guestbook is the deep end. */
+html{scroll-behavior:smooth;background:linear-gradient(var(--w1),var(--w2) 28%,var(--w3)) var(--w2)}
+body{margin:0;overflow-x:clip;color:var(--ink);font:400 1.0625rem/1.55 var(--f-body);-webkit-font-smoothing:antialiased}
+/* Caustics: the contour lines of one noise tile, on two fixed layers that slide past each other. Only the transform moves. */
+body::before,body::after{content:"";position:fixed;inset:-360px 0 0 -360px;z-index:-1;pointer-events:none;background:var(--caustic);opacity:var(--caus);animation:flow 70s linear infinite}
+body::after{inset:0 -300px 0 0;background-size:300px;animation:flow2 96s linear infinite}
+a{color:inherit}
+.w{text-decoration:underline wavy var(--koi) 1.5px;text-underline-offset:.24em}
+.w:hover{text-decoration-color:currentColor}
+:is(.bank,.letter)>.w,.bank div>.w{display:inline-block;padding-block:9px}
+.fine,.q{color:color-mix(in srgb,currentColor 80%,#0000)}
+.fine{margin:0;font-size:.9rem}
+.hand{display:inline-block;font:400 1.6rem/1 var(--f-hand);letter-spacing:0;color:color-mix(in srgb,currentColor 82%,#0000);rotate:-2deg}
+:focus-visible{outline:3px solid var(--focus);outline-offset:4px;border-radius:8px}
+code{font:500 .86em var(--f-mono);background:color-mix(in srgb,var(--sun) 36%,transparent);padding:.1em .35em;border-radius:5px}
+.in{max-width:1196px;margin-inline:auto;padding-inline:clamp(16px,4vw,48px)}
+/* The swim lanes reach past the right edge, so main clips them. */
+main{position:relative;overflow-x:clip}
+main>section,.drift{position:relative;z-index:1;scroll-margin-top:20px}
+.sec{margin-top:clamp(64px,9vw,124px)}
+h2{display:flex;align-items:baseline;flex-wrap:wrap;gap:.15em .5em;margin:0 0 .7em;font:700 clamp(2.1rem,3.7vw,3rem)/1 var(--f-display);letter-spacing:-.015em}
+h3{margin:0 0 .5em;font:700 1.6rem/1.05 var(--f-display)}
+
+/* A stone: nav, toggles, and slabs. The pale rings are the water around it. */
+.stone{position:relative;display:inline-grid;grid-auto-flow:column;place-items:center;gap:9px;min-height:46px;padding:0 19px;border:0;border-radius:var(--br,48% 52% 46% 54%/58% 52% 48% 42%);
+  background:radial-gradient(95% 85% at 30% 20%,color-mix(in srgb,var(--stone) 62%,#fff),var(--stone) 54%,var(--stone2));color:var(--on-stone);box-shadow:var(--rings),0 8px 9px -5px #04283199;
+  font:600 1rem/1 var(--f-body);text-decoration:none;cursor:pointer;translate:0 var(--dy,0);transition:scale .3s cubic-bezier(.3,.7,.4,1.7);-webkit-tap-highlight-color:transparent}
+html[data-theme=night] .stone{background:radial-gradient(95% 85% at 30% 20%,color-mix(in srgb,var(--stone) 80%,#9fb4ff),var(--stone) 54%,var(--stone2))}
+.stone::after{content:"";position:absolute;inset:-4px;border-radius:inherit;border:2px solid #ffffff8c;opacity:0;pointer-events:none}
+.stone:hover::after,.stone:focus-visible::after{animation:ring .9s ease-out}
+.stone:active{scale:.93}
+/* A pebble: every button. It sinks a little on press. */
+.peb{--c:var(--koi);--on:var(--on-koi);appearance:none;display:inline-block;border:0;padding:0;background:none;font:600 1rem/1 var(--f-body);text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none}
+.peb>span{display:block;padding:.9em 1.3em;border-radius:60px 80px 66px 90px/60px 50px 70px 54px;background:radial-gradient(110% 130% at 28% 12%,color-mix(in srgb,var(--c) 68%,#fff),var(--c) 56%,color-mix(in srgb,var(--c) 82%,#000));color:var(--on);
+  box-shadow:inset 0 -6px 8px -5px #0005,inset 0 3px 3px -2px #ffffffa6,0 9px 10px -7px #000a;transition:scale .3s cubic-bezier(.3,.7,.4,1.7),translate .3s}
+.peb:nth-child(2n)>span{border-radius:80px 60px 90px 66px/52px 62px 54px 68px}
+.peb:hover>span{translate:0 -2px}
+.peb:active>span{scale:.94;translate:0 2px;transition-duration:.05s}
+/* A lily pad. The notch and the veins start from one point. The mask must not cut the text, so it sits on a layer behind. */
+.pad{position:relative;isolation:isolate;color:var(--on-pad)}
+.pad::before,.pad::after{content:"";position:absolute;inset:0;z-index:-1;border-radius:var(--pr)}
+.pad::before{background:repeating-conic-gradient(from 6deg at var(--nx) var(--ny),#0000 0 14deg,#07301514 14deg 15deg),radial-gradient(circle at var(--nx) var(--ny),color-mix(in srgb,var(--pad) 74%,#fff),var(--pad) 44%,var(--pad2));
+  box-shadow:inset 0 0 0 5px var(--pad2);mask:conic-gradient(from var(--na) at var(--nx) var(--ny),#0000 0 17deg,#000 0)}
+html[data-theme=night] .pad::before{background:repeating-conic-gradient(from 6deg at var(--nx) var(--ny),#0000 0 14deg,#00000024 14deg 15deg),radial-gradient(circle at var(--nx) var(--ny),color-mix(in srgb,var(--pad) 82%,#9fe0c0),var(--pad) 44%,var(--pad2))}
+.pad::after{z-index:-2;background:#04303a66;translate:8px 16px;filter:blur(12px)}
+
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px;padding-block:22px 12px}
+.mark{--br:38% 62% 55% 45%/58% 46% 54% 42%;min-height:62px;padding:0 28px 5px;font:900 1.95rem/1 var(--f-display);letter-spacing:-.01em}
+.stones{display:flex;flex-wrap:wrap;gap:12px 15px;margin-inline:auto}
+.stones .stone:nth-child(2n){--dy:7px;--br:54% 46% 52% 48%/46% 56% 44% 54%}
+.stones .stone:nth-child(3n){--dy:-5px;--br:44% 56% 58% 42%/52% 44% 56% 48%}
+/* The stone you stand on has moss. */
+.stone.on{background:radial-gradient(70% 60% at 76% 84%,var(--pad) 0 56%,#0000 60%),radial-gradient(40% 44% at 12% 18%,var(--pad) 0 50%,#0000 56%),radial-gradient(95% 85% at 30% 20%,color-mix(in srgb,var(--stone) 62%,#fff),var(--stone) 54%,var(--stone2))}
+.switches{display:flex;gap:13px}
+.sw{font:500 .8rem/1 var(--f-mono)}
+.orb{width:17px;height:17px;border-radius:50%;background:var(--sun);box-shadow:0 0 0 4px color-mix(in srgb,var(--sun) 40%,transparent);transition:.4s}
+html[data-theme=night] .orb{background:transparent;box-shadow:inset -6px -3px 0 0 var(--sun);rotate:-20deg}
+.note-i{width:9px;height:9px;margin:4px;border-radius:50%;background:var(--kt);box-shadow:0 0 0 3px var(--stone),0 0 0 4.5px var(--kt)}
+.sw[aria-pressed=false] .note-i{background:currentColor;box-shadow:none;opacity:.45}
+
+.hero{container-type:inline-size;display:grid;grid-template-columns:minmax(0,1.9fr) minmax(250px,1fr);gap:clamp(24px,5vw,76px);align-items:center;padding-block:clamp(18px,3vw,40px) 8px}
+.greet{--pr:43% 40% 45% 39%/41% 45% 39% 44%;--nx:79%;--ny:20%;--na:36deg;padding:clamp(52px,9cqw,108px) clamp(30px,7.8cqw,94px) clamp(48px,8.4cqw,100px)}
+.greet h1{margin:0 0 .3em;font:900 clamp(3.2rem,7.7vw,6.3rem)/.88 var(--f-display);letter-spacing:-.022em}
+.greet h1 em{font-weight:700}
+.greet h1 b{color:var(--koi)}
+.lede{max-width:31em;margin:0 0 1.5em;font-size:clamp(1.08rem,1.5vw,1.26rem);line-height:1.5}
+.cta{display:flex;flex-wrap:wrap;gap:14px 10px}
+.lotus{position:absolute;overflow:visible;pointer-events:none;filter:drop-shadow(0 5px 5px #04303a66)}
+.greet .lotus{left:-5%;bottom:15%;width:clamp(70px,10cqw,112px);aspect-ratio:1;rotate:14deg}
+.side{position:relative;display:grid;justify-items:center;gap:30px}
+.frog{--pr:50% 48% 52% 49%/49% 52% 48% 51%;--nx:50%;--ny:54%;--na:196deg;display:grid;place-items:center;width:min(258px,62vw);aspect-ratio:1;border:0;padding:0;background:none;font:inherit;cursor:pointer;animation:bob 7s ease-in-out infinite alternate}
+.frog svg{width:68%;overflow:visible;transform-origin:50% 90%}
+.lid{transform-box:fill-box;transform-origin:50% 50%;animation:blink 5.6s infinite}
+.pupil{transform:translate(var(--px,0px),var(--py,0px));transition:transform .09s}
+.frog.poked svg{animation:squish .5s}
+.say{position:absolute;right:-4%;top:4%;padding:.22em .7em .3em;background:var(--paper);color:var(--ink);border-radius:16px 16px 16px 4px;box-shadow:var(--shadow);font:400 1.5rem/1 var(--f-hand);white-space:nowrap;rotate:5deg;transform-origin:0 100%}
+.frog.poked .say{animation:squish .4s}
+.leaf{position:relative;display:block;width:min(310px,100%);padding:30px 46px 30px;border-radius:12% 58% 12% 58%/18% 66% 18% 66%;background:linear-gradient(32deg,#0000 calc(50% - 1px),#00000014 0 calc(50% + 1px),#0000 0),radial-gradient(120% 120% at 25% 20%,color-mix(in srgb,var(--leaf) 76%,#fff),var(--leaf) 60%,color-mix(in srgb,var(--leaf) 84%,#000));
+  color:var(--on-leaf);box-shadow:var(--rings),0 14px 16px -10px #04303a99;font-size:.98rem;line-height:1.36;text-align:center;text-decoration:none;animation:bob 9s ease-in-out -3s infinite alternate}
+.leaf b{display:flex;justify-content:center;align-items:center;gap:.7em;margin-bottom:.5em;font:700 .8rem/1 var(--f-mono);letter-spacing:.14em}
+.leaf small{display:block;margin-top:.55em;font:400 .76rem/1 var(--f-mono);opacity:.85}
+.dot{position:relative;width:9px;height:9px;border-radius:50%;background:var(--kt)}
+.dot::after{content:"";position:absolute;inset:0;border-radius:50%;background:inherit;animation:ping 2.2s ease-out infinite}
+
+/* Ambient life. None of it takes a press. */
+.koi,.dfly,.lane,.moon,.reed,.fly{position:absolute;pointer-events:none}
+/* A swimmer rides a lane as wide as its pond. A percentage in translate then means "of the pond", and it follows a resize. */
+/* --r is where it rests when motion is off. */
+.koi,.dfly,.lane{left:0;top:var(--y);width:100%;translate:var(--r,40%) 0;animation:swim var(--d) ease-in-out var(--dl) infinite alternate}
+.koi{z-index:-3;--fw:clamp(96px,11vw,158px)}
+.koi span{display:block;width:var(--fw);opacity:.9;animation:uturn calc(var(--d)*2) linear var(--dl) infinite}
+.koi svg,.fb svg,.fb img{display:block;width:100%;height:auto;overflow:visible}
+.tail{transform-box:fill-box;transform-origin:100% 50%;animation:wag .7s ease-in-out infinite alternate}
+.reed{z-index:-1;width:var(--rw,150px);aspect-ratio:120/220;overflow:visible;transform-origin:50% 100%;animation:sway var(--d,5.5s) ease-in-out var(--dl,0s) infinite alternate}
+.dfly{z-index:3;--y:6%;--d:41s;--dl:-9s;--a:8%;--b:92%;--fw:40px}
+.dfly svg{display:block;width:38px;overflow:visible;animation:hover 6.5s ease-in-out infinite alternate}
+.dfly g{transform-origin:50% 40%;animation:flit .11s linear infinite alternate}
+.moon{display:none;z-index:-2;right:27%;top:-2%;width:clamp(120px,17cqw,214px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 42% 40%,#fffdf0,#f4eab8 62%,#f4eab800 71%);mask:linear-gradient(#000 40%,#0000 0),repeating-linear-gradient(#000 0 7px,#0000 7px 13px);opacity:.82;animation:wob 7s ease-in-out infinite alternate}
+.fly{display:none;width:5px;height:5px;border-radius:50%;background:#fff1b8;box-shadow:0 0 10px 3px #ffd45e,0 0 24px 9px #ffd45e55;opacity:0;animation:glow var(--d) ease-in-out var(--dl) infinite,wander calc(var(--d)*2.3) ease-in-out var(--dl) infinite alternate}
+html[data-theme=night] :is(.fly,.moon){display:block}
+html[data-theme=night] .dfly{display:none}
+.rips{position:absolute;inset:0;overflow:clip;pointer-events:none}
+.rip{position:absolute;width:var(--s);height:var(--s);margin:calc(var(--s)/-2) 0 0 calc(var(--s)/-2);border:2px solid #ffffffc7;border-radius:50%;animation:rip 1.15s ease-out forwards}
+.rip::after{content:"";position:absolute;inset:20%;border:2px solid #ffffff8c;border-radius:50%}
+
+.drift{display:flex;align-items:center;gap:22px;margin-top:clamp(30px,4.6vw,58px);white-space:nowrap}
+.slip{flex:none;padding:.3em .8em .36em;background:var(--paper);color:var(--ink);border-radius:3px 12px 4px 10px;box-shadow:var(--shadow)}
+.belt{flex:1;overflow:hidden;padding-block:14px;mask-image:linear-gradient(90deg,#0000,#000 7%,#000 93%,#0000)}
+.track{display:flex;width:max-content;animation:drift 80s linear infinite}
+.drift:hover .track{animation-play-state:paused}
+.track ul{display:flex;margin:0;padding:0;list-style:none}
+.track li{flex:none;margin-right:26px;padding:.62em 1.5em .66em 1.2em;border-radius:999px 16px 999px 16px;background:var(--pad);color:var(--on-pad);box-shadow:0 8px 9px -6px #04303a99;font:600 1.02rem/1 var(--f-body);rotate:-1.5deg}
+.track li:nth-child(4n+2){background:var(--leaf);color:var(--on-leaf);rotate:2deg;translate:0 6px}
+.track li:nth-child(4n+3){background:var(--paper);color:var(--ink);rotate:-.5deg;translate:0 -4px}
+.track li:nth-child(4n){background:var(--lotus);color:#3a1220;rotate:1.5deg;translate:0 5px}
+
+/* The duck walked across the sand. */
+.bank{padding:clamp(30px,5.2vw,68px);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='112' fill='%238a7650' fill-opacity='.42'%3E%3Cpath id='p' d='M0 0l-8-15 8 4 8-4z' transform='translate(20 100) rotate(60)'/%3E%3Cuse href='%23p' x='21' y='-33'/%3E%3Cuse href='%23p' x='59' y='-34'/%3E%3Cuse href='%23p' x='80' y='-67'/%3E%3Cuse href='%23p' x='118' y='-68'/%3E%3C/svg%3E") right clamp(14px,4vw,54px) bottom 16px no-repeat,var(--grain) var(--sand);border-radius:70px 120px 84px 140px/96px 74px 124px 84px;box-shadow:0 0 0 9px var(--wet),0 0 0 24px #ffffff29,0 0 0 42px #ffffff12}
+html[data-theme=night] .bank{box-shadow:0 0 0 9px var(--wet),0 0 0 24px #b9d4ff14,0 0 0 42px #b9d4ff0a}
+.shore{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:clamp(30px,5vw,76px);align-items:center}
+.rock{position:relative;display:block;padding:clamp(40px,5vw,58px) clamp(34px,5vw,60px) clamp(38px,4.6vw,54px);border-radius:96px 140px 104px 156px/116px 92px 148px 104px;background:radial-gradient(120% 100% at 24% 12%,color-mix(in srgb,var(--rock) 78%,#fff),var(--rock) 52%,color-mix(in srgb,var(--rock) 78%,#000));color:var(--on-rock);
+  box-shadow:inset 0 -12px 20px -10px #0008,0 18px 22px -14px #3a2a0aa6;text-decoration:none;rotate:-1deg;transition:rotate .4s cubic-bezier(.3,.7,.4,1.5),translate .4s cubic-bezier(.3,.7,.4,1.5)}
+.rock:hover,.rock:focus-visible{rotate:0deg;translate:0 -4px}
+.rock .hand{position:absolute;right:13%;top:-.5em;padding:.14em .6em .2em;background:var(--koi);color:var(--on-koi);border-radius:999px 14px 999px 14px;rotate:7deg}
+.meta{font:500 .8rem/1.3 var(--f-mono);opacity:.9}
+.rock strong{display:block;margin:.45em 0 .4em;font:700 clamp(1.8rem,3.1vw,2.6rem)/1 var(--f-display);letter-spacing:-.015em;text-wrap:balance}
+.rock .desc{display:block;max-width:30em;opacity:.94}
+.rock .go{display:inline-block;margin-top:1em;font:500 .86rem/1 var(--f-mono);text-decoration:underline wavy var(--koi) 1.5px;text-underline-offset:.3em}
+.posts{margin:0 0 18px;padding:0;list-style:none}
+.posts a{display:grid;grid-template-columns:4.4em 1fr auto;gap:14px;align-items:baseline;padding:15px 4px;border-bottom:1.5px dashed var(--hair);text-decoration:none}
+.posts time,.posts i{font:400 .8rem/1 var(--f-mono);color:color-mix(in srgb,currentColor 80%,#0000)}
+.posts span{font:700 1.34rem/1.14 var(--f-display);letter-spacing:-.008em}
+.posts a:hover b,.posts a:focus-visible b{text-decoration:underline wavy var(--koi) 2px;text-underline-offset:.2em}
+.posts b{font-weight:inherit}
+.posts i::after{content:" →";display:inline-block;transition:translate .2s}
+.posts a:hover i::after{translate:5px 0}
+
+.til{display:grid;grid-template-columns:minmax(0,430px) 1fr;align-items:center;gap:40px}
+.slab{--br:44px 64px 50px 70px/58px 46px 66px 50px;display:block;place-items:normal;padding:clamp(26px,3.4vw,40px) clamp(24px,3.6vw,44px);cursor:auto;font:inherit;line-height:1.55}
+.slab:active,.spit:active{scale:1}
+.slab::after,.spit::after{display:none}
+.slab h2{margin-bottom:.3em}
+.pile{display:flex;align-items:flex-end;min-height:30px;margin:20px 0 6px;padding-left:6px}
+.pile i,.skipper{width:30px;height:19px;border-radius:50% 46% 52% 48%/56% 50% 50% 44%;background:radial-gradient(90% 90% at 30% 20%,#fff,var(--stone) 50%,var(--stone2));box-shadow:0 4px 4px -2px #0007}
+.pile i{margin-left:-7px;rotate:-8deg}
+.pile i:nth-child(2n){translate:0 -8px;rotate:10deg}
+.pile i:nth-child(3n){background:radial-gradient(90% 90% at 30% 20%,#fff,var(--leaf) 50%,var(--stone2))}
+.row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding-top:14px}
+.ring{justify-self:end;width:min(340px,100%);aspect-ratio:1;margin:44px;border-radius:50%;box-shadow:0 0 0 17px #ffffff40,0 0 0 20px #ffffff8c,0 0 0 42px #ffffff1f,0 0 0 44px #ffffff59}
+html[data-theme=night] .ring{box-shadow:0 0 0 2px #b9d4ff66,0 0 0 17px #b9d4ff14,0 0 0 19px #b9d4ff40,0 0 0 42px #b9d4ff0d,0 0 0 43px #b9d4ff26}
+.ring.wet{animation:splash .7s cubic-bezier(.3,.7,.4,1.4)}
+.still{display:grid;justify-items:center;align-content:center;gap:12px;height:100%;padding:15%;border-radius:50%;background:radial-gradient(circle at 36% 28%,color-mix(in srgb,var(--still) 70%,#fff),var(--still) 60%);color:var(--on-still);box-shadow:inset 0 0 0 3px #ffffffb3,inset 0 -22px 34px -20px #0a3a4266;text-align:center}
+html[data-theme=night] .still{background:radial-gradient(circle at 36% 28%,color-mix(in srgb,var(--still) 82%,#9fb4ff),var(--still) 60%);box-shadow:inset 0 0 0 3px #b9d4ff59}
+.still p{margin:0;font-size:1.12rem;line-height:1.4;text-wrap:balance}
+.when{font:700 .84rem/1 var(--f-mono);letter-spacing:.12em;color:var(--kt)}
+.topic{padding:.32em .8em;border:1.5px solid;border-radius:99px;font:500 .76rem/1 var(--f-mono)}
+.skipper{position:absolute;left:-15px;top:-10px;z-index:3;opacity:0;pointer-events:none}
+
+.dockwrap{position:relative}
+.dockwrap::before{content:"";position:absolute;inset:14px 10px -16px 12px;background:#04303a80;filter:blur(13px)}
+.dock{position:relative;padding:clamp(30px,4.6vw,58px) clamp(22px,4.6vw,62px) clamp(44px,5.4vw,70px);border-radius:5px 0 0 5px;color:var(--on-wood);
+  background:var(--woodg) 0 0/400px 144px,repeating-linear-gradient(#0000 0 70px,#0000003d 70px 72px),linear-gradient(90deg,var(--wood),color-mix(in srgb,var(--wood) 90%,#000) 55%,var(--wood));
+  /* every second plank is longer, so the end of the dock is uneven */
+  mask:linear-gradient(#000 0 0) 0 0/calc(100% - 18px) 100% no-repeat,repeating-linear-gradient(#000 0 72px,#0000 72px 144px) 100% 0/18px 100% no-repeat}
+.toys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(26px,4vw,56px);align-items:end}
+.toy{display:grid;justify-items:center;gap:24px;margin:0;text-align:center}
+.toy figcaption{max-width:20em;font-size:.98rem;line-height:1.4}
+.toy figcaption b{display:block;margin-bottom:.45em;font:700 .8rem/1 var(--f-mono);letter-spacing:.14em}
+.tape{width:264px;max-width:100%;padding:17px 17px 13px;border:0;border-radius:20px 20px 26px 26px;background:linear-gradient(#f2733a,#d85a24);color:#211c18;box-shadow:inset 0 2px 0 #ffffff73,inset 0 -7px 0 #00000038,0 14px 14px -9px #000a;font:inherit;cursor:pointer;rotate:-3deg;transition:translate .15s}
+.tape:active{translate:0 3px}
+.win{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:9px;padding:13px 11px;border-radius:12px;background:#1f2326;box-shadow:inset 0 3px 7px #000c;overflow:hidden}
+.reel{width:42px;aspect-ratio:1;border:5px solid #ece4cf;border-radius:50%;background:conic-gradient(#ece4cf 0 10%,#0000 0 33.3%,#ece4cf 0 43.3%,#0000 0 66.6%,#ece4cf 0 76.6%,#0000 0),#3d4348;animation:spin 6s linear infinite}
+.lbl{padding:.26em .2em .34em;border-radius:4px;background:#fff6e0;font:400 1.55rem/1 var(--f-hand);white-space:nowrap}
+.tape.clunk .lbl{animation:slot .4s cubic-bezier(.3,.7,.4,1.4)}
+.keys{display:flex;justify-content:center;gap:8px;margin-top:13px}
+.keys i{width:40px;height:13px;border-radius:4px;background:#211c18;box-shadow:0 3px 0 #0000004d}
+.keys i:nth-child(2){background:#fff6e0}
+.prog{--pw:160px;position:relative;width:var(--pw);height:calc(var(--pw)*1.34);border:0;padding:0;background:none;color:#211c18;font:inherit;cursor:pointer;perspective:900px;rotate:2.5deg;transition:translate .6s cubic-bezier(.3,.7,.4,1.15)}
+.prog>span,.cover>span{position:absolute;inset:0}
+.inside,.cf,.cb{display:grid;align-content:center;justify-items:center;gap:11px;padding:16px;text-align:center}
+.inside,.cb{background:#fff6e0;box-shadow:0 12px 12px -9px #000a}
+.inside,.cf{border-radius:2px 9px 9px 2px}
+.cover{transform-style:preserve-3d;transform-origin:0 50%;transition:transform .7s cubic-bezier(.3,.7,.4,1.1)}
+.cf,.cb{backface-visibility:hidden}
+.cf{background:linear-gradient(90deg,#00000038,#0000 9%),#1d4f5c;color:#fff6e0;box-shadow:0 12px 12px -9px #000a}
+.cb{transform:rotateY(180deg);border-radius:9px 2px 2px 9px}
+.prog small{font:500 .7rem/1.3 var(--f-mono);letter-spacing:.08em}
+.prog strong{font:900 1.75rem/.95 var(--f-display);letter-spacing:-.01em}
+.prog .hand{font-size:1.45rem;color:inherit}
+.cf i{width:54px;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 62% 38%,#0000 0 34%,#f6c445 36%)}
+.prog[aria-pressed=true]{translate:calc(var(--pw)/2) 0}
+.prog[aria-pressed=true] .cover{transform:rotateY(-180deg)}
+.leaves{display:grid;grid-template-columns:repeat(2,108px);gap:10px 20px}
+.lf{width:108px;height:116px;border:0;padding:0;background:none;cursor:pointer;perspective:600px;rotate:var(--r)}
+.lf>span{position:relative;display:block;height:100%;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.3,.7,.4,1.2)}
+.lf[aria-pressed=true]>span{transform:rotateY(180deg)}
+.lf i{position:absolute;inset:0;backface-visibility:hidden}
+.lf .f{border-radius:6% 74% 8% 74%;background:linear-gradient(45deg,#0000 calc(50% - 1px),#0000003d 0 calc(50% + 1px),#0000 0),radial-gradient(at 34% 30%,color-mix(in srgb,var(--c) 70%,#fff),var(--c) 70%);box-shadow:0 9px 8px -6px #000a}
+.lf .b{display:grid;grid-template-rows:1fr auto;padding:6px 6px 0;background:#fdfbf4;box-shadow:0 9px 8px -6px #000a;transform:rotateY(180deg)}
+.lf .b::before{content:"";background:var(--ph)}
+.lf em{color:#211c18;font:400 1.25rem/1.45 var(--f-hand)}
+.ph1{--ph:radial-gradient(120% 60% at 30% 122%,#15131f 60%,#0000 61%),linear-gradient(#1c2a6b,#5a4fb0 52%,#f08a5d 76%,#f9d27a)}
+.ph2{--ph:linear-gradient(115deg,#0000 38%,#fff3c4d9 38% 60%,#0000 60%),linear-gradient(#c98f62,#b3764c)}
+.ph3{--ph:conic-gradient(from 166deg at 50% 58%,#3b3b40 0 28deg,#0000 0),linear-gradient(#0000 58%,#5c9a5b 58%),linear-gradient(#9fd3e8,#eef5dc 58%)}
+.ph4{--ph:radial-gradient(circle at 28% 40%,#ffd36b 0,#ffd36b00 13%),radial-gradient(circle at 62% 58%,#ff7a59 0,#ff7a5900 17%),radial-gradient(circle at 78% 28%,#8fd3ff 0,#8fd3ff00 11%),#12323a}
+
+.bottle summary{--bw:min(300px,60vw);position:relative;display:block;width:calc(var(--bw) + 100px);height:124px;margin-inline:auto;cursor:pointer;list-style:none;rotate:-5deg;animation:bob 8s ease-in-out -2s infinite alternate}
+.bottle summary::-webkit-details-marker{display:none}
+.glass,.glass::after{background:linear-gradient(#ffffff80,#ffffff1f 28%,#0b5a5a38 74%,#ffffff4d),#8fdccb99;box-shadow:inset 0 0 0 3px #ffffff8c,0 14px 14px -9px #04303ab3}
+.glass{position:absolute;left:0;top:10px;width:var(--bw);height:104px;border-radius:52px 38px 38px 52px}
+.glass::after{content:"";position:absolute;left:calc(100% - 5px);top:33px;width:62px;height:38px;border-radius:14px 5px 5px 14px/19px 5px 5px 19px}
+.scroll{position:absolute;left:15%;top:26px;display:grid;place-items:center;width:62%;height:52px;border-radius:7px/24px;background:linear-gradient(#fff9e8,#fff3d8 45%,#dfcda4);color:#211c18;box-shadow:inset 10px 0 0 -5px #f2733a,0 3px 4px #0005;font:400 1.5rem/1 var(--f-hand);transition:.5s}
+.cork{position:absolute;left:calc(var(--bw) + 48px);top:47px;width:30px;height:30px;border-radius:5px 8px 8px 5px;background:linear-gradient(#d2a56b,#9a7040);box-shadow:inset 0 0 0 2px #00000026;transition:.55s cubic-bezier(.2,.8,.3,1)}
+.pull{position:absolute;right:-6px;top:-22px;padding:.2em .7em .28em;background:var(--paper);color:var(--ink);border-radius:3px 12px 4px 10px;box-shadow:var(--shadow);rotate:9deg}
+.bottle[open] .cork{translate:70px -86px;rotate:200deg;opacity:0}
+.bottle[open] .scroll{translate:44% 0;opacity:0}
+.bottle[open] .pull{visibility:hidden}
+.letter{position:relative;max-width:540px;margin:34px auto 0;padding:38px clamp(22px,5vw,40px) 34px;background:var(--paper) var(--grain);box-shadow:var(--shadow);font-size:1.08rem;line-height:1.6;transform-origin:50% 0;animation:unroll .7s cubic-bezier(.2,.8,.3,1.12)}
+.letter::before,.letter::after{content:"";position:absolute;inset:-9px -7px auto;height:18px;border-radius:9px;background:linear-gradient(color-mix(in srgb,var(--paper) 90%,#000),var(--paper) 42%,color-mix(in srgb,var(--paper) 76%,#000));box-shadow:0 3px 4px #0003}
+.letter::after{inset:auto -7px -9px}
+.letter p{margin:0 0 .8em}
+.letter .hand{display:block;width:max-content;font-size:2rem;color:var(--kt)}
+
+.ghead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px 30px}
+.ghead p{max-width:36em;margin:0}
+.deep{position:relative;height:clamp(470px,44vw,560px);margin-top:30px;overflow-x:clip;background:radial-gradient(60% 70% at 50% 56%,#04303a80,#0000 72%)}
+.lane{z-index:1;--fw:calc(clamp(72px,8.2vw,108px)*var(--s,1))}
+.fish{position:relative;display:grid;align-items:center;min-height:40px;border:0;padding:0;background:none;color:inherit;font:inherit;cursor:pointer;pointer-events:auto}
+.fb{position:relative;display:block;width:var(--fw);animation:turn calc(var(--d)*2) linear var(--dl) infinite,dip 4.6s ease-in-out var(--dl) infinite alternate}
+.fb img{animation:wig .8s ease-in-out infinite alternate}
+html[data-theme=night] .fb::before{content:"";position:absolute;inset:-28% -12%;z-index:-1;background:radial-gradient(closest-side,#ffe2a85c,#0000)}
+/* :focus and not :focus-visible, so a tap on a phone holds the fish too. */
+.lane:has(.fish:is(:hover,:focus)){z-index:9}
+.lane:has(.fish:is(:hover,:focus)),.fish:is(:hover,:focus) .fb{animation-play-state:paused}
+.tag{position:absolute;left:50%;bottom:calc(100% + 4px);width:max-content;max-width:210px;padding:8px 12px 9px;translate:calc(-50% + var(--dx,0px)) 6px;background:var(--paper);color:var(--ink);border-radius:12px 12px 12px 3px;box-shadow:var(--lift);font-size:.86rem;line-height:1.3;text-align:left;opacity:0;pointer-events:none;transition:opacity .2s,translate .2s}
+.tag b{display:block;margin-bottom:.3em;font:700 .74rem/1 var(--f-mono);letter-spacing:.1em;color:var(--kt)}
+.fish:is(:hover,:focus) .tag{opacity:1;translate:calc(-50% + var(--dx,0px)) -4px}
+.lily{position:absolute;z-index:2;left:var(--x);top:var(--y);width:var(--w);aspect-ratio:1;--pr:50% 47% 52% 48%/48% 52% 47% 51%;--nx:50%;--ny:50%;pointer-events:none;animation:bob 10s ease-in-out var(--dl,0s) infinite alternate}
+.lily .lotus{inset:22%;width:56%}
+.deep .reed{z-index:3}
+
+footer{padding-block:clamp(50px,7vw,90px) 84px}
+.spit{--br:30px 44px 34px 50px/40px 30px 46px 32px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 24px;padding:18px 28px;cursor:auto;font:400 .92rem/1.5 var(--f-body)}
+.spit nav{display:flex;gap:18px}
+.spit a{display:inline-block;padding-block:9px;margin-block:-9px}
+.board{position:fixed;left:10px;bottom:10px;z-index:45;min-height:40px;padding:0 14px;box-shadow:0 6px 8px -5px #04283199;font:500 .74rem/1 var(--f-mono)}
+
+dialog{width:min(430px,94vw);padding:26px;border:0;border-radius:30px 38px 32px 42px/38px 30px 42px 32px;background:var(--sand);color:var(--ink);box-shadow:var(--lift)}
+dialog::backdrop{background:#04202ab8;backdrop-filter:blur(3px)}
+#cv{display:block;width:100%;height:auto;margin:14px 0 12px;border-radius:56px 76px 62px 84px/66px 56px 80px 62px;box-shadow:0 0 0 5px var(--wet);touch-action:none;cursor:crosshair;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 77'%3E%3Cpath d='M100 38C88 16 52 14 30 38 52 62 88 60 100 38ZM30 38L12 22v32z' fill='none' stroke='%23fff' stroke-opacity='.4' stroke-dasharray='3 4'/%3E%3C/svg%3E") center/cover,radial-gradient(var(--w2),var(--w3))}
+.inks{display:flex;justify-content:center;gap:2px;margin-bottom:14px}
+.inks label{padding:5px}
+.inks input{position:absolute;opacity:0}
+.inks i{display:block;width:30px;height:30px;border-radius:50%;background:var(--c);box-shadow:0 0 0 3px var(--sand),0 0 0 4.5px var(--hair);cursor:pointer;transition:scale .15s}
+.inks input:checked+i{scale:1.18;box-shadow:0 0 0 3px var(--sand),0 0 0 6px var(--ink)}
+.inks input:focus-visible+i{outline:3px solid var(--focus);outline-offset:6px}
+.f{display:grid;grid-template-columns:3.4em 1fr;align-items:center;gap:10px;margin-bottom:9px;font:500 .8rem/1 var(--f-mono)}
+.f input{min-width:0;padding:.7em .8em;border:1.5px solid var(--hair);border-radius:10px;background:var(--paper);color:inherit;font:400 1rem/1 var(--f-body)}
+.plain{min-height:40px;border:0;background:none;color:inherit;font:500 .82rem/1 var(--f-mono);text-decoration:underline;cursor:pointer}
+/* The duck comes up from under the edge of the screen. */
+.advice{position:fixed;right:14px;bottom:0;z-index:40;display:grid;justify-items:end;width:min(320px,90vw);translate:0 110%;visibility:hidden;transition:translate .7s cubic-bezier(.2,.9,.3,1.2),visibility 0s .7s}
+.advice.in{translate:0 0;visibility:visible;transition-delay:0s}
+.bubble{padding:16px 18px 18px;background:var(--paper);color:var(--ink);border-radius:22px 22px 4px 22px;box-shadow:var(--lift)}
+.bubble b{font:700 .74rem/1 var(--f-mono);letter-spacing:.12em;color:var(--kt)}
+.bubble p{margin:.3em 0 .5em;font:400 1.75rem/1.05 var(--f-hand)}
+.duck{width:150px;margin:10px 26px 0 0;overflow:visible}
+
+@keyframes flow{to{translate:360px 360px}}
+@keyframes flow2{to{translate:-300px 0}}
+@keyframes ring{from{opacity:.9;scale:.9}to{opacity:0;scale:1.3}}
+@keyframes rip{from{scale:.08;opacity:1}to{scale:1;opacity:0}}
+@keyframes ping{to{scale:3.2;opacity:0}}
+@keyframes bob{from{transform:translateY(-3px) rotate(-1.3deg)}to{transform:translateY(4px) rotate(1.5deg)}}
+@keyframes sway{from{rotate:-2.2deg}to{rotate:2.6deg}}
+@keyframes blink{0%,95.5%,100%{transform:scaleY(1)}97.5%{transform:scaleY(.08)}}
+@keyframes squish{30%{scale:1.13 .84}60%{scale:.95 1.07}100%{scale:1}}
+@keyframes swim{from{translate:var(--a) 0}to{translate:calc(var(--b) - var(--fw)) 0}}
+/* The fish faces right for the first half and left for the second half. */
+@keyframes turn{0%,47%{scale:1 1}50%,97%{scale:-1 1}100%{scale:1 1}}
+@keyframes uturn{0%,45%{rotate:0deg}50%,95%{rotate:180deg}100%{rotate:360deg}}
+@keyframes dip{from{translate:0 -7px}to{translate:0 7px}}
+@keyframes wag{from{transform:rotate(-10deg)}to{transform:rotate(10deg)}}
+@keyframes wig{from{transform:rotate(-2.5deg)}to{transform:rotate(2.5deg)}}
+@keyframes hover{from{translate:0 0}to{translate:0 120px}}
+@keyframes flit{from{scale:1 1}to{scale:1 .72}}
+@keyframes wob{from{transform:scale(1.04,.97) skewX(-2deg)}to{transform:scale(.97,1.03) skewX(2deg)}}
+@keyframes glow{0%,100%{opacity:0}40%,60%{opacity:1}}
+@keyframes wander{to{translate:var(--wx) var(--wy)}}
+@keyframes drift{to{transform:translateX(-50%)}}
+@keyframes splash{from{scale:.86}}
+@keyframes spin{to{transform:rotate(1turn)}}
+@keyframes slot{from{translate:0 -160%}}
+@keyframes unroll{from{transform:scaleY(.06);opacity:.5}}
+@keyframes read{from{translate:0 96px}to{translate:0 calc(100vh - 70px)}}
+
+.post{display:none;padding-top:10px;
+  --astro-code-foreground:var(--ink);--astro-code-background:color-mix(in srgb,var(--paper) 93%,var(--ink));--astro-code-token-comment:var(--soft);--astro-code-token-punctuation:var(--soft);--astro-code-token-parameter:var(--ink);
+  --astro-code-token-keyword:var(--tk-key);--astro-code-token-function:var(--tk-fn);--astro-code-token-constant:var(--tk-fn);--astro-code-token-link:var(--tk-fn);--astro-code-token-string:var(--tk-str);--astro-code-token-string-expression:var(--tk-str)}
+html[data-view=post] .post{display:block}
+html[data-view=post] main>:not(.post){display:none}
+html[data-view=post] body::before,html[data-view=post] body::after{animation-play-state:paused}
+.swimmer{display:none}
+/* A small fish dives down the left margin as you read. It needs the scroll timeline and a margin wide enough to stay off the text. */
+@supports (animation-timeline:scroll()){@media (min-width:1080px){html[data-view=post] .swimmer{display:block;position:fixed;left:calc(50vw - 646px);top:0;z-index:50;width:44px;pointer-events:none;rotate:90deg;animation:read linear both;animation-timeline:scroll()}}}
+.sheet{padding:clamp(22px,5.4vw,70px);background:var(--paper);border-radius:28px 36px 30px 40px/36px 28px 40px 30px;box-shadow:var(--shadow)}
+.back{display:inline-block;margin-bottom:1.4em;padding-block:13px;font:500 .86rem/1 var(--f-mono)}
+.p-meta{display:flex;flex-wrap:wrap;align-items:center;gap:.5em .7em;margin:0 0 1.2em;font:500 .82rem/1 var(--f-mono);color:var(--soft);text-transform:lowercase}
+.p-meta span:nth-child(2)::before{content:"· "}
+.chip{padding:.34em .75em;border:1.5px solid;border-radius:99px;color:var(--kt)}
+.p-title{max-width:15em;margin:0 0 .36em;font:900 clamp(2.4rem,5.6vw,4.5rem)/.95 var(--f-display);letter-spacing:-.02em;text-transform:lowercase;text-wrap:balance}
+.p-desc{max-width:36em;margin:0;color:var(--soft);text-transform:lowercase}
+.p-cols{display:grid;grid-template-columns:minmax(0,40rem) minmax(190px,240px);justify-content:space-between;gap:clamp(30px,5vw,80px);margin-top:clamp(28px,4vw,46px);padding-top:clamp(30px,4vw,50px);border-top:1.5px dashed var(--hair)}
+.p-body{counter-reset:h;font-size:1.12rem;line-height:1.72}
+.p-body>*{margin:0 0 1.15em}
+.p-body h2{display:block;margin:2.1em 0 .55em;font-size:clamp(1.7rem,2.7vw,2.2rem);line-height:1.04;scroll-margin-top:26px}
+.p-body h2:first-child{margin-top:0}
+.p-body h2::before{counter-increment:h;content:counter(h,decimal-leading-zero);display:block;margin-bottom:.55em;color:var(--kt);font:500 .8rem/1 var(--f-mono);letter-spacing:.04em}
+.p-body h3{margin:1.8em 0 .5em}
+.p-body a{text-decoration:underline var(--koi) 1.5px;text-underline-offset:.2em;overflow-wrap:anywhere}
+.p-body a:hover{background:color-mix(in srgb,var(--sun) 36%,transparent)}
+.p-body li{margin-bottom:.45em}
+.p-body li::marker{color:var(--kt)}
+.p-body blockquote{margin-inline:0;padding-left:1em;border-left:4px solid var(--pad);color:var(--soft)}
+.p-body figure{margin:2.2em 0;text-align:center}
+.p-body img{max-width:100%;height:auto;padding:10px;background:#fdfbf4;border-radius:4px;box-shadow:var(--shadow)}
+.p-body figcaption{margin-top:.9em;color:var(--soft);font:400 .84rem/1.4 var(--f-mono)}
+.code{position:relative;margin:1.7em 0}
+.code pre{margin:0;padding:22px 20px 18px;overflow-x:auto;border-radius:14px;box-shadow:inset 0 0 0 1.5px var(--hair);font:400 .88rem/1.65 var(--f-mono)}
+.code code{padding:0;background:none;font:inherit}
+.code[data-lang]::before{content:attr(data-lang);position:absolute;left:16px;top:-10px;padding:.34em .75em;border-radius:99px;background:var(--pad);color:var(--on-pad);font:500 .7rem/1 var(--f-mono)}
+.copy{position:absolute;right:12px;top:-16px;min-height:32px;padding:0 .9em;border:0;border-radius:99px;background:var(--ink);color:var(--paper);font:500 .72rem/1 var(--f-mono);cursor:pointer}
+.p-rail{position:sticky;top:30px;align-self:start}
+.p-rail:has(ol:empty){display:none}
+.toc{font-size:.93rem;line-height:1.3}
+.toc>b{display:block;margin-bottom:.9em;color:var(--soft);font:500 .78rem/1 var(--f-mono)}
+.toc ol{margin:0;padding:0;list-style:none;counter-reset:t}
+/* The table of contents is a path of stones too. */
+.toc a{display:grid;grid-template-columns:2.6em 1fr;align-items:center;min-height:40px;padding:.3em 0;text-decoration:none}
+.toc a::before{counter-increment:t;content:counter(t);display:grid;place-items:center;width:2.3em;height:1.9em;border-radius:50% 46% 52% 48%/56% 50% 50% 44%;background:var(--stone);color:var(--on-stone);font:500 .74rem/1 var(--f-mono)}
+.toc li:nth-child(2n) a::before{translate:5px 0}
+.toc a:hover{text-decoration:underline wavy var(--koi) 1.5px;text-underline-offset:.24em}
+.toc a.on{font-weight:700}
+.toc a.on::before{background:var(--koi);color:var(--on-koi)}
+.p-end{display:flex;flex-wrap:wrap;align-items:center;gap:18px 14px;margin-top:clamp(40px,6vw,72px);padding-top:30px;border-top:1.5px dashed var(--hair)}
+.p-end .hand{margin-right:auto}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.swimmer{display:none!important}}
+
+@media (max-width:1100px){
+  .stones{order:3;width:100%;margin:0}
+  .switches{margin-left:auto}
+}
+@media (max-width:880px){
+  .hero,.shore,.til,.toys{grid-template-columns:minmax(0,1fr)}
+  .greet{--pr:70px 92px 76px 104px/88px 70px 100px 76px;--nx:84%;--ny:8%;--na:30deg;padding:56px 26px 52px}
+  .greet .lotus{left:auto;right:5%;bottom:-26px}
+  .side{grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px;padding-top:34px}
+  .frog{width:126px}
+  .say{right:auto;left:6%;top:-24%;rotate:-4deg}
+  .leaf{padding:24px 20px;font-size:.93rem}
+  .hero>.reed,.moon{display:none!important}
+  .stones{gap:12px 10px}
+  .stones .stone{padding:0 15px}
+  .drift{flex-wrap:wrap;gap:6px}
+  .belt{flex-basis:100%}
+  .bank{padding:34px 22px 38px;border-radius:40px 56px 44px 62px/52px 40px 60px 44px;box-shadow:0 0 0 6px var(--wet),0 0 0 14px #ffffff24}
+  .rock{border-radius:56px 76px 60px 84px/68px 54px 80px 60px;padding:44px 30px 38px}
+  .ring{justify-self:center;width:min(296px,100%);margin:30px 0 44px}
+  .toys{gap:54px}
+  .prog{--pw:142px}
+  .prog strong{font-size:1.5rem}
+  .p-cols{grid-template-columns:minmax(0,1fr)}
+  .p-rail{position:static;order:-1}
+  .copy{min-height:40px;top:-22px}
+}
+@media (max-width:520px){
+  .mark{min-height:54px;padding:0 20px 4px;font-size:1.65rem}
+  .sw{padding:0 14px}
+  .sw span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .posts a{grid-template-columns:3.6em 1fr;gap:10px}
+  .posts i{display:none}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="lotus" viewBox="-50 -50 100 100"></symbol>
+  <symbol id="reed" viewBox="0 0 120 220">
+    <g fill="none" stroke="var(--reed)" stroke-linecap="round" stroke-width="6"><path d="M60 220C58 150 42 92 16 44"/><path d="M60 220C62 140 70 72 66 10"/><path d="M60 220C66 162 86 112 110 74" stroke-width="5"/><path d="M60 220C52 174 32 152 6 136" stroke-width="4"/><path d="M60 220C70 184 96 164 116 156" stroke-width="4"/></g>
+    <g stroke="#6b4a2b" stroke-linecap="round" stroke-width="11"><path d="M66 14v32"/><path d="M19 48l13 26"/></g>
+  </symbol>
+</svg>
+
+<header class="top in">
+  <a class="mark stone" href="#top">rtwksai</a>
+  <nav class="stones" aria-label="main">
+    <a class="stone on" href="#top" aria-current="page">home</a>
+    <a class="stone" href="#writing">blog</a>
+    <a class="stone" href="#til">til</a>
+    <a class="stone" href="#now">now</a>
+    <a class="stone" href="#about">about</a>
+    <a class="stone" href="#pond">guestbook</a>
+  </nav>
+  <div class="switches">
+    <button class="sw stone" id="snd" aria-pressed="true"><i class="note-i"></i><span>sound on</span></button>
+    <button class="sw stone" id="theme" aria-pressed="false" aria-label="switch day and night"><i class="orb"></i><span>day</span></button>
+  </div>
+</header>
+
+<main id="main">
+  <div class="rips" id="rips" aria-hidden="true"></div>
+
+  <section class="hero in" id="top">
+    <div class="pad greet">
+      <svg class="lotus" aria-hidden="true"><use href="#lotus"/></svg>
+      <h1>hi, i'm <em>rithwik</em><b>.</b></h1>
+      <p class="lede">i make money move later, on purpose. <span class="q">(payments at cred.)</span> the rest of the time i'm curious about nearly everything: <a class="w" href="#read/dynamic_clocks">clocks that disagree</a>, <a class="w" href="#read/building_custom_containers">containers without docker</a>, and whatever is <a class="w" href="#off">on loop</a> this week. i write it down here so i stop forgetting it.</p>
+      <div class="cta">
+        <a class="peb" href="#writing"><span>read something</span></a>
+        <a class="peb" href="#til" style="--c:var(--sun);--on:var(--on-sun)"><span>learn one small thing</span></a>
+        <a class="peb" href="#pond" style="--c:#fff6e0;--on:#211c18"><span>draw a fish</span></a>
+      </div>
+    </div>
+    <div class="side">
+      <button class="pad frog" id="frog" aria-label="poke the frog">
+        <svg viewBox="0 0 160 132" aria-hidden="true">
+          <path d="M30 84C8 80 2 104 16 114c10 6 26 4 34-6zM130 84c22-4 28 20 14 30-10 6-26 4-34-6z" fill="var(--frog2)"/>
+          <ellipse cx="80" cy="86" rx="50" ry="40" fill="var(--frog)"/><ellipse cx="80" cy="100" rx="31" ry="23" fill="var(--belly)"/>
+          <circle cx="52" cy="46" r="21" fill="var(--frog)"/><circle cx="108" cy="46" r="21" fill="var(--frog)"/>
+          <g class="lid"><circle cx="52" cy="44" r="13.5" fill="#fffdf2"/><circle class="pupil" cx="52" cy="44" r="6.5" fill="#16201b"/></g>
+          <g class="lid"><circle cx="108" cy="44" r="13.5" fill="#fffdf2"/><circle class="pupil" cx="108" cy="44" r="6.5" fill="#16201b"/></g>
+          <path d="M55 80q25 15 50 0" fill="none" stroke="#16201b" stroke-width="3.2" stroke-linecap="round"/>
+          <path d="M75 68v.5M85 68v.5" stroke="#16201b" stroke-width="3" stroke-linecap="round"/>
+          <ellipse cx="42" cy="78" rx="8" ry="5" fill="var(--koi)" opacity=".45"/><ellipse cx="118" cy="78" rx="8" ry="5" fill="var(--koi)" opacity=".45"/>
+          <path d="M52 116c-9 0-15 5-17 11h32c0-6-6-11-15-11zM108 116c9 0 15 5 17 11H93c0-6 6-11 15-11z" fill="var(--frog2)"/>
+        </svg>
+        <span class="say" id="say" aria-live="polite">poke me</span>
+      </button>
+      <a class="leaf" id="now" href="#now"><b><i class="dot"></i>now</b>retry budgets for mandate debits. many spreadsheets.<small>changed 25 days ago</small></a>
+    </div>
+    <svg class="reed" style="left:-74px;bottom:-60px;--rw:170px" aria-hidden="true"><use href="#reed"/></svg>
+    <svg class="reed" style="right:-80px;top:-4%;--rw:130px;--d:6.4s;--dl:-2s" aria-hidden="true"><use href="#reed"/></svg>
+    <i class="moon"></i>
+    <span class="dfly" aria-hidden="true"><svg viewBox="0 0 40 32"><g fill="#ffffffb8" stroke="#1b282459" stroke-width=".7"><ellipse cx="9" cy="9" rx="10" ry="3.6" transform="rotate(16 9 9)"/><ellipse cx="31" cy="9" rx="10" ry="3.6" transform="rotate(-16 31 9)"/><ellipse cx="10" cy="16" rx="9" ry="3.2" transform="rotate(-12 10 16)"/><ellipse cx="30" cy="16" rx="9" ry="3.2" transform="rotate(12 30 16)"/></g><path d="M20 5v24" stroke="#1d6fa0" stroke-width="2.6" stroke-linecap="round"/><circle cx="20" cy="4" r="2.8" fill="#1b2824"/></svg></span>
+  </section>
+
+  <div class="drift in">
+    <span class="slip hand">lately curious about</span>
+    <div class="belt"><div class="track"><ul>
+      <li>interval tree clocks</li><li>why one bad message blocks a whole partition</li><li>film grain</li><li>filter coffee ratios</li>
+      <li>how a record fits stereo in one groove</li><li>jitter</li><li>why idli batter likes the warm side of the fridge</li><li>cgroups v2</li>
+    </ul></div></div>
+  </div>
+
+  <section class="sec in" id="writing">
+    <div class="bank">
+      <h2>writing <span class="hand">the long ones, on the bank</span></h2>
+      <div class="shore">
+        <a class="rock" href="#read/dynamic_clocks">
+          <span class="hand">start here</span>
+          <span class="meta">feb 13 2022 · 15 min · distributed systems</span>
+          <strong>causality and clocks in a dynamic distributed setting</strong>
+          <span class="desc">lamport and vector clocks break when actors come and go. interval tree clocks do not.</span>
+          <span class="go">read it →</span>
+        </a>
+        <div>
+          <ol class="posts">
+            <li><a href="#read/what-a-mandate-promises" data-sample><time>jun 18</time><span><b>what a mandate promises</b></span><i>9 min</i></a></li>
+            <li><a href="#read/building_custom_containers"><time>dec 07</time><span><b>unpacking containers</b></span><i>6 min</i></a></li>
+            <li><a href="#read/retries-are-a-load-test" data-sample><time>aug 30</time><span><b>retries are a load test you did not schedule</b></span><i>7 min</i></a></li>
+            <li><a href="#read/reading-a-circuit-breakers-mind" data-sample><time>mar 11</time><span><b>reading a circuit breaker's mind</b></span><i>11 min</i></a></li>
+          </ol>
+          <a class="w" href="#">all 14 posts</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec in til" id="til">
+    <div class="slab stone">
+      <h2>today i learned</h2>
+      <p class="fine">one small thing rides on each stone. throw one and read where it lands.</p>
+      <div class="pile" id="pile" aria-hidden="true"></div>
+      <div class="row"><button class="peb" id="skip" style="--c:var(--sun);--on:var(--on-sun)"><span>skip a stone</span></button><span class="fine" id="left"></span></div>
+    </div>
+    <div class="ring" id="ring"><div class="still" aria-live="polite"><span class="when" id="t-when"></span><p id="t-text"></p><span class="topic" id="t-topic"></span></div></div>
+    <i class="skipper" id="skipper" aria-hidden="true"></i>
+  </section>
+
+  <section class="sec in" id="off">
+    <div class="dockwrap"><div class="dock">
+      <h2>off the clock <span class="hand">things left on the dock</span></h2>
+      <div class="toys">
+        <figure class="toy">
+          <button class="tape" id="tape" aria-label="tape player: put in the next tape">
+            <span class="win"><i class="reel"></i><span class="lbl" id="tape-lbl">seedhe maut</span><i class="reel"></i></span>
+            <span class="keys"><i></i><i></i><i></i><i></i></span>
+          </button>
+          <figcaption><b>listening</b>seedhe maut, on loop. j. cole, prabh deep, travis scott, and slowthai fill the gaps.</figcaption>
+        </figure>
+        <figure class="toy">
+          <button class="prog" id="prog" aria-pressed="false" aria-label="programme: unfold it">
+            <span class="inside"><small>now watching</small><strong>past lives</strong><small>seat: sofa, left side<br>2nd rewatch</small></span>
+            <span class="cover"><span class="cf"><small>tonight's</small><strong>programme</strong><i></i><small>unfold me</small></span><span class="cb"><span class="hand">no interval. snacks allowed.</span></span></span>
+          </button>
+          <figcaption><b>watching</b>past lives, again. i have opinions about the last scene.</figcaption>
+        </figure>
+        <figure class="toy">
+          <div class="leaves">
+            <button class="lf" aria-pressed="false" aria-label="leaf: turn it over. photo: blue hour" style="--c:#e2793a;--r:-12deg"><span><i class="f"></i><i class="b ph1"><em>blue hour</em></i></span></button>
+            <button class="lf" aria-pressed="false" aria-label="leaf: turn it over. photo: window light" style="--c:#e9b949;--r:9deg"><span><i class="f"></i><i class="b ph2"><em>window light</em></i></span></button>
+            <button class="lf" aria-pressed="false" aria-label="leaf: turn it over. photo: the long road" style="--c:#b9523a;--r:5deg"><span><i class="f"></i><i class="b ph3"><em>the long road</em></i></span></button>
+            <button class="lf" aria-pressed="false" aria-label="leaf: turn it over. photo: after rain" style="--c:#8da247;--r:-7deg"><span><i class="f"></i><i class="b ph4"><em>after rain</em></i></span></button>
+          </div>
+          <figcaption><b>photos</b>one roll a month. most of it is sky. turn a leaf over.</figcaption>
+        </figure>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="sec in" id="about">
+    <details class="bottle">
+      <summary aria-label="about: a message in a bottle. pull the cork"><span class="glass"><span class="scroll">for: you</span></span><span class="cork"></span><span class="pull hand">pull the cork</span></summary>
+      <div class="letter">
+        <p class="hand">dear visitor,</p>
+        <p>glad you're here. i'm rithwik: backend engineer by day, inspector of rabbit holes by night.</p>
+        <p>this site is my notebook. it has half-finished thoughts, things i learned today, and a pond that strangers keep drawing fish in.</p>
+        <p>leave a fish. write to me if something here made you think.</p>
+        <p class="hand">r.</p>
+        <a class="w" href="#">the longer version</a>
+      </div>
+    </details>
+  </section>
+
+  <section class="sec" id="pond">
+    <div class="in"><div class="slab stone ghead">
+      <div>
+        <h2>the pond <span class="hand">a.k.a. the guestbook</span></h2>
+        <p>everyone who drops by draws one fish. hover or tap a fish to read the note. <b id="g-count"></b> swim here so far.</p>
+      </div>
+      <button class="peb" id="g-open"><span>draw yours</span></button>
+    </div></div>
+    <div class="deep" id="deep">
+      <i class="pad lily" style="--x:7%;--y:8%;--w:clamp(84px,11vw,150px);--na:120deg"></i>
+      <i class="pad lily" style="--x:78%;--y:56%;--w:clamp(96px,13vw,176px);--na:250deg;--dl:-4s"><svg class="lotus" aria-hidden="true"><use href="#lotus"/></svg></i>
+      <i class="pad lily" style="--x:46%;--y:-3%;--w:clamp(60px,7vw,96px);--na:20deg;--dl:-7s"></i>
+      <svg class="reed" style="left:-36px;bottom:-24px;--rw:clamp(110px,14vw,190px)" aria-hidden="true"><use href="#reed"/></svg>
+      <svg class="reed" style="right:-30px;top:2%;--rw:clamp(90px,11vw,150px);--d:6.8s;--dl:-3s" aria-hidden="true"><use href="#reed"/></svg>
+    </div>
+  </section>
+
+  <article class="post in" id="read">
+    <div class="sheet">
+      <a class="back w" href="#writing">← back to the pond</a>
+      <p class="p-meta" id="p-meta"></p>
+      <h1 class="p-title" id="p-title"></h1>
+      <p class="lede p-desc" id="p-desc"></p>
+      <div class="p-cols">
+        <div class="p-body" id="p-body"></div>
+        <aside class="p-rail"><nav class="toc" aria-label="in this post"><b>in this post</b><ol id="p-toc"></ol></nav></aside>
+      </div>
+      <div class="p-end">
+        <span class="hand">that's the whole post.</span>
+        <a class="peb" id="p-next"><span></span></a>
+        <a class="peb" href="#pond" style="--c:var(--sun);--on:var(--on-sun)"><span>say hi in the pond</span></a>
+      </div>
+    </div>
+  </article>
+</main>
+
+<footer class="in"><div class="spit stone">
+  <span>made by hand in astro. no trackers, one pond.</span>
+  <nav aria-label="footer"><a class="w" href="#">rss</a><a class="w" href="#">email</a><a class="w" href="#">colophon</a></nav>
+</div></footer>
+
+<dialog id="draw" aria-labelledby="draw-h">
+  <form method="dialog">
+    <h3 id="draw-h">draw a fish</h3>
+    <p class="fine">any fish. point its nose to the right, so it swims the right way round.</p>
+    <canvas id="cv" width="560" height="360"></canvas>
+    <div class="inks" role="radiogroup" aria-label="ink colour">
+      <label><input type="radio" name="ink" value="#f2733a" aria-label="koi orange" checked><i style="--c:#f2733a"></i></label>
+      <label><input type="radio" name="ink" value="#fff6e0" aria-label="cream"><i style="--c:#fff6e0"></i></label>
+      <label><input type="radio" name="ink" value="#f6c445" aria-label="yellow"><i style="--c:#f6c445"></i></label>
+      <label><input type="radio" name="ink" value="#e2483a" aria-label="red"><i style="--c:#e2483a"></i></label>
+      <label><input type="radio" name="ink" value="#f5a9bd" aria-label="pink"><i style="--c:#f5a9bd"></i></label>
+    </div>
+    <label class="f">name <input id="g-name" maxlength="24" placeholder="someone curious" autocomplete="off"></label>
+    <label class="f">note <input id="g-msg" maxlength="90" placeholder="hi from..." autocomplete="off"></label>
+    <div class="row">
+      <span><button type="button" class="plain" id="g-clear">start over</button> <button class="plain" value="cancel">close</button></span>
+      <button type="button" class="peb" id="g-go"><span>let it swim</span></button>
+    </div>
+  </form>
+</dialog>
+
+<aside class="advice" id="advice" role="status">
+  <div class="bubble"><b>unsolicited advice</b><p></p><button class="peb" id="advice-ok" style="--c:var(--sun);--on:var(--on-sun)"><span>ok, ok</span></button></div>
+  <svg class="duck" viewBox="0 0 150 104" aria-hidden="true">
+    <path d="M132 64l18-17-3 25z" fill="#f1e6c8"/><ellipse cx="88" cy="90" rx="56" ry="30" fill="#fff6e0"/><path d="M70 82q22-14 46 0-10 16-30 14z" fill="#ead9b0"/>
+    <path d="M32 44c-2 22 10 36 26 42l24-10C70 64 72 52 72 40z" fill="#fff6e0"/><circle cx="52" cy="34" r="24" fill="#fff6e0"/>
+    <path d="M31 29L4 38c6 8 18 12 30 8z" fill="#f2733a"/><circle cx="44" cy="27" r="3.6" fill="#1b2824"/>
+    <path d="M6 101q9-7 18 0t18 0 18 0 18 0 18 0 18 0 18 0 18 0" fill="none" stroke="#ffffffc7" stroke-width="3" stroke-linecap="round"/>
+  </svg>
+</aside>
+
+<a class="board stone" href="/x/mock/board.html">← board</a>
+<span class="swimmer" id="swimmer" aria-hidden="true"></span>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const el = (tag, props) => Object.assign(document.createElement(tag), props);
+const root = document.documentElement, main = $('#main');
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// ponytail: marks live in localStorage. The real site stores them in D1 behind /api/guestbook.
+const store = {
+  get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+};
+const rng = seed => () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+addEventListener('click', e => { if (e.target.closest('a[href="#"]')) e.preventDefault(); });
+
+// Sound is synthesised, so the mock has no audio files.
+let ac, snd = store.get('mock-snd', true);
+function sfx(kind) {
+  if (!snd) return;
+  ac ??= new (window.AudioContext || window.webkitAudioContext)();
+  if (ac.state === 'suspended') ac.resume();
+  const t = ac.currentTime, out = ac.createGain();
+  out.gain.value = .5; out.connect(ac.destination);
+  const tone = (type, f0, f1, dur, vol, at = 0) => {
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = type; o.frequency.setValueAtTime(f0, t + at); o.frequency.exponentialRampToValueAtTime(f1, t + at + dur);
+    g.gain.setValueAtTime(vol, t + at); g.gain.exponentialRampToValueAtTime(.001, t + at + dur);
+    o.connect(g).connect(out); o.start(t + at); o.stop(t + at + dur + .02);
+  };
+  const hiss = (dur, type, f0, f1, vol) => {
+    const b = ac.createBuffer(1, Math.ceil(ac.sampleRate * dur), ac.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+    s.buffer = b; f.type = type; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+    s.connect(f).connect(g).connect(out); s.start(t);
+  };
+  ({
+    tick() { tone('triangle', 1100, 640, .035, .3); hiss(.02, 'highpass', 2600, 2600, .14); },
+    plop() { tone('sine', 520, 130, .17, .5); hiss(.14, 'lowpass', 1100, 260, .16); },
+    drip() { tone('sine', 880, 420, .07, .32); },
+    croak() { tone('square', 96, 70, .11, .16); tone('square', 118, 78, .17, .16, .13); },
+    clunk() { tone('square', 150, 58, .06, .26); hiss(.05, 'highpass', 1500, 1500, .2); tone('triangle', 392, 388, .2, .16, .09); },
+    rustle() { hiss(.24, 'bandpass', 900, 2800, .4); },
+    pop() { tone('sine', 300, 940, .08, .45); },
+    pluck() { tone('triangle', 587, 580, .4, .35); tone('triangle', 880, 872, .5, .3, .11); },
+    quack() { tone('sawtooth', 540, 380, .11, .15); tone('sawtooth', 500, 330, .15, .15, .14); },
+  })[kind]();
+}
+addEventListener('pointerdown', e => { if (e.target.closest('.peb,a.stone,.sw')) sfx('tick'); });
+
+const sndB = $('#snd');
+const paintSnd = () => { sndB.setAttribute('aria-pressed', snd); sndB.lastElementChild.textContent = snd ? 'sound on' : 'sound off'; };
+sndB.onclick = () => { snd = !snd; store.set('mock-snd', snd); paintSnd(); sfx('pop'); };
+paintSnd();
+
+const themeB = $('#theme');
+function setTheme(t, keep = true) { root.dataset.theme = t; if (keep) store.set('mock-theme', t); themeB.setAttribute('aria-pressed', t === 'night'); themeB.lastElementChild.textContent = t; }
+// The board adds ?theme=day or ?theme=night to show a theme, and that must not change the stored one.
+const forced = ['day', 'night'].find(t => location.search.includes('theme=' + t));
+setTheme(forced ?? store.get('mock-theme', matchMedia('(prefers-color-scheme: dark)').matches ? 'night' : 'day'), !forced);
+themeB.onclick = () => {
+  const t = root.dataset.theme === 'night' ? 'day' : 'night';
+  if (!document.startViewTransition || calm) return setTheme(t);
+  // A hidden tab aborts the transition. The theme still changes, so the rejection is safe to drop.
+  const vt = document.startViewTransition(() => setTheme(t));
+  ['ready', 'finished', 'updateCallbackDone'].forEach(k => vt[k].catch(() => {}));
+};
+
+const rips = $('#rips');
+// x and y count from the corner of <main>, because the ripple layer covers it.
+function ripple(x, y, size = 150) {
+  if (calm) return;
+  const r = el('i', { className: 'rip' });
+  r.style.cssText = `left:${x}px;top:${y}px;--s:${size}px`;
+  rips.append(r); setTimeout(() => r.remove(), 1300);
+}
+main.addEventListener('pointerdown', e => {
+  // Only the bare layout boxes are water. Every object on them is solid.
+  if (root.dataset.view === 'post' || !e.target.matches('main,section,.in,.side,.deep')) return;
+  const m = main.getBoundingClientRect();
+  ripple(e.clientX - m.left, e.clientY - m.top); sfx('plop');
+});
+
+$('#lotus').innerHTML = [0, 1].map(k => Array.from({ length: 8 }, (_, i) =>
+  `<path d="M0-5C11-17 9-33 0-44C-9-33-11-17 0-5Z" fill="${k ? '#fff1f5' : 'var(--lotus)'}" stroke="#7a2c4433" transform="rotate(${i * 45 + k * 22.5}) scale(${k ? .62 : 1})"/>`).join('')).join('') + '<circle r="7" fill="var(--sun)"/>';
+const hero = $('#top'), deep = $('#deep');
+[['#f2733a', '#fff3dc', 14, 52, -8, 2, 74], ['#fff3dc', '#e2483a', 58, 64, -70, 18, 96], ['#f6c445', '#f2733a', 84, 47, -30, 0, 60]].forEach(([c, c2, y, d, dl, a, b], i) => {
+  const k = el('span', { className: 'koi', ariaHidden: 'true' });
+  k.innerHTML = `<span><svg viewBox="0 0 120 44"><defs><clipPath id="kc${i}"><path d="M114 22C112 11 93 9 78 10 56 11 36 17 24 20v4c12 3 32 9 54 10 15 1 34-1 36-12z"/></clipPath></defs><path class="tail" d="M27 22L3 7c5 10 5 20 0 30z" fill="${c}"/><path d="M88 11c-5-10-16-11-21-7 8 2 13 5 17 9zM88 33c-5 10-16 11-21 7 8-2 13-5 17-9z" fill="${c}" opacity=".8"/><g clip-path="url(#kc${i})"><rect width="120" height="44" fill="${c}"/><circle cx="97" cy="19" r="11" fill="${c2}"/><circle cx="60" cy="28" r="10" fill="${c2}"/><circle cx="37" cy="18" r="6" fill="${c2}"/></g><path d="M104 15.5v.4M104 28.5v.4" stroke="#1b2824" stroke-width="3" stroke-linecap="round"/></svg></span>`;
+  k.style.cssText = `--y:${y}%;--d:${d}s;--dl:${dl}s;--a:${a}%;--b:${b}%;--r:${a + 24}%`;
+  hero.append(k);
+});
+{ const r = rng(7);
+  [[hero, 7], [deep, 12]].forEach(([host, n]) => { for (let i = 0; i < n; i++) {
+    const f = el('i', { className: 'fly' });
+    f.style.cssText = `left:${5 + r() * 90}%;top:${8 + r() * 80}%;z-index:4;--d:${3 + r() * 4}s;--dl:${-r() * 6}s;--wx:${(r() - .5) * 90}px;--wy:${(r() - .5) * 60}px`;
+    host.append(f);
+  } });
+}
+// A second copy of the list makes the drift loop continuous.
+{ const ul = $('.track ul'), twin = ul.cloneNode(true); twin.setAttribute('aria-hidden', 'true'); ul.after(twin); }
+
+// The frog is a stand-in for a portrait photo.
+const frog = $('#frog'), say = $('#say');
+const LINES = ['ribbit.', 'that tickles', 'ok, one more', 'have you seen the fish?', 'i am a placeholder for a photo'];
+let line = 0;
+frog.onclick = () => {
+  sfx('croak'); say.textContent = LINES[line++ % LINES.length];
+  frog.classList.remove('poked'); void frog.offsetWidth; frog.classList.add('poked');
+};
+addEventListener('pointermove', e => {
+  const b = frog.getBoundingClientRect(), dx = e.clientX - (b.left + b.width / 2), dy = e.clientY - (b.top + b.height * .4);
+  const d = Math.hypot(dx, dy) || 1, m = Math.min(1, d / 180);
+  frog.style.setProperty('--px', dx / d * m * 5.5 + 'px'); frog.style.setProperty('--py', dy / d * m * 5.5 + 'px');
+}, { passive: true });
+
+const TILS = [
+  ['nov', '10', 'postgres', '<code>select ... for update skip locked</code> turns a table into a work queue.'],
+  ['nov', '06', 'css', '<code>text-wrap: pretty</code> fixes orphans without a single nbsp.'],
+  ['nov', '02', 'git', '<code>git worktree add</code> beats stashing when you switch context.'],
+  ['oct', '27', 'kafka', 'a poison pill blocks its whole partition, not only itself.'],
+  ['oct', '21', 'java', '<code>@TimeLimiter</code> wraps exceptions in <code>CompletionException</code>. unwrap first.'],
+  ['oct', '15', 'life', 'idli batter ferments faster near the warm back of the fridge.'],
+];
+const lane = $('#til'), ring = $('#ring'), skipB = $('#skip'), pile = $('#pile'), stone = $('#skipper');
+let til = 0, busy = false;
+const showTil = i => { const [m, d, t, x] = TILS[i]; $('#t-when').textContent = `${m} ${d}`; $('#t-topic').textContent = t; $('#t-text').innerHTML = x; };
+function countPile() {
+  const n = pile.children.length;
+  $('#left').textContent = n > 1 ? `${n} stones left in the pile` : n ? 'last stone' : 'the pile is gone';
+  skipB.firstElementChild.textContent = n ? 'skip a stone' : 'gather more stones';
+}
+function fillPile() { pile.innerHTML = '<i></i>'.repeat(TILS.length - 1); showTil(til = 0); countPile(); }
+function land() { showTil(++til); ring.classList.remove('wet'); void ring.offsetWidth; ring.classList.add('wet'); busy = false; }
+function skip() {
+  if (busy) return;
+  if (!pile.children.length) return fillPile();
+  pile.lastElementChild.remove(); countPile();
+  if (calm) { sfx('plop'); return land(); }
+  busy = true;
+  const L = lane.getBoundingClientRect(), M = main.getBoundingClientRect(), a = skipB.getBoundingClientRect(), b = ring.getBoundingClientRect();
+  const x0 = a.left + a.width / 2 - L.left, y0 = a.top - L.top, dx = b.left + b.width / 2 - L.left - x0, dy = b.top + b.height / 2 - L.top - y0;
+  // Each hop is shorter than the one before, like a real skip. The last stop is the ring.
+  const stops = [0, .4, .66, .83, .94, 1], T = 1200, frames = [];
+  stops.forEach((s, i) => {
+    const n = stops[i + 1], last = n === undefined;
+    frames.push({ offset: s, translate: `${x0 + dx * s}px ${y0 + dy * s}px`, scale: last ? .5 : 1, opacity: last ? 0 : 1 });
+    if (!last) { const h = (s + n) / 2; frames.push({ offset: h, translate: `${x0 + dx * h}px ${y0 + dy * h - (n - s) * 110}px`, scale: 1 + (n - s) * 2.2, opacity: 1 }); }
+    if (i) setTimeout(() => { ripple(L.left - M.left + x0 + dx * s, L.top - M.top + y0 + dy * s, last ? b.width + 150 : 96 - i * 12); sfx(last ? 'plop' : 'drip'); }, T * s);
+  });
+  stone.animate(frames, { duration: T, easing: 'linear' });
+  setTimeout(land, T);
+}
+skipB.onclick = skip; fillPile();
+
+const ARTISTS = ['seedhe maut', 'j. cole', 'prabh deep', 'travis scott', 'slowthai'];
+let tapeN = 0;
+$('#tape').onclick = e => {
+  const b = e.currentTarget;
+  $('#tape-lbl').textContent = ARTISTS[++tapeN % ARTISTS.length];
+  b.classList.remove('clunk'); void b.offsetWidth; b.classList.add('clunk'); sfx('clunk');
+};
+const flip = b => { b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); sfx('rustle'); };
+$('#prog').onclick = e => flip(e.currentTarget);
+$$('.lf').forEach(b => b.onclick = () => flip(b));
+$('.bottle').ontoggle = e => sfx(e.target.open ? 'pop' : 'tick');
+
+const INKS = ['#f2733a', '#fff3dc', '#f6c445', '#e2483a', '#f5a9bd', '#8fd6ff', '#31384d'];
+function fishSVG(seed, cat) {
+  const r = rng(seed), f = n => n.toFixed(1), pick = a => a[r() * a.length | 0];
+  // The seed walks through the inks, so the pond does not fill with one colour.
+  const c = cat ? '#5d6a8a' : INKS[seed % INKS.length], c2 = pick(INKS.filter(x => x !== c)), id = 'fc' + seed;
+  const L = cat ? 84 : 54 + r() * 30, H = cat ? 13 : 13 + r() * 13, x1 = 112, x0 = x1 - L, y = 36, k = H * 1.32;
+  const body = `M${f(x0)} ${y}C${f(x0 + L * .22)} ${f(y - k)} ${f(x1 - L * .16)} ${f(y - k)} ${x1} ${y}C${f(x1 - L * .16)} ${f(y + k)} ${f(x0 + L * .22)} ${f(y + k)} ${f(x0)} ${y}Z`;
+  const tail = [
+    `M${f(x0 + 6)} ${y}L${f(x0 - 18)} ${f(y - H - 2)}Q${f(x0 - 9)} ${y} ${f(x0 - 18)} ${f(y + H + 2)}Z`,
+    `M${f(x0 + 6)} ${y}C${f(x0 - 4)} ${f(y - H - 2)} ${f(x0 - 24)} ${f(y - H)} ${f(x0 - 21)} ${y}C${f(x0 - 24)} ${f(y + H)} ${f(x0 - 4)} ${f(y + H + 2)} ${f(x0 + 6)} ${y}Z`,
+    `M${f(x0 + 6)} ${y}C${f(x0 - 8)} ${y - 5} ${f(x0 - 18)} ${f(y - H - 5)} ${f(x0 - 27)} ${f(y - H * .5)}Q${f(x0 - 17)} ${y} ${f(x0 - 27)} ${f(y + H * .5)}C${f(x0 - 18)} ${f(y + H + 5)} ${f(x0 - 8)} ${y + 5} ${f(x0 + 6)} ${y}Z`,
+  ][cat ? 0 : r() * 3 | 0];
+  const fin = `M${f(x0 + L * .3)} ${f(y - H * .5)}Q${f(x0 + L * .42)} ${f(y - H * 2 - 5)} ${f(x0 + L * .7)} ${f(y - H * .5)}ZM${f(x0 + L * .45)} ${f(y + H * .5)}Q${f(x0 + L * .5)} ${f(y + H * 1.7 + 3)} ${f(x0 + L * .68)} ${f(y + H * .5)}Z`;
+  const spot = (n, rad) => Array.from({ length: n }, () => `<circle cx="${f(x0 + L * (.15 + r() * .6))}" cy="${f(y + (r() - .5) * H * 1.5)}" r="${f(rad * (.6 + r() * .6))}" fill="${c2}"/>`).join('');
+  const marks = cat ? '' : [
+    spot(3, H * .55), spot(6, 2.6),
+    [.3, .48, .66].map(p => `<rect x="${f(x0 + L * p)}" y="0" width="${f(L * .09)}" height="72" fill="${c2}"/>`).join(''),
+    `<ellipse cx="${f(x0 + L * .5)}" cy="${f(y + H)}" rx="${f(L * .5)}" ry="${f(H * .8)}" fill="${c2}" opacity=".7"/>`,
+  ][r() * 4 | 0];
+  const ex = x1 - L * .17, ey = y - H * .22;
+  // The catfish is the reply to "k": three whiskers, by choice.
+  const whisk = cat ? `<path d="M${x1 - 3} ${y + 2}q7 6 5 15M${x1 - 6} ${y + 4}q2 8-4 13M${x1 - 1} ${y - 1}q9 1 12 9" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round"/>` : '';
+  return `<svg viewBox="0 0 126 72" aria-hidden="true"><defs><clipPath id="${id}"><path d="${body}"/></clipPath></defs><path d="${fin}" fill="${c}" opacity=".78"/><path class="tail" d="${tail}" fill="${c}"/><path d="${body}" fill="${c}"/><g clip-path="url(#${id})">${marks}</g>${whisk}<circle cx="${f(ex)}" cy="${f(ey)}" r="2.7" fill="#1b2824" stroke="#fff" stroke-width="1.5"/></svg>`;
+}
+// art is trusted markup or an <img>. Name and note come from people, so they go in as text.
+function addFish(name, msg, art, o) {
+  const lane = el('span', { className: 'lane' }), b = el('button', { className: 'fish' }), fb = el('span', { className: 'fb' }), tag = el('span', { className: 'tag' });
+  lane.style.cssText = `--y:${o.y.toFixed(1)}%;--s:${o.s};--d:${o.d}s;--dl:${o.dl}s;--a:${o.a}%;--b:${o.b}%;--r:${Math.round(o.a + (o.b - o.a - 22) * Math.random())}%`;
+  b.setAttribute('aria-label', `${name} drew this fish: ${msg}`);
+  typeof art === 'string' ? fb.innerHTML = art : fb.append(art);
+  tag.append(el('b', { textContent: name }), msg);
+  b.append(fb, tag); lane.append(b); deep.append(lane);
+  return b;
+}
+const GUESTS = [
+  ['mira', 'found you through a webring. the clocks post was lovely'], ['tejas', 'hi from pune! the pond is the best page'],
+  ['anon', 'your retries post saved my on-call week'], ['zoe', 'i came for kafka and stayed for the fish'],
+  ['k', 'drew you a catfish. it has three whiskers, by choice', 'cat'], ['ishaan', 'bookmarked. waiting for forensics part two'],
+  ['arjun', 'skipped the whole pile of stones. no regrets'], ['nila', 'drew a big one so you can see it from the blog'],
+  ['sam', 'the idle advice told me to drink water. i did'], ['priya', 'this site feels like a pond i want to sit by'],
+  ['leo', 'first'], ['ana', 'the tape player got me'], ['dev', 'shared the mandates post with my whole team'],
+  ['yuki', 'hello from osaka'], ['noor', 'please never make this minimal'], ['ben', 'i like that the frog blinks'],
+];
+{ const r = rng(5);
+  GUESTS.forEach(([name, msg, cat], i) => {
+    const d = Math.round(30 + r() * 28);
+    // i * 5 % 16 visits every lane one time, so two neighbours in the list do not swim side by side.
+    addFish(name, msg, fishSVG(13 + i * 71, cat), { y: 7 + (i * 5 % 16) / 15 * 74 + (r() - .5) * 3, s: name === 'nila' ? 1.5 : (.8 + r() * .45).toFixed(2), d, dl: -Math.round(r() * d * 2), a: Math.round(1 + r() * 14), b: Math.round(76 + r() * 23) });
+  });
+}
+let mine = store.get('mock-pond-marks', []).filter(p => typeof p.src === 'string' && p.src.startsWith('data:image/png'));
+const countFish = () => $('#g-count').textContent = GUESTS.length + mine.length;
+function swimMine(p, dl = 0) { const img = new Image(); img.src = p.src; img.alt = ''; return addFish(p.name, p.msg, img, { y: p.y, s: 1.45, d: 36, dl, a: 2, b: 97 }); }
+mine.forEach((p, i) => swimMine(p, -9 - i * 11)); countFish();
+// The fish stops where the pointer is, so its tag can touch the edge of the screen. Slide the tag back in.
+const keepTag = e => {
+  const f = e.target.closest('.fish'); if (!f) return;
+  const t = f.lastElementChild, r = f.getBoundingClientRect(), c = r.left + r.width / 2, w = t.offsetWidth / 2 + 8;
+  t.style.setProperty('--dx', Math.max(w - c, 0) + Math.min(innerWidth - w - c, 0) + 'px');
+};
+deep.addEventListener('pointerover', keepTag); deep.addEventListener('focusin', keepTag);
+
+const dlg = $('#draw'), cv = $('#cv'), ctx = cv.getContext('2d');
+let down = false, drew = false;
+ctx.lineCap = ctx.lineJoin = 'round'; ctx.lineWidth = 15;
+const at = e => { const b = cv.getBoundingClientRect(); return [(e.clientX - b.left) * cv.width / b.width, (e.clientY - b.top) * cv.height / b.height]; };
+cv.onpointerdown = e => {
+  cv.setPointerCapture(e.pointerId); down = drew = true;
+  const [x, y] = at(e);
+  ctx.strokeStyle = $('input[name=ink]:checked').value; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + .1, y); ctx.stroke();
+};
+cv.onpointermove = e => { if (down) { ctx.lineTo(...at(e)); ctx.stroke(); } };
+cv.onpointerup = cv.onpointercancel = () => down = false;
+const wipe = () => { ctx.clearRect(0, 0, cv.width, cv.height); drew = false; };
+$('#g-open').onclick = () => dlg.showModal();
+$('#g-clear').onclick = wipe;
+$('#g-go').onclick = () => {
+  if (!drew) return;
+  const p = { src: cv.toDataURL('image/png'), name: $('#g-name').value.trim() || 'someone curious', msg: $('#g-msg').value.trim() || 'left a fish', y: 12 + Math.random() * 60 };
+  mine = [...mine, p].slice(-6); store.set('mock-pond-marks', mine);
+  dlg.close(); wipe(); sfx('pluck'); countFish();
+  swimMine(p); deep.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' });
+};
+
+const ADVICE = ['go outside. the page will still be here.', 'the bug is in the part you were sure about.', 'write it down before you understand it, not after.', 'drink some water.', 'delete it. you can get it back from git.', 'the clock on the other machine is wrong. plan for it.'];
+const advice = $('#advice');
+let idleT;
+const showAdvice = () => { $('p', advice).textContent = ADVICE[Math.random() * ADVICE.length | 0]; advice.classList.add('in'); sfx('quack'); };
+const wake = () => { clearTimeout(idleT); idleT = setTimeout(showAdvice, 60000); };
+['pointermove', 'pointerdown', 'keydown', 'scroll'].forEach(ev => addEventListener(ev, wake, { passive: true }));
+$('#advice-ok').onclick = () => advice.classList.remove('in');
+wake();
+
+// ponytail: post bodies come from the old /log pages. The real build renders the content collection.
+$('#swimmer').innerHTML = fishSVG(21);
+const posts = $$('#writing a[href^="#read/"]'), pBody = $('#p-body');
+let homeY = 0;
+async function route() {
+  const hash = location.hash, slug = hash.match(/^#read\/([\w-]+)$/)?.[1], was = root.dataset.view === 'post';
+  if (slug) {
+    const link = posts.find(a => a.hash === hash);
+    // A sample title has no page, so it skips the request.
+    const doc = link?.hasAttribute('data-sample') ? document : await fetch('/log/' + slug).then(r => r.ok ? r.text() : '').then(t => new DOMParser().parseFromString(t, 'text/html')).catch(() => document);
+    if (location.hash !== hash) return; // a newer press won
+    const real = $('.e-content', doc);
+    const meta = real ? $$('.meta span:not(.meta__sep)', doc).map(s => s.textContent) : ['sample', 'not written yet'];
+    $('#p-title').textContent = real ? $('.p-name', doc).textContent : link ? $('b', link).textContent : slug;
+    $('#p-desc').textContent = real ? $('meta[name=description]', doc)?.content ?? '' : 'this title is a sample. the post does not exist yet.';
+    $('#p-meta').replaceChildren(...meta.map((m, i) => el('span', { textContent: m, className: i > 1 ? 'chip' : '' })));
+    pBody.innerHTML = real ? real.innerHTML : '';
+    $$('p > img:only-child', pBody).forEach(img => {
+      const p = img.parentElement;
+      if (p.textContent.trim()) return;
+      if (p.nextElementSibling?.textContent.trim() === img.alt) p.nextElementSibling.remove();
+      const fig = el('figure'); p.replaceWith(fig); fig.append(img, el('figcaption', { textContent: img.alt }));
+    });
+    $$('pre', pBody).forEach(pre => {
+      const box = el('div', { className: 'code' }), lang = pre.dataset.language;
+      if (lang && lang !== 'plaintext') box.dataset.lang = lang;
+      pre.replaceWith(box); box.append(pre, el('button', { className: 'copy', textContent: 'copy' }));
+    });
+    $('#p-toc').replaceChildren(...$$('h2', pBody).map((h, i) => {
+      h.id = 'h-' + i;
+      const li = el('li'); li.append(el('a', { href: '#' + h.id, textContent: h.textContent }));
+      return li;
+    }));
+    const next = posts[(posts.indexOf(link) + 1) % posts.length];
+    $('#p-next').href = next.hash; $('#p-next span').textContent = 'next: ' + $('b,strong', next).textContent;
+    if (!was) homeY = scrollY;
+    root.dataset.view = 'post';
+    advice.classList.remove('in'); // the duck must not cover the text column
+    scrollTo({ top: 0, behavior: 'instant' });
+  } else {
+    root.dataset.view = 'home';
+    // The browser cannot scroll to a section that was hidden at the press, so do it here.
+    if (was) { const t = hash.length > 1 && document.getElementById(hash.slice(1)); t ? t.scrollIntoView({ behavior: 'instant' }) : scrollTo({ top: hash ? 0 : homeY, behavior: 'instant' }); }
+  }
+  $$('.stones .stone').forEach((s, i) => { const on = i === (slug ? 1 : 0); s.classList.toggle('on', on); on ? s.setAttribute('aria-current', 'page') : s.removeAttribute('aria-current'); });
+}
+$('#read').addEventListener('click', e => {
+  const b = e.target.closest('.copy'), a = e.target.closest('a[href^="#h-"]');
+  if (b) navigator.clipboard?.writeText(b.previousElementSibling.textContent).then(() => { b.textContent = 'copied'; sfx('tick'); setTimeout(() => b.textContent = 'copy', 1400); }, () => {});
+  if (a) { e.preventDefault(); $(a.hash).scrollIntoView(); } // a hash change would leave the reader
+});
+addEventListener('scroll', () => {
+  if (root.dataset.view !== 'post') return;
+  const hs = $$('h2', pBody), cur = hs.findLast(h => h.getBoundingClientRect().top < innerHeight * .3);
+  $$('#p-toc a').forEach((a, i) => a.classList.toggle('on', hs[i] === cur));
+}, { passive: true });
+addEventListener('hashchange', route);
+route();
+</script>
+</body>
+</html>

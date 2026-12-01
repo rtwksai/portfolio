@@ -1,0 +1,859 @@
+<!doctype html>
+<html lang="en" data-theme="day">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>rtwksai · home (mock: flyer)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- One link for each family: a wrong family name fails only its own request. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,100..900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:ital,wght@0,400;0,600;0,800;1,400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Special+Elite&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sedgwick+Ave&display=swap">
+<style>
+/* ── tokens ─────────────────────────────────────────────────────────── */
+/* --c is the size of a peeled corner. It is registered so that it can animate. */
+@property --c{syntax:"<length>";inherits:true;initial-value:0px}
+:root{
+  color-scheme:light;
+  --wall:#cbc7bd; --paper:#f4f1e7; --raise:#fdfbf4; --news:#e7e1d0; --fly:#ffdf3a; --code:#ebe7db; --ink:#171614; --soft:#4f4b45; --hair:#17161433;
+  --spot:#ff4d00; --spot-t:#b53600; --hi:#ffdf3a; --hi-bg:#ffdf3a; --fly-h:#171614; --tape:#e9dcb2; --glow:0 0 0 #0000; --hole:#00000022; --cast:#00000052;
+  --fold:#fdfbf4; --z-bg:#171614; --z-fg:#f4f1e7; --z-ac:#ff4d00; --plate:linear-gradient(#f4f2ec,#dbd8cf); --inv:invert(0); --tok-str:#6b3a1c;
+  --sh:drop-shadow(0 1px 0 #0000002e) drop-shadow(0 9px 12px #2a221240);
+  --bsh:0 1px 0 #0000002e,0 16px 34px -14px #2a221270;
+  --speck:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .09 0 0 0 0 .09 0 0 0 0 .08 9 0 0 0 -6.3'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)' opacity='.45'/%3E%3C/svg%3E");
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cfilter id='a'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .09 0 0 0 0 .07 0 0 0 .42 0'/%3E%3C/filter%3E%3Cfilter id='b'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.009' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .09 0 0 0 0 .07 0 0 0 .17 0'/%3E%3C/filter%3E%3Crect width='420' height='420' filter='url(%23a)'/%3E%3Crect width='420' height='420' filter='url(%23b)'/%3E%3C/svg%3E");
+  --f-display:"Anybody",Impact,"Arial Narrow",sans-serif; --f-body:"Libre Franklin","Franklin Gothic Medium",system-ui,sans-serif;
+  --f-type:"Special Elite","Courier Prime",monospace; --f-mono:"Courier Prime",ui-monospace,Menlo,monospace; --f-hand:"Sedgwick Ave","Comic Sans MS",cursive;
+}
+html[data-theme=night]{
+  color-scheme:dark;
+  --wall:#121214; --paper:#1c1b1f; --raise:#28272c; --news:#232227; --fly:#1c1b1f; --code:#111013; --ink:#efece3; --soft:#aaa69c; --hair:#efece333;
+  --spot:#ff6a1f; --spot-t:#ff7a33; --hi:#e6ff3a; --hi-bg:#e6ff3a33; --fly-h:#e6ff3a; --tape:#a39566; --glow:0 0 .55em #ff6a1fb3; --hole:#00000080; --cast:#000000c0;
+  --fold:#45444b; --z-bg:#ff6a1f; --z-fg:#171614; --z-ac:#171614; --plate:linear-gradient(#3d3c41,#29282c); --inv:invert(1); --tok-str:#d5ea6a;
+  /* The lamp is on the left: the left edge catches light and the shadow falls to the right. */
+  --sh:drop-shadow(-1px 0 0 #ffffff26) drop-shadow(9px 11px 12px #000000d9);
+  --bsh:-1px 0 0 #ffffff26,12px 16px 34px -8px #000;
+  --speck:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 .94 9 0 0 0 -6.5'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)' opacity='.2'/%3E%3C/svg%3E");
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cfilter id='a'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .96 0 0 0 0 .88 0 0 0 .13 0'/%3E%3C/filter%3E%3Cfilter id='b'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.009' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='420' height='420' filter='url(%23a)'/%3E%3Crect width='420' height='420' filter='url(%23b)'/%3E%3C/svg%3E");
+}
+
+/* ── base: the wall ─────────────────────────────────────────────────── */
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+/* Pour lines and tie holes: the wall is cast concrete. */
+body{margin:0;color:var(--ink);font:400 1.0625rem/1.55 var(--f-body);-webkit-font-smoothing:antialiased;
+  background:var(--grain),radial-gradient(circle,var(--hole) 0 4px,#0000 5px) 0 0/420px 420px,linear-gradient(#0000 418px,var(--hole) 0) 0 0/100% 420px,var(--wall)}
+html[data-theme=night] body::before{content:"";position:fixed;inset:0;z-index:30;pointer-events:none;mix-blend-mode:screen;background:radial-gradient(85vmax 66vmax at 0% 4%,#ffc58552,#0000 70%);animation:flicker 13s infinite}
+a{color:inherit}
+.w{text-decoration:underline var(--spot) 2.5px;text-underline-offset:.2em}
+.w:hover{background:var(--hi-bg)}
+.fine{margin:0;font-size:.86rem;color:var(--soft)}
+.kick{display:block;font:700 .78rem/1 var(--f-mono);letter-spacing:.16em;color:var(--soft)}
+.hand{display:inline-block;font:400 1.34rem/1.1 var(--f-hand);rotate:-2.5deg}
+.hand svg{margin-left:4px;vertical-align:middle;color:var(--spot)}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+code{padding:.08em .3em;background:color-mix(in srgb,var(--ink) 11%,transparent);font:700 .88em var(--f-mono)}
+h2{margin:0;font:900 clamp(2.9rem,5.6vw,4.7rem)/.86 var(--f-display);font-stretch:58%;filter:url(#spray)}
+h3{margin:0 0 .4em;font:900 2rem/.9 var(--f-display);font-stretch:64%}
+
+/* A piece of paper. The edge is cut in ::before, so that the shadow and the focus ring keep the torn shape. */
+.paper{--c:0px;position:relative;isolation:isolate;rotate:var(--r,0deg);filter:var(--sh)}
+.paper::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--bg,var(--paper)) var(--speck);
+  clip-path:var(--tear,polygon(0 0,100% 0,100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,0 100%))}
+/* The peeled corner folds back over the sheet. */
+.curl::after{content:"";position:absolute;right:0;bottom:0;width:var(--c);height:var(--c);clip-path:polygon(0 0,100% 0,0 100%);background:linear-gradient(135deg,var(--fold) 35%,color-mix(in srgb,var(--fold) 66%,#000))}
+.tp{position:absolute;z-index:3;left:var(--l,50%);top:-12px;width:84px;height:25px;margin-left:-42px;rotate:var(--a,-3deg);opacity:.94;
+  background:var(--tape) repeating-linear-gradient(90deg,#fff0 0 4px,#ffffff1f 4px 5px);clip-path:polygon(0 0,2% 24%,0 47%,3% 72%,.5% 100%,100% 100%,97.5% 76%,100% 52%,97% 28%,99.5% 0)}
+.tp.g{background:#1d1d1f linear-gradient(#ffffff1c,#fff0 45%);opacity:1}
+.tp.curly::after{content:"";position:absolute;right:0;top:0;width:20px;height:100%;background:var(--tape);filter:brightness(.86);transform-origin:0 50%;animation:tapecurl 6s ease-in-out infinite alternate}
+
+/* Halftone: a soft dot screen at half strength plus hard contrast gives dots that grow with the tone. */
+.ht{position:relative;display:block;overflow:hidden;background:#fff;filter:grayscale(1) contrast(40) var(--inv)}
+.ht::after{content:"";position:absolute;inset:-50%;opacity:.5;rotate:45deg;background:radial-gradient(circle closest-side,#000,#fff) 0 0/var(--dot,4px) var(--dot,4px)}
+.ht svg{display:block;width:100%;height:100%}
+
+/* A cut-out strip: it lifts on hover and goes flat on press. */
+.cut{appearance:none;position:relative;isolation:isolate;display:inline-grid;place-items:center;min-height:46px;padding:.5em 1.15em .38em;border:0;background:none;color:var(--on,var(--paper));
+  font:800 1rem/1.12 var(--f-display);font-stretch:112%;text-decoration:none;cursor:pointer;rotate:var(--a,-1.6deg);transition:rotate .25s,translate .25s cubic-bezier(.3,.7,.4,1.6);-webkit-tap-highlight-color:transparent;user-select:none}
+.cut::before,.cut::after{content:"";position:absolute;inset:0;z-index:-1;background:var(--bg,var(--ink));clip-path:polygon(0 7%,99% 0,100% 93%,1.5% 100%)}
+.cut::after{z-index:-2;background:var(--cast);translate:3px 4px;transition:translate .25s}
+.cut:hover{rotate:0deg;translate:-1px -3px}
+.cut:hover::after{translate:5px 8px}
+.cut:active{translate:2px 3px;transition-duration:.04s}
+.cut:active::after{translate:0 0}
+.cut.s{--bg:var(--spot);--on:#171614}
+.cut.y{--bg:var(--hi);--on:#171614}
+.plain{min-height:40px;padding:0 4px;border:0;background:none;color:var(--soft);font:700 .82rem/1 var(--f-mono);text-decoration:underline;cursor:pointer}
+
+/* ── header ─────────────────────────────────────────────────────────── */
+.wrap{max-width:1240px;margin:0 auto;padding:18px clamp(14px,3vw,40px) 30px;overflow-x:clip}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:12px 26px;margin-bottom:26px}
+.mark{font:900 2.5rem/1 var(--f-display);font-stretch:66%;text-decoration:none;filter:url(#spray)}
+.mark b{color:var(--spot);text-shadow:var(--glow)}
+.strip{flex:1;display:flex;flex-wrap:wrap;gap:8px 12px}
+.lab{--a:-2.2deg;position:relative;isolation:isolate;display:grid;place-items:center;min-height:42px;padding:0 19px 2px;color:#171614;font:400 1.36rem/1 var(--f-hand);text-decoration:none;rotate:var(--a);transition:rotate .25s,translate .25s cubic-bezier(.3,.7,.4,1.6)}
+.lab::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--tape) repeating-linear-gradient(90deg,#fff0 0 4px,#ffffff1f 4px 5px);clip-path:polygon(0 0,2.5% 22%,0 45%,3% 70%,.5% 100%,100% 100%,97.5% 78%,100% 55%,97% 30%,99.5% 0);filter:drop-shadow(0 2px 1px #0003)}
+.lab:nth-child(2n){--a:1.8deg}.lab:nth-child(3n){--a:-.7deg}
+.lab:hover,.lab:focus-visible{rotate:0deg;translate:0 -3px}
+.lab.on{text-decoration:underline var(--spot) 3.5px;text-underline-offset:5px}
+.plate{position:relative;display:flex;padding:5px 16px 4px;border-radius:7px;background:var(--plate);box-shadow:inset 0 0 0 1px #0000002b,0 2px 3px #0005}
+.plate::before,.plate::after{content:"";position:absolute;top:50%;width:7px;height:7px;margin-top:-4px;border-radius:50%;background:linear-gradient(45deg,#8b8b8b 45%,#3d3d3d 46% 54%,#a9a9a9 55%)}
+.plate::before{left:5px}.plate::after{right:5px;rotate:70deg}
+.rk{appearance:none;display:grid;justify-items:center;gap:5px;min-width:74px;min-height:44px;padding:5px 4px 3px;border:0;background:none;color:var(--ink);font:700 .68rem/1 var(--f-mono);cursor:pointer}
+.rk i{position:relative;width:26px;height:34px;border-radius:5px;background:linear-gradient(#fbfaf6 50%,#bdbab1 50%);box-shadow:0 0 0 2px #17161499,inset 0 0 0 1px #ffffff80}
+.rk i::after{content:"";position:absolute;left:10px;top:6px;width:6px;height:6px;border-radius:50%;background:#17161440}
+.rk[aria-pressed=true] i{background:linear-gradient(#bdbab1 50%,#fbfaf6 50%)}
+.rk[aria-pressed=true] i::after{background:var(--spot);box-shadow:0 0 9px 1px var(--spot)}
+
+/* ── hero: the poster ───────────────────────────────────────────────── */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) 336px;gap:clamp(24px,3.2vw,44px);align-items:start}
+.poster{--r:-.6deg;--c:38px;container-type:inline-size;padding:clamp(20px,3.4vw,44px) clamp(20px,3.6vw,48px) clamp(24px,3.4vw,42px)}
+/* The square's centre is on the crease, so this turns the folded corner about the crease: it lifts in the wind. */
+.poster::after{animation:wind 7s ease-in-out infinite alternate}
+.burst{position:absolute;right:0;top:0;z-index:-1;width:min(56cqw,460px);aspect-ratio:1;opacity:.9;background:radial-gradient(circle,var(--spot) 0 34%,#0000 37%) 0 0/12px 12px;
+  -webkit-mask:radial-gradient(circle at 100% 0,#000 16%,#0000 71%);mask:radial-gradient(circle at 100% 0,#000 16%,#0000 71%)}
+.over{margin:0 0 1.2em;font:700 .8rem/1 var(--f-mono);letter-spacing:.14em}
+h1{margin:0 0 .14em;font:900 27cqw/.8 var(--f-display);font-stretch:62%}
+h1 small{display:block;margin-bottom:.42em;font-size:.3em;line-height:1;font-stretch:150%}
+h1 em{display:block;font-style:normal;white-space:nowrap;text-shadow:.034em .034em 0 var(--spot);transition:font-stretch .5s cubic-bezier(.3,.7,.4,1.5)}
+h1:hover em{font-stretch:54%}
+h1 b{color:var(--spot);text-shadow:var(--glow)}
+.lede{max-width:34em;margin:0 0 1.4em;font-size:clamp(1.1rem,1.6vw,1.3rem);line-height:1.5}
+.lede .q{color:var(--soft)}
+.cta{display:flex;flex-wrap:wrap;gap:14px 16px}
+.lineup{margin-top:clamp(24px,3vw,36px);padding-top:14px;border-top:4px solid var(--ink)}
+.lineup ul{display:flex;flex-wrap:wrap;align-items:baseline;gap:.2em 0;margin:.5em 0 0;padding:0;list-style:none}
+.lineup li{font:650 1.08rem/1.25 var(--f-display);font-stretch:96%}
+.lineup li:nth-child(3n+1){font-weight:900;font-size:1.5rem;font-stretch:60%}
+.lineup li:not(:last-child)::after{content:"";display:inline-block;width:.42em;height:.42em;margin:0 .6em;background:var(--spot);rotate:45deg;vertical-align:.1em}
+
+.side{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px 20px;align-items:start;padding-top:30px}
+.booth{--r:3.5deg;--bg:var(--raise);appearance:none;grid-row:span 2;width:134px;padding:9px 9px 8px;border:0;background:none;color:var(--ink);cursor:pointer;transform-origin:50% 0;animation:sway 9s ease-in-out infinite alternate}
+.frames{display:grid;gap:6px}
+.frames .ht{aspect-ratio:100/108}
+.booth.flash .frames{animation:flash .55s ease-out}
+.say{display:grid;place-items:center;min-height:3.3em;padding-top:5px;font:400 1.02rem/1.05 var(--f-hand)}
+.slip{--r:-3deg;display:block;max-width:230px;margin-top:30px;padding:24px 16px 18px;font:400 1rem/1.36 var(--f-type);text-decoration:none;transform-origin:50% 0;animation:sway 7s ease-in-out -3s infinite alternate}
+.stamp{display:inline-block;margin:0 0 .9em -2px;padding:.5em .7em .34em;border:2px solid;outline:1px solid;outline-offset:2px;color:var(--spot-t);font:700 .8rem/1.2 var(--f-mono);letter-spacing:.12em;text-align:center;rotate:-4deg;text-shadow:var(--glow)}
+.stamp i{display:block;font-style:normal;font-size:.86em;letter-spacing:.2em}
+.slip span{display:block}
+.slip small{display:block;margin-top:.8em;color:var(--soft);font:400 .76rem/1 var(--f-mono)}
+.n-booth{margin:6px 0 0 4px}
+.n-booth svg{margin:0 4px 0 0;scale:-1 1;rotate:-24deg}
+
+/* ── writing: zine, back issues, TIL flyer ──────────────────────────── */
+.sec{margin-top:clamp(64px,8.5vw,118px);scroll-margin-top:16px}
+#til,#now{scroll-margin-top:34px}
+.head{display:flex;align-items:baseline;flex-wrap:wrap;gap:.3em 1.1em;margin-bottom:30px}
+.row{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr) minmax(0,372px);gap:clamp(24px,3.2vw,46px);align-items:start}
+.zine{position:relative;display:block;color:var(--z-fg);text-decoration:none;rotate:-2deg;perspective:1100px;filter:var(--sh)}
+html[data-theme=night] .zine{filter:drop-shadow(0 0 20px #ff6a1f59) var(--sh)}
+/* The inside page shows when the cover lifts. */
+.zine::before{content:"";position:absolute;inset:2px 0 2px 5px;background:var(--raise) repeating-linear-gradient(#0000 0 21px,var(--hair) 21px 22px)}
+.zine::after{content:"read it →";position:absolute;right:7px;top:50%;translate:0 -50%;writing-mode:vertical-rl;color:var(--spot-t);font:700 .8rem/1 var(--f-mono);letter-spacing:.1em}
+.z-cover{position:relative;z-index:1;display:block;padding:22px 22px 26px 32px;background:var(--z-bg);transform-origin:0 50%;transition:transform .5s cubic-bezier(.3,.7,.4,1.2)}
+.zine:hover .z-cover,.zine:focus-visible .z-cover{transform:rotateY(-26deg)}
+.st{position:absolute;left:7px;top:20%;width:4px;height:24px;border-radius:2px;background:linear-gradient(90deg,#f6f6f6,#8c8c8c);box-shadow:1px 1px 1px #0009}
+.st+.st{top:auto;bottom:20%}
+.z-art{display:block;width:86%;margin:4px 0 20px}
+.zine .meta{display:block;font:700 .74rem/1.3 var(--f-mono);letter-spacing:.04em}
+.zine strong{display:block;margin:.4em 0 .42em;font:900 clamp(1.75rem,2.5vw,2.15rem)/.92 var(--f-display);font-stretch:70%;text-wrap:balance}
+.zine .desc{display:block;font-size:.95rem;line-height:1.42}
+.fave{position:absolute;right:14px;top:16px;display:grid;place-items:center;width:58px;height:58px;border:2.5px solid;border-radius:50%;outline:1px solid;outline-offset:2px;color:var(--z-ac);font:700 .82rem/1 var(--f-mono);letter-spacing:.08em;rotate:14deg}
+.issues{--r:1.1deg;margin-top:22px;padding:28px clamp(18px,2.4vw,28px) 30px}
+.posts{margin:10px 0 14px;padding:0;list-style:none}
+.posts a{display:grid;grid-template-columns:3.5em 1fr auto;gap:12px;align-items:baseline;min-height:46px;padding:13px 2px;border-bottom:1.5px dashed var(--hair);text-decoration:none}
+.posts time,.posts i{color:var(--soft);font:400 .8rem/1 var(--f-mono)}
+.posts span{font:400 1.14rem/1.28 var(--f-type)}
+/* The highlighter goes over the whole title, like a real one. */
+.posts b{font-weight:400;background:linear-gradient(var(--hi-bg),var(--hi-bg)) no-repeat 0 50%/0% 1.2em;transition:background-size .4s;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.posts a:hover b,.posts a:focus-visible b{background-size:100% 1.2em}
+.more{display:inline-block;padding:10px 0 4px}
+
+.flyer{--r:1.6deg;--bg:var(--fly);--tabh:104px;padding:32px 22px 0}
+.flyer::before{bottom:var(--tabh)}
+.flyer h3{color:var(--fly-h);font-size:clamp(2.6rem,4.3vw,3.4rem);line-height:.84;font-stretch:58%}
+html[data-theme=night] .flyer h3{text-shadow:0 0 .5em #e6ff3a66}
+.til{min-height:9.4em;padding:14px 0 12px;border-block:3px solid var(--ink)}
+.til .meta{font:700 .8rem/1 var(--f-mono);letter-spacing:.08em}
+.til p{margin:.55em 0 0;font-size:1.14rem;line-height:1.4}
+.fly-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;min-height:58px;padding:6px 0 8px;font:400 .82rem/1.3 var(--f-mono)}
+.fly-foot.empty .hand{display:none}
+.tabs{display:flex;height:var(--tabh);margin:0 -22px}
+.tab{appearance:none;flex:1;min-width:0;display:grid;place-content:center;gap:5px;padding:0;border:0;border-top:1.5px dashed color-mix(in srgb,var(--ink) 50%,transparent);border-left:1.5px dashed color-mix(in srgb,var(--ink) 50%,transparent);
+  background:var(--fly) var(--speck);color:var(--ink);font:400 .76rem/1 var(--f-mono);writing-mode:vertical-rl;cursor:pointer;transform-origin:50% 0;transition:translate .2s}
+.tab:first-child{border-left:0}
+.tab b{font-size:.84rem}
+.tab:hover{translate:0 4px}
+.tab.gone{visibility:hidden}
+.tab.rip{animation:rip .6s cubic-bezier(.5,0,.8,.4)}
+
+/* ── off the clock ──────────────────────────────────────────────────── */
+.toys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(26px,4vw,56px);align-items:end}
+.toy{display:grid;justify-items:center;gap:26px;margin:0;text-align:center}
+.toy figcaption{max-width:20em;font-size:.98rem;line-height:1.42}
+.toy figcaption b{display:block;margin-bottom:.5em;font:700 .76rem/1 var(--f-mono);letter-spacing:.16em;color:var(--soft)}
+.setlist{--r:-2.4deg;--bg:var(--raise);appearance:none;width:268px;padding:30px 22px 24px;border:0;background:none;color:var(--ink);font:400 1.62rem/1.36 var(--f-hand);text-align:left;cursor:pointer}
+.setlist b{display:block;margin-bottom:.25em;font-weight:400;font-size:.8em;text-decoration:underline double 2px;text-underline-offset:4px}
+.tr{display:block;white-space:nowrap}
+.tr.on{color:var(--spot-t);text-shadow:var(--glow)}
+.tr.on::after{content:" ←"}
+.peel{position:relative;rotate:2.2deg}
+.under{position:absolute;inset:8px 0 0 8px;display:grid;place-items:end;padding:9px 10px;background:var(--spot);color:#171614;font:700 .72rem/1.25 var(--f-mono);text-align:right}
+.listing{--bg:var(--news);--c:16px;appearance:none;display:grid;gap:10px;width:296px;padding:28px 24px 34px;border:0;background:none;color:var(--ink);text-align:left;cursor:pointer;transition:--c .45s cubic-bezier(.3,.7,.4,1.25)}
+.listing:hover{--c:30px}
+.listing[aria-pressed=true]{--c:124px}
+.listing small{font:700 .7rem/1.3 var(--f-mono);letter-spacing:.1em}
+.listing small:first-child{padding-bottom:9px;border-bottom:3px double var(--ink)}
+.listing strong{font:900 4.3rem/.8 var(--f-display);font-stretch:54%}
+.listing small:last-child{max-width:15em;padding-top:8px;border-top:1.5px solid var(--ink);font-size:.76rem;font-weight:400;letter-spacing:0}
+.contact{--inv:invert(0);position:relative;display:grid;grid-template-columns:1fr 1fr;gap:16px 8px;width:256px;padding:14px 14px 12px;border:0;background:#141414;color:#f1eee4;rotate:-1.6deg;cursor:pointer;filter:var(--sh)}
+.fr{position:relative;aspect-ratio:3/2}
+.fr .ht{position:absolute;inset:0}
+.fr::after{content:attr(data-n);position:absolute;left:1px;top:calc(100% + 3px);color:#f1eee499;font:700 .56rem/1 var(--f-mono)}
+.ring{position:absolute;left:-9px;top:-9px;width:132px;height:94px;color:#ff4d00;transition:translate .4s cubic-bezier(.3,.7,.4,1.35)}
+.contact em{grid-column:1/-1;padding-top:4px;color:#ff7a33;font:400 1.3rem/1 var(--f-hand)}
+.ph1{background:radial-gradient(120% 60% at 30% 125%,#0a0a0a 60%,#0000 61%),linear-gradient(#2c2c2c,#8c8c8c 55%,#ededed)}
+.ph2{background:linear-gradient(115deg,#0000 38%,#f4f4f4 38% 60%,#0000 60%),linear-gradient(#858585,#3c3c3c)}
+.ph3{background:conic-gradient(from 166deg at 50% 55%,#222 0 28deg,#0000 0),linear-gradient(#0000 55%,#6f6f6f 55%),linear-gradient(#b5b5b5,#f6f6f6 55%)}
+.ph4{background:radial-gradient(circle at 28% 40%,#f2f2f2 0,#f2f2f200 17%),radial-gradient(circle at 62% 60%,#cfcfcf 0,#cfcfcf00 22%),radial-gradient(circle at 81% 26%,#fff 0,#fff0 14%),#1f1f1f}
+
+/* ── about: the folded letter ───────────────────────────────────────── */
+.about{display:grid;grid-template-columns:auto minmax(0,540px);gap:10px clamp(30px,7vw,110px);align-items:start}
+.about .head{display:grid;margin:0}
+.letter{rotate:-1.2deg}
+/* The shadows are the edges of the two folded panels under the top panel. The open letter covers them. */
+.letter summary{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;min-height:132px;padding:22px 28px 24px;cursor:pointer;list-style:none;box-shadow:0 6px 0 -2px var(--paper),0 7px 0 -2px var(--soft),0 13px 0 -5px var(--paper),0 14px 0 -5px var(--soft)}
+.letter summary::-webkit-details-marker{display:none}
+.letter summary::after{content:"";position:absolute;inset:auto 0 0;height:34px;background:linear-gradient(#0000,color-mix(in srgb,var(--ink) 10%,#0000))}
+.to{font:400 2.1rem/1 var(--f-hand)}
+.letter summary small{color:var(--soft);font:700 .8rem/1 var(--f-mono)}
+.letter[open] summary small{visibility:hidden}
+.unfold{padding:14px 28px 26px;background:linear-gradient(#0000 calc(50% - 1px),var(--hair) 0 50%,#0000 0);font:400 1.05rem/1.62 var(--f-type);transform-origin:50% 0;animation:unfold .7s cubic-bezier(.2,.8,.3,1.15)}
+.unfold p{margin:0 0 .85em}
+.unfold .sig{margin:.1em 0 .4em;color:var(--spot-t);font:400 2.4rem/1 var(--f-hand);rotate:-5deg;text-shadow:var(--glow)}
+
+/* ── guestbook: the wall is yours ───────────────────────────────────── */
+.g-head{align-items:flex-end;justify-content:space-between}
+.g-head h2{margin-bottom:.28em}
+.g-head p{max-width:34em;margin:0}
+.pen{appearance:none;position:relative;display:grid;place-items:center;height:54px;margin-right:34px;padding:0 24px 0 34px;border:0;border-radius:9px 3px 3px 9px;background:var(--ink);color:var(--paper);font:800 1.02rem/1 var(--f-display);font-stretch:112%;cursor:pointer;rotate:-4deg;box-shadow:3px 5px 0 var(--cast);transition:rotate .25s,translate .25s cubic-bezier(.3,.7,.4,1.6)}
+.pen::before{content:"";position:absolute;left:12px;top:0;bottom:0;width:9px;background:var(--spot)}
+.pen::after{content:"";position:absolute;left:100%;top:50%;width:30px;height:26px;margin-top:-13px;background:linear-gradient(90deg,#8d8d8d 52%,var(--spot) 0);clip-path:polygon(0 0,52% 14%,100% 38%,100% 62%,52% 86%,0 100%)}
+.pen:hover{rotate:-9deg;translate:0 -3px}
+.pen:active{translate:2px 3px;box-shadow:0 0 0 var(--cast)}
+.tags{position:relative;display:grid;grid-template-columns:repeat(auto-fill,minmax(134px,1fr));gap:30px 6px;margin-top:34px;padding:24px 0 30px}
+.bills{position:absolute;inset:0;display:grid;place-items:center;font:900 clamp(4.4rem,16.5vw,13.5rem)/.8 var(--f-display);font-stretch:50%;white-space:nowrap;opacity:.07;pointer-events:none;filter:url(#spray)}
+.tag{position:relative;display:grid;justify-items:center;align-content:center;gap:4px;min-height:112px;padding:4px;border:0;background:none;color:var(--ink);font:400 calc(1.7rem*var(--s))/1 var(--f-hand);cursor:pointer;rotate:var(--a);translate:var(--tx) var(--ty)}
+.tag.sp{color:var(--spot-t)}
+.tag.sp svg{color:var(--spot)}
+html[data-theme=night] .tag.sp{filter:drop-shadow(0 0 7px #ff6a1fa6)}
+.tag svg{display:block;width:calc(94px*var(--s));overflow:visible;fill:none;stroke:currentColor;stroke-width:4.6;stroke-linecap:round;stroke-linejoin:round}
+.tag img{display:block;width:100%;max-width:150px;height:auto}
+.tag:hover,.tag:focus{z-index:6}
+.tip{display:none;position:absolute;left:50%;bottom:calc(100% - 8px);width:max-content;max-width:200px;padding:9px 12px 10px;translate:calc(-50% + var(--dx,0px)) 0;rotate:calc(-1*var(--a));background:var(--raise);color:var(--ink);box-shadow:var(--bsh);font:400 .86rem/1.32 var(--f-body);text-align:left;animation:pop .18s ease-out}
+.tip b{display:block;margin-bottom:.3em;color:var(--spot-t);font:700 .72rem/1 var(--f-mono);letter-spacing:.12em}
+.tag:hover .tip,.tag:focus .tip{display:block}
+/* Black marker shows white on the dark wall. The same filter runs on the pad, so the drawing matches the wall. */
+html[data-theme=night] :is(#cv,.tag img){filter:invert(1) hue-rotate(180deg)}
+
+footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 24px;margin-top:clamp(40px,6vw,80px);padding:16px 2px 76px;border-top:4px solid var(--ink);color:var(--soft);font:400 .86rem/1.4 var(--f-mono)}
+footer nav{display:flex;gap:6px 10px}
+footer a{display:inline-block;min-width:40px;padding:12px 6px;text-align:center}
+
+/* ── dialog, advice, board link ─────────────────────────────────────── */
+dialog{width:min(430px,94vw);padding:26px 24px 22px;border:0;background:var(--paper) var(--speck);color:var(--ink);box-shadow:var(--bsh)}
+dialog::backdrop{background:#0c0b0acc}
+.cvw{margin:14px 0 12px;background:var(--grain),var(--wall);box-shadow:inset 0 0 0 2px var(--hair)}
+#cv{display:block;width:100%;aspect-ratio:3/2;touch-action:none;cursor:crosshair}
+.inks{display:flex;justify-content:center;gap:14px;margin-bottom:14px}
+.inks input{position:absolute;opacity:0}
+.inks i{display:block;width:40px;height:40px;border:6px solid var(--paper);border-radius:50%;background:var(--k);box-shadow:0 0 0 1.5px var(--hair);cursor:pointer;transition:scale .15s}
+.inks input:checked+i{scale:1.12;box-shadow:0 0 0 3px var(--ink)}
+.inks input:focus-visible+i{outline:3px solid var(--ink);outline-offset:5px}
+html[data-theme=night] .inks label:first-child i{background:#efece3}
+.f{display:grid;grid-template-columns:3.2em 1fr;align-items:center;gap:10px;margin-bottom:9px;font:700 .8rem/1 var(--f-mono)}
+.f input{min-height:42px;padding:.5em .7em;border:0;border-bottom:2px solid var(--ink);background:color-mix(in srgb,var(--ink) 6%,transparent);color:inherit;font:400 1.05rem/1 var(--f-type)}
+.btns{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding-top:14px}
+.advice{--r:2.4deg;position:fixed;right:20px;bottom:22px;z-index:40;width:min(300px,84vw);padding-bottom:18px;translate:0 170%;visibility:hidden;transition:translate .65s cubic-bezier(.2,.9,.3,1.25),visibility 0s .65s}
+.advice.in{translate:0 0;visibility:visible;transition-delay:0s}
+.advice>b{display:block;padding:18px 16px 9px;background:var(--spot);color:#171614;font:700 .74rem/1 var(--f-mono);letter-spacing:.14em;clip-path:var(--tear)}
+.advice p{margin:.6em 16px .35em;font:400 1.5rem/1.15 var(--f-hand)}
+.advice small{display:block;margin:0 16px 1em;color:var(--soft);font:400 .76rem/1.3 var(--f-mono)}
+.advice .cut{margin-left:16px}
+.board{position:fixed;left:12px;bottom:12px;z-index:45;display:grid;place-items:center;min-height:40px;padding:0 14px;background:var(--tape);color:#171614;font:700 .78rem/1 var(--f-mono);text-decoration:none;rotate:-2deg;box-shadow:0 2px 2px #0004}
+
+/* ── reader: one clean sheet ────────────────────────────────────────── */
+.post{display:none;position:relative;max-width:1040px;margin-inline:auto;padding:clamp(22px,5vw,66px);background:var(--paper);box-shadow:var(--bsh);
+  --astro-code-foreground:var(--ink);--astro-code-background:var(--code);--astro-code-token-comment:var(--soft);--astro-code-token-punctuation:var(--soft);--astro-code-token-parameter:var(--ink);
+  --astro-code-token-keyword:var(--spot-t);--astro-code-token-function:var(--ink);--astro-code-token-constant:var(--spot-t);--astro-code-token-link:var(--ink);
+  --astro-code-token-string:var(--tok-str);--astro-code-token-string-expression:var(--tok-str)}
+html[data-view=post] .post{display:block}
+html[data-view=post] main>:not(.post){display:none}
+/* The bar has no width without the scroll timeline, so it stays hidden under reduced motion. */
+html[data-view=post] body::after{content:"";position:fixed;inset:0 0 auto;z-index:50;height:6px;background:var(--spot);transform-origin:0 0;scale:0 1;animation:read linear both;animation-timeline:scroll()}
+.back{display:inline-block;margin-bottom:1.2em;padding:14px 0;font:700 .86rem/1 var(--f-mono)}
+.p-meta{display:flex;flex-wrap:wrap;align-items:center;gap:.5em .7em;margin:0 0 1.2em;color:var(--soft);font:700 .8rem/1 var(--f-mono);text-transform:lowercase}
+.p-meta span:nth-child(2)::before{content:"· "}
+.chip{padding:.4em .6em .3em;border:1.5px solid;color:var(--spot-t)}
+.p-title{max-width:14em;margin:0 0 .3em;font-size:clamp(2.6rem,6.4vw,5rem);line-height:.88;font-stretch:66%;text-transform:lowercase;text-wrap:balance}
+.p-desc{max-width:36em;margin:0;color:var(--soft);text-transform:lowercase}
+.p-cols{display:grid;grid-template-columns:minmax(0,35.5rem) minmax(190px,250px);justify-content:space-between;gap:clamp(30px,5vw,80px);margin-top:clamp(28px,4vw,46px);padding-top:clamp(30px,4vw,50px);border-top:4px solid var(--ink)}
+.p-body{counter-reset:h;font-size:1.1rem;line-height:1.72}
+.p-body>*{margin:0 0 1.15em}
+.p-body h2{margin:2.1em 0 .55em;font:800 clamp(1.55rem,2.6vw,2rem)/1.08 var(--f-display);font-stretch:82%;filter:none;scroll-margin-top:26px}
+.p-body h2:first-child{margin-top:0}
+.p-body h2::before{counter-increment:h;content:counter(h,decimal-leading-zero);display:block;margin-bottom:.6em;color:var(--spot-t);font:700 .8rem/1 var(--f-mono);letter-spacing:.06em}
+.p-body h3{margin:1.8em 0 .5em;font:800 1.3rem/1.15 var(--f-display);font-stretch:88%}
+.p-body a{text-decoration:underline var(--spot) 2px;text-underline-offset:.2em;overflow-wrap:anywhere}
+.p-body a:hover{background:var(--hi-bg)}
+.p-body li{margin-bottom:.45em}
+.p-body li::marker{color:var(--spot-t)}
+.p-body blockquote{margin-inline:0;padding-left:1em;border-left:5px solid var(--hi);color:var(--soft)}
+.p-body figure{margin:2.2em 0;text-align:center}
+.p-body img{max-width:100%;height:auto;padding:9px;background:#f4f1e7;box-shadow:var(--bsh)}
+.p-body figcaption{margin-top:.9em;color:var(--soft);font:400 .86rem/1.4 var(--f-mono)}
+.code{position:relative;margin:1.9em 0}
+.code pre{margin:0;padding:22px 20px 18px;overflow-x:auto;border-left:5px solid var(--ink);font:400 .9rem/1.62 var(--f-mono)}
+.code code{padding:0;background:none;font:inherit}
+.code[data-lang]::before{content:attr(data-lang);position:absolute;left:5px;top:-11px;padding:.42em .7em .3em;background:var(--ink);color:var(--paper);font:700 .7rem/1 var(--f-mono)}
+.copy{position:absolute;right:8px;top:-13px;min-height:28px;padding:.2em .8em 0;border:0;background:var(--tape);color:#171614;font:700 .72rem/1 var(--f-mono);cursor:pointer;rotate:1.5deg}
+.p-rail{position:sticky;top:30px;align-self:start}
+.p-rail:has(ol:empty){display:none}
+.toc{--r:1.2deg;--bg:var(--raise);padding:26px 18px 22px;font-size:.92rem;line-height:1.3}
+.toc ol{margin:.7em 0 0;padding:0;list-style:none;counter-reset:t}
+.toc a{display:grid;grid-template-columns:2.1em 1fr;align-items:baseline;padding:.42em 0;text-decoration:none}
+.toc a::before{counter-increment:t;content:counter(t,decimal-leading-zero);color:var(--soft);font:700 .76rem/1.6 var(--f-mono)}
+.toc a:hover{background:var(--hi-bg)}
+.toc a.on{font-weight:800}
+.toc a.on::before{color:var(--spot-t)}
+.p-end{display:flex;flex-wrap:wrap;align-items:center;gap:18px 16px;margin-top:clamp(40px,6vw,72px);padding-top:30px;border-top:4px solid var(--ink)}
+.p-end .hand{margin-right:auto}
+
+/* ── motion ─────────────────────────────────────────────────────────── */
+@keyframes wind{to{transform:perspective(160px) rotate3d(1,-1,0,62deg)}}
+@keyframes sway{from{rotate:calc(var(--r,0deg) - .7deg)}to{rotate:calc(var(--r,0deg) + .7deg)}}
+@keyframes tapecurl{to{transform:perspective(60px) rotateY(-58deg)}}
+@keyframes flicker{0%,90%,100%{opacity:1}91.5%{opacity:.5}93%{opacity:.95}94.5%{opacity:.35}96.5%{opacity:1}}
+@keyframes flash{0%{filter:brightness(4)}35%{filter:brightness(4)}}
+@keyframes rip{0%{visibility:visible}22%{transform:rotate(-5deg) translateY(4px)}100%{visibility:visible;transform:translateY(150px) rotate(19deg);opacity:0}}
+@keyframes unfold{from{transform:perspective(900px) rotateX(-84deg);filter:brightness(.72)}}
+@keyframes pop{from{scale:.86}}
+@keyframes read{to{scale:1 1}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+@media (max-width:1180px){
+  .row{grid-template-columns:minmax(0,300px) minmax(0,1fr)}
+  .flyer{grid-column:1/-1;justify-self:center;width:min(100%,400px)}
+}
+@media (max-width:1000px){
+  .hero{grid-template-columns:minmax(0,1fr)}
+  .side{justify-content:start;padding-top:10px}
+  .toys{grid-template-columns:minmax(0,1fr);gap:60px}
+  .about{grid-template-columns:minmax(0,540px)}
+  .about .head{display:flex;margin-bottom:20px}
+  .p-cols{grid-template-columns:minmax(0,1fr)}
+  .p-rail{position:static;order:-1}
+  .toc{--r:0deg}
+}
+@media (max-width:640px){
+  .plate{margin-left:auto}
+  .strip{order:3;flex-basis:100%}
+  .row{grid-template-columns:minmax(0,1fr)}
+  .zine{justify-self:center;width:min(100%,310px)}
+  .issues{margin-top:0}
+  .slip{margin-top:14px}
+  .advice{bottom:64px}
+  .toc a{min-height:40px;align-items:center}
+  .over{font-size:.7rem;letter-spacing:.06em}
+  .tags{grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 2px}
+  .tag{font-size:calc(1.45rem*var(--s))}
+  .tag svg{width:calc(78px*var(--s))}
+  .copy{top:-24px;min-height:40px}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <!-- Rough edges for text that is sprayed on the wall. -->
+  <filter id="spray" x="-4%" y="-8%" width="108%" height="116%"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="2.3"/></filter>
+  <symbol id="arr" viewBox="0 0 60 40"><path d="M4 8C20 1 42 6 51 29M40 25l11 5 3-12" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="bd" viewBox="0 0 100 108"><rect width="100" height="108" fill="#c9c9c9"/><path d="M14 0v108M38 0v108M62 0v108M86 0v108" stroke="#a6a6a6" stroke-width="7"/></symbol>
+  <symbol id="pb" viewBox="0 0 100 108">
+    <path d="M6 108C6 84 28 76 50 76s44 8 44 32z" fill="#1c1c1c"/><path d="M41 60h18v20q-9 7-18 0z" fill="#b4b4b4"/>
+    <ellipse cx="50" cy="46" rx="22" ry="25" fill="#f2f2f2"/><path d="M65 28q13 20-3 42 5-20 3-42z" fill="#8a8a8a"/>
+    <path d="M26 47C20 17 40 10 55 12c19 2 27 17 20 36-3-13-9-19-23-19-10 0-18 4-26 18z" fill="#0c0c0c"/>
+    <circle cx="41" cy="48" r="3.3" fill="#0c0c0c"/><circle cx="59" cy="48" r="3.3" fill="#0c0c0c"/><path d="M40 59q10 9 20 0" fill="none" stroke="#0c0c0c" stroke-width="3.2" stroke-linecap="round"/>
+  </symbol>
+</svg>
+
+<div class="wrap">
+  <header class="top">
+    <a class="mark" href="#top">rtwksai<b>.</b></a>
+    <nav class="strip" aria-label="main">
+      <a class="lab on" href="#top" aria-current="page">home</a>
+      <a class="lab" href="#writing">blog</a>
+      <a class="lab" href="#til">til</a>
+      <a class="lab" href="#now">now</a>
+      <a class="lab" href="#about">about</a>
+      <a class="lab" href="#wall">guestbook</a>
+    </nav>
+    <div class="plate">
+      <button class="rk" id="snd" aria-pressed="true"><i></i><span>sound on</span></button>
+      <button class="rk" id="theme" aria-pressed="false" aria-label="switch day and night"><i></i><span>day</span></button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" id="top">
+      <div class="poster paper curl">
+        <i class="burst" aria-hidden="true"></i>
+        <p class="over">free entry · open late · no dress code</p>
+        <h1><small>hi, i'm</small> <em>rithwik<b>.</b></em></h1>
+        <p class="lede">i make money move later, on purpose. <span class="q">(payments at cred.)</span> the rest of the time i'm curious about nearly everything: <a class="w" href="#read/dynamic_clocks">clocks that disagree</a>, <a class="w" href="#read/building_custom_containers">containers without docker</a>, and whatever is <a class="w" href="#off">on loop</a> this week. i write it down here so i stop forgetting it.</p>
+        <div class="cta">
+          <a class="cut" href="#writing">read something</a>
+          <a class="cut y" href="#til" style="--a:1.3deg">learn one small thing</a>
+          <a class="cut s" href="#wall" style="--a:-.5deg">tag the wall</a>
+        </div>
+        <div class="lineup">
+          <span class="hand">lately curious about</span>
+          <ul>
+            <li>interval tree clocks</li><li>why one bad message blocks a whole partition</li><li>film grain</li><li>filter coffee ratios</li>
+            <li>how a record fits stereo in one groove</li><li>jitter</li><li>why idli batter likes the warm side of the fridge</li><li>cgroups v2</li>
+          </ul>
+        </div>
+      </div>
+      <aside class="side" aria-label="photo and status">
+        <button class="booth paper" id="booth" aria-label="photo booth strip: take another one">
+          <i class="tp" style="--a:4deg"></i>
+          <span class="frames">
+            <i class="ht"><svg viewBox="0 0 100 108"><use href="#bd"/><use href="#pb"/></svg></i>
+            <i class="ht"><svg viewBox="0 0 100 108"><use href="#bd"/><g transform="rotate(-11 50 108)"><use href="#pb"/><path d="M27 42h46v10q-11 7-22 0-12 7-24 0z" fill="#0c0c0c"/></g></svg></i>
+            <i class="ht"><svg viewBox="0 0 100 108"><use href="#bd"/><use href="#pb" transform="translate(-12 6)"/><path d="M72 108V86l-6-25 6-2 6 22 3-25 6 1-1 26 7 5v20z" fill="#f2f2f2" stroke="#0c0c0c" stroke-width="2.6" stroke-linejoin="round"/></svg></i>
+            <i class="ht"><svg viewBox="0 0 100 108"><use href="#bd"/><use href="#pb" transform="translate(36 24) rotate(15 50 108)"/></svg></i>
+          </span>
+          <span class="say" id="say" aria-live="polite">photo to come</span>
+        </button>
+        <a class="slip paper" id="now" href="#now" data-torn="b">
+          <i class="tp curly" style="--a:-5deg"></i>
+          <b class="stamp">now showing<i>04 nov 2026</i></b>
+          <span>retry budgets for mandate debits. many spreadsheets.</span>
+          <small>changed 25 days ago</small>
+        </a>
+        <span class="hand n-booth"><svg width="40" height="28" aria-hidden="true"><use href="#arr"/></svg>press for a retake</span>
+      </aside>
+    </section>
+
+    <section class="sec" id="writing">
+      <div class="head"><h2>writing</h2><span class="hand">the long ones</span></div>
+      <div class="row">
+        <a class="zine" href="#read/dynamic_clocks">
+          <span class="z-cover">
+            <i class="st"></i><i class="st"></i>
+            <svg class="z-art" viewBox="0 0 220 124" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round">
+              <defs><pattern id="zd" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><circle cx="3.5" cy="3.5" r="1.9" fill="currentColor" stroke="none"/></pattern></defs>
+              <circle cx="64" cy="62" r="52" fill="url(#zd)"/><path d="M64 62V24M64 62l28 15"/>
+              <circle cx="166" cy="72" r="40"/><path d="M166 72V46M166 72l-23 9"/>
+              <path d="M64 14v7M64 103v7M16 62h7M105 62h7M166 36v6M166 102v6M130 72h6M196 72h6" stroke-width="3"/>
+            </svg>
+            <span class="meta">feb 13 2022 · 15 min · distributed systems</span>
+            <strong>causality and clocks in a dynamic distributed setting</strong>
+            <span class="desc">lamport and vector clocks break when actors come and go. interval tree clocks do not.</span>
+            <i class="fave">fave</i>
+          </span>
+        </a>
+        <div class="issues paper" data-torn="b">
+          <i class="tp" style="--l:24%;--a:-5deg"></i>
+          <b class="kick">back issues</b>
+          <ol class="posts">
+            <li><a href="#read/what-a-mandate-promises" data-sample><time>jun 18</time><span><b>what a mandate promises</b></span><i>9 min</i></a></li>
+            <li><a href="#read/building_custom_containers"><time>dec 07</time><span><b>unpacking containers</b></span><i>6 min</i></a></li>
+            <li><a href="#read/retries-are-a-load-test" data-sample><time>aug 30</time><span><b>retries are a load test you did not schedule</b></span><i>7 min</i></a></li>
+            <li><a href="#read/reading-a-circuit-breakers-mind" data-sample><time>mar 11</time><span><b>reading a circuit breaker's mind</b></span><i>11 min</i></a></li>
+          </ol>
+          <a class="w more" href="#">all 14 posts</a>
+        </div>
+        <div class="flyer paper" id="til">
+          <i class="tp" style="--a:2deg"></i>
+          <h3>today i learned</h3>
+          <div class="til" id="til-now" aria-live="polite"></div>
+          <div class="fly-foot"><span class="hand">take one<svg width="34" height="24" aria-hidden="true" style="rotate:58deg"><use href="#arr"/></svg></span><span id="left"></span><button class="plain" id="restock" hidden>paste a new one</button></div>
+          <div class="tabs" id="tabs"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="off">
+      <div class="head"><h2>off the clock</h2><span class="hand">press things</span></div>
+      <div class="toys">
+        <figure class="toy">
+          <button class="setlist paper" id="setlist" aria-label="set list: skip to the next track">
+            <i class="tp g" style="--l:16%;--a:-38deg"></i><i class="tp g" style="--l:86%;--a:34deg"></i>
+            <b>set list</b>
+            <span class="tr on">1. seedhe maut</span><span class="tr">2. j. cole</span><span class="tr">3. prabh deep</span><span class="tr">4. travis scott</span><span class="tr">5. slowthai</span>
+          </button>
+          <figcaption><b>listening</b>seedhe maut, on loop. j. cole, prabh deep, travis scott, and slowthai fill the gaps.</figcaption>
+        </figure>
+        <figure class="toy">
+          <div class="peel">
+            <span class="under" aria-hidden="true">last week:<br>perfect days</span>
+            <button class="listing paper curl" id="listing" data-torn="t" aria-pressed="false" aria-label="cinema listing: peel the corner">
+              <small>admit one · now watching</small><strong>past lives</strong><small>seat: sofa, left side · 2nd rewatch</small>
+            </button>
+          </div>
+          <figcaption><b>watching</b>past lives, again. i have opinions about the last scene.</figcaption>
+        </figure>
+        <figure class="toy">
+          <button class="contact" id="contact" aria-label="contact sheet: circle the next frame">
+            <span class="fr" data-n="21"><i class="ht ph1"></i></span><span class="fr" data-n="22"><i class="ht ph2"></i></span>
+            <span class="fr" data-n="23"><i class="ht ph3"></i></span><span class="fr" data-n="24"><i class="ht ph4"></i></span>
+            <svg class="ring" viewBox="0 0 132 94" aria-hidden="true"><path d="M17 52C9 22 46 6 76 8c32 2 50 18 46 42-4 24-34 36-66 34C26 82 6 68 16 42" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/></svg>
+            <em id="ph-name"></em>
+          </button>
+          <figcaption><b>photos</b>one roll a month. most of it is sky.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="sec about" id="about">
+      <div class="head"><h2>about</h2><span class="hand">a letter, folded</span></div>
+      <details class="letter">
+        <summary class="paper"><span class="to">for: you</span><small>press to unfold</small></summary>
+        <div class="unfold paper">
+          <p>dear visitor,</p>
+          <p>glad you're here. i'm rithwik: backend engineer by day, inspector of rabbit holes by night.</p>
+          <p>this site is my notebook. it has half-finished thoughts, things i learned today, and a wall that strangers keep writing on.</p>
+          <p>leave a tag. write to me if something here made you think.</p>
+          <p class="sig">r.</p>
+          <a class="w" href="#">the longer version</a>
+        </div>
+      </details>
+    </section>
+
+    <section class="sec" id="wall">
+      <div class="head g-head">
+        <div>
+          <h2>the wall is yours</h2>
+          <p>everyone who drops by leaves one tag. hover a tag to read the note. <b id="g-count"></b> tags so far.</p>
+        </div>
+        <button class="pen" id="g-open">tag the wall</button>
+      </div>
+      <div class="tags" id="tags"><span class="bills" aria-hidden="true">post no bills</span></div>
+    </section>
+
+    <article class="post" id="read">
+      <i class="tp g" style="--l:9%;--a:-4deg"></i><i class="tp g" style="--l:91%;--a:3deg"></i>
+      <a class="back w" href="#writing">← all writing</a>
+      <p class="p-meta" id="p-meta"></p>
+      <h1 class="p-title" id="p-title"></h1>
+      <p class="lede p-desc" id="p-desc"></p>
+      <div class="p-cols">
+        <div class="p-body" id="p-body"></div>
+        <aside class="p-rail"><nav class="toc paper" aria-label="in this post" data-torn="b"><i class="tp" style="--a:3deg"></i><b class="kick">in this post</b><ol id="p-toc"></ol></nav></aside>
+      </div>
+      <div class="p-end">
+        <span class="hand">that's the whole post.</span>
+        <a class="cut" id="p-next"></a>
+        <a class="cut s" href="#wall" style="--a:1.2deg">say hi on the wall</a>
+      </div>
+    </article>
+  </main>
+
+  <footer>
+    <span>made by hand in astro. no trackers, one wall.</span>
+    <nav aria-label="footer"><a class="w" href="#">rss</a><a class="w" href="#">email</a><a class="w" href="#">colophon</a></nav>
+  </footer>
+</div>
+
+<dialog id="draw" aria-labelledby="draw-h">
+  <form method="dialog">
+    <h3 id="draw-h">tag the wall</h3>
+    <p class="fine">draw a tag, a doodle, your name. marker only.</p>
+    <div class="cvw"><canvas id="cv" width="660" height="440"></canvas></div>
+    <div class="inks" role="radiogroup" aria-label="marker colour">
+      <label><input type="radio" name="ink" value="#171614" aria-label="black" checked><i style="--k:#171614"></i></label>
+      <label><input type="radio" name="ink" value="#ff4d00" aria-label="orange"><i style="--k:#ff4d00"></i></label>
+      <label><input type="radio" name="ink" value="#ffc800" aria-label="yellow"><i style="--k:#ffc800"></i></label>
+    </div>
+    <label class="f">name <input id="g-name" maxlength="24" placeholder="someone curious" autocomplete="off"></label>
+    <label class="f">note <input id="g-msg" maxlength="90" placeholder="hi from..." autocomplete="off"></label>
+    <div class="btns">
+      <span><button type="button" class="plain" id="g-clear">start over</button> <button class="plain" value="cancel">close</button></span>
+      <button type="button" class="cut s" id="g-leave">leave it</button>
+    </div>
+  </form>
+</dialog>
+
+<aside class="advice paper" id="advice" role="status" data-torn="t">
+  <b>notice · unsolicited advice</b><p></p><small>reason: no movement for 60 seconds</small>
+  <button class="cut" id="advice-ok">ok, ok</button>
+</aside>
+<a class="board" href="/x/mock/board.html">← board</a>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const el = (tag, props) => Object.assign(document.createElement(tag), props);
+const root = document.documentElement;
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// ponytail: marks live in localStorage. The real site stores them in D1 behind /api/guestbook.
+const store = {
+  get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+};
+const rng = seed => () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+addEventListener('click', e => { if (e.target.closest('a[href="#"]')) e.preventDefault(); });
+
+/* ── torn edges: each paper gets its own outline. The corner keeps var(--c), so a torn paper can peel too. ── */
+$$('[data-torn]').forEach((p, i) => {
+  const r = rng(i * 77 + 5), side = p.dataset.torn, n = 26, j = () => (1 + r() * 6).toFixed(1) + 'px', pts = [];
+  for (let k = 0; k <= n; k++) pts.push(`${(k / n * 100).toFixed(1)}% ${side.includes('t') ? j() : '0px'}`);
+  pts.push('100% calc(100% - var(--c))', 'calc(100% - var(--c)) 100%');
+  for (let k = n - 1; k >= 0; k--) pts.push(`${(k / n * 100).toFixed(1)}% ${side.includes('b') ? `calc(100% - ${j()})` : '100%'}`);
+  p.style.setProperty('--tear', `polygon(${pts})`);
+});
+
+/* ── sound: synthesised, so the mock has no audio files ── */
+let ac, snd = store.get('mock-snd', true);
+function sfx(kind) {
+  if (!snd) return;
+  ac ??= new (window.AudioContext || window.webkitAudioContext)();
+  if (ac.state === 'suspended') ac.resume();
+  const t = ac.currentTime, out = ac.createGain();
+  out.gain.value = .5; out.connect(ac.destination);
+  const tone = (type, f0, f1, dur, vol, at = 0) => {
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = type; o.frequency.setValueAtTime(f0, t + at); o.frequency.exponentialRampToValueAtTime(f1, t + at + dur);
+    g.gain.setValueAtTime(vol, t + at); g.gain.exponentialRampToValueAtTime(.001, t + at + dur);
+    o.connect(g).connect(out); o.start(t + at); o.stop(t + at + dur + .02);
+  };
+  const hiss = (dur, type, f0, f1, vol, at = 0) => {
+    const b = ac.createBuffer(1, Math.ceil(ac.sampleRate * dur), ac.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+    s.buffer = b; f.type = type; f.frequency.setValueAtTime(f0, t + at); f.frequency.exponentialRampToValueAtTime(f1, t + at + dur);
+    g.gain.setValueAtTime(vol, t + at); g.gain.exponentialRampToValueAtTime(.001, t + at + dur);
+    s.connect(f).connect(g).connect(out); s.start(t + at);
+  };
+  ({
+    down() { tone('sine', 150, 55, .07, .45); hiss(.05, 'lowpass', 1100, 300, .3); },
+    up() { hiss(.03, 'highpass', 2600, 2600, .1); },
+    rip() { hiss(.32, 'bandpass', 650, 3800, .7); },
+    pop() { tone('sine', 320, 900, .08, .4); },
+    snap() { hiss(.04, 'highpass', 2600, 2600, .55); tone('square', 1500, 220, .05, .1, .04); hiss(.1, 'bandpass', 900, 500, .25, .07); },
+    // One bar: a kick, a hat roll, and a clap.
+    beat() { tone('sine', 140, 38, .42, .9); [0, .11, .22, .275, .33].forEach(a => hiss(.035, 'highpass', 7000, 7000, .2, a)); hiss(.12, 'bandpass', 1900, 1500, .4, .22); },
+    spray() { hiss(.6, 'bandpass', 6400, 4600, .3); },
+  })[kind]();
+}
+const pressable = e => e.target.closest('.cut,.lab,.rk,.pen');
+addEventListener('pointerdown', e => { if (pressable(e)) sfx('down'); });
+addEventListener('pointerup', e => { if (pressable(e)) sfx('up'); });
+
+const sndB = $('#snd');
+const paintSnd = () => { sndB.setAttribute('aria-pressed', snd); sndB.lastElementChild.textContent = snd ? 'sound on' : 'sound off'; };
+sndB.onclick = () => { snd = !snd; store.set('mock-snd', snd); paintSnd(); sfx('pop'); };
+paintSnd();
+
+/* ── day and night ── */
+const themeB = $('#theme');
+function setTheme(t, keep = true) { root.dataset.theme = t; if (keep) store.set('mock-theme', t); themeB.setAttribute('aria-pressed', t === 'night'); themeB.lastElementChild.textContent = t; }
+// The board adds ?theme=day or ?theme=night to show a theme, and that must not change the stored one.
+const forced = ['day', 'night'].find(t => location.search.includes('theme=' + t));
+setTheme(forced ?? store.get('mock-theme', matchMedia('(prefers-color-scheme: dark)').matches ? 'night' : 'day'), !forced);
+themeB.onclick = () => {
+  const t = root.dataset.theme === 'night' ? 'day' : 'night';
+  if (!document.startViewTransition || calm) return setTheme(t);
+  // A hidden tab aborts the transition. The theme still changes, so the rejection is safe to drop.
+  const vt = document.startViewTransition(() => setTheme(t));
+  ['ready', 'finished', 'updateCallbackDone'].forEach(k => vt[k].catch(() => {}));
+};
+
+/* ── photo booth strip: each press takes the next frame ── */
+const booth = $('#booth'), frames = $('.frames', booth);
+const LINES = ['hi!', 'that tickles', 'ok, one more', 'have you seen the wall?', 'i am a placeholder for a photo'];
+let line = 0;
+booth.onclick = () => {
+  sfx('snap'); frames.append(frames.firstElementChild); $('#say').textContent = LINES[line++ % LINES.length];
+  booth.classList.remove('flash'); void booth.offsetWidth; booth.classList.add('flash');
+};
+
+/* ── TIL flyer: one tab is gone at the start, because somebody always takes the first one ── */
+const TILS = [
+  ['nov', '10', 'postgres', '<code>select ... for update skip locked</code> turns a table into a work queue.'],
+  ['nov', '06', 'css', '<code>text-wrap: pretty</code> fixes orphans without a single nbsp.'],
+  ['nov', '02', 'git', '<code>git worktree add</code> beats stashing when you switch context.'],
+  ['oct', '27', 'kafka', 'a poison pill blocks its whole partition, not only itself.'],
+  ['oct', '21', 'java', '<code>@TimeLimiter</code> wraps exceptions in <code>CompletionException</code>. unwrap first.'],
+  ['oct', '15', 'life', 'idli batter ferments faster near the warm back of the fridge.'],
+];
+const tabs = $('#tabs'), restock = $('#restock');
+const showTil = i => { const [m, d, t, x] = TILS[i]; $('#til-now').innerHTML = `<span class="meta">${m} ${d} · ${t}</span><p>${x}</p>`; };
+function countTabs() {
+  const n = $$('.tab:not(.gone)', tabs).length;
+  $('#left').textContent = n > 1 ? `${n} tabs left` : n ? 'last tab' : 'that was the whole flyer. the rest live in /til.';
+  restock.hidden = n > 0; restock.parentElement.classList.toggle('empty', !n);
+}
+function fillFlyer() {
+  tabs.innerHTML = TILS.map(([m, d, t], i) => `<button class="tab${i ? '' : ' gone'}" data-i="${i}" aria-label="take the ${t} tab"><b>${t}</b><span>${m} ${d}</span></button>`).join('');
+  showTil(0); countTabs();
+}
+tabs.onclick = e => {
+  const b = e.target.closest('.tab');
+  if (!b) return;
+  sfx('rip'); showTil(+b.dataset.i); b.classList.add('gone', 'rip'); countTabs();
+};
+restock.onclick = () => { sfx('pop'); fillFlyer(); };
+fillFlyer();
+
+/* ── set list, cinema listing, contact sheet ── */
+const trs = $$('#setlist .tr');
+let tr = 0;
+$('#setlist').onclick = () => { trs[tr].classList.remove('on'); tr = (tr + 1) % trs.length; trs[tr].classList.add('on'); sfx('beat'); };
+$('#listing').onclick = e => { const b = e.currentTarget, on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); sfx(on ? 'rip' : 'pop'); };
+const contact = $('#contact'), PHOTOS = ['blue hour', 'window light', 'the long road', 'after rain'];
+let ph = 0;
+const circle = () => { const f = $$('.fr', contact)[ph]; $('.ring', contact).style.translate = `${f.offsetLeft}px ${f.offsetTop}px`; $('#ph-name').textContent = PHOTOS[ph]; };
+contact.onclick = () => { ph = (ph + 1) % PHOTOS.length; circle(); sfx('pop'); };
+circle();
+
+/* ── the wall ── */
+const tagsEl = $('#tags');
+// Each doodle takes j, which moves a point a little, so that no two tags are the same.
+const DOODLES = [
+  j => `<path d="M${j(8)} ${j(38)}Q${j(34)} ${j(22)} ${j(60)} ${j(36)}T${j(112)} ${j(28)}M${j(102)} ${j(42)}L${j(28)} ${j(50)}"/>`,
+  j => `<path d="M${j(24)} ${j(50)}L${j(18)} ${j(14)}L${j(40)} ${j(32)}L${j(60)} ${j(6)}L${j(80)} ${j(32)}L${j(102)} ${j(14)}L${j(96)} ${j(50)}Z"/>`,
+  j => `<path fill="var(--hi)" d="M${j(60)} ${j(4)}L${j(75)} ${j(51)}L${j(35)} ${j(21)}L${j(85)} ${j(21)}L${j(45)} ${j(51)}Z"/>`,
+  j => `<path d="M${j(60)} ${j(53)}C${j(20)} ${j(30)} ${j(34)} ${j(2)} ${j(60)} ${j(20)}C${j(86)} ${j(2)} ${j(100)} ${j(30)} ${j(60)} ${j(53)}Z"/>`,
+  j => `<path d="M${j(60)} ${j(28)}c4-4 10 0 8 6-3 8-16 6-18-3-2-12 12-20 24-14 14 7 14 26 2 34"/>`,
+  j => `<circle cx="${j(60)}" cy="${j(29)}" r="24"/><path d="M${j(51)} 21v6M${j(69)} 21v6M${j(46)} ${j(35)}q14 13 28 0"/>`,
+  j => `<path fill="var(--hi)" d="M${j(68)} ${j(3)}L${j(42)} ${j(30)}L${j(60)} ${j(30)}L${j(50)} ${j(55)}L${j(82)} ${j(22)}L${j(62)} ${j(22)}Z"/>`,
+  j => `<path d="M${j(10)} ${j(36)}Q${j(56)} ${j(4)} ${j(104)} ${j(26)}M${j(86)} ${j(8)}L${j(106)} ${j(26)}L${j(84)} ${j(40)}"/>`,
+];
+const CAT = '<svg viewBox="0 0 96 84" aria-hidden="true"><path d="M72 54c12-4 16-14 10-23M30 60v20M46 62v18M64 60v20M24 60C19 42 31 34 48 36c17 0 25 10 23 24zM14 23L13 8l10 9M29 16l9-8-1 15M21 30v.5M31 30v.5M24 35q2 2.5 4 0"/><circle cx="26" cy="31" r="14"/></svg>';
+// art is trusted markup or an <img>. Name and note come from people, so they go in as text.
+function tag(name, msg, art, i, sign) {
+  const r = rng(i * 131 + 17), b = el('button', { className: 'tag' + (i % 3 === 1 ? ' sp' : '') }), tip = el('span', { className: 'tip' });
+  b.style.cssText = `--a:${((r() - .5) * 20).toFixed(1)}deg;--tx:${((r() - .5) * 22).toFixed(0)}px;--ty:${((r() - .5) * 34).toFixed(0)}px;--s:${(.84 + r() * .4).toFixed(2)}`;
+  b.setAttribute('aria-label', `${name} left this tag: ${msg}`);
+  if (typeof art === 'string') b.innerHTML = art || `<svg viewBox="0 0 120 58" aria-hidden="true">${DOODLES[i % DOODLES.length](v => (v + (r() - .5) * 7).toFixed(1))}</svg>`; else b.append(art);
+  if (sign) b[i % 2 ? 'prepend' : 'append'](el('span', { textContent: name }));
+  tip.append(el('b', { textContent: name }), msg); b.append(tip); tagsEl.append(b);
+  return b;
+}
+const GUESTS = [
+  ['mira', 'found you through a webring. the clocks post was lovely'], ['tejas', 'hi from pune! the wall is the best page'],
+  ['anon', 'your retries post saved my on-call week'], ['zoe', 'i came for kafka and stayed for the wall'],
+  ['k', 'drew you a cat. it has three legs, by choice', CAT], ['ishaan', 'bookmarked. waiting for forensics part two'],
+  ['arjun', 'tore every tab off the TIL flyer. no regrets'], ['nila', 'tagging up high so you can see it from the blog'],
+  ['sam', 'the idle advice told me to drink water. i did'], ['priya', 'this site feels like a wall i want to lean on'],
+  ['leo', 'first'], ['ana', 'the set list got me'], ['dev', 'shared the mandates post with my whole team'],
+  ['yuki', 'hello from osaka'], ['noor', 'please never make this minimal'], ['ben', 'i like that the photo strip retakes'],
+];
+GUESTS.forEach(([name, msg, art], i) => tag(name, msg, art || '', i, true));
+let mine = store.get('mock-flyer-marks', []).filter(p => typeof p.src === 'string' && p.src.startsWith('data:image/png'));
+const countTags = () => $('#g-count').textContent = GUESTS.length + mine.length;
+const tagMine = (p, i) => tag(p.name, p.msg, el('img', { src: p.src, alt: '' }), GUESTS.length + i);
+mine.forEach(tagMine); countTags();
+// A note opens over its tag. Near a screen edge it moves in, so that it stays on the page.
+const placeTip = e => { const b = e.target.closest('.tag'); if (!b) return; const q = b.getBoundingClientRect(), c = q.left + q.width / 2; b.style.setProperty('--dx', Math.min(Math.max(c, 112), innerWidth - 112) - c + 'px'); };
+tagsEl.addEventListener('pointerover', placeTip); tagsEl.addEventListener('focusin', placeTip);
+
+/* ── drawing pad ── */
+const dlg = $('#draw'), cv = $('#cv'), ctx = cv.getContext('2d');
+let down = false, drew = false;
+ctx.lineCap = ctx.lineJoin = 'round'; ctx.lineWidth = 17;
+const at = e => { const b = cv.getBoundingClientRect(); return [(e.clientX - b.left) * cv.width / b.width, (e.clientY - b.top) * cv.height / b.height]; };
+cv.onpointerdown = e => {
+  cv.setPointerCapture(e.pointerId); down = drew = true;
+  const [x, y] = at(e);
+  ctx.strokeStyle = $('input[name=ink]:checked').value; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + .1, y); ctx.stroke();
+};
+cv.onpointermove = e => { if (down) { ctx.lineTo(...at(e)); ctx.stroke(); } };
+cv.onpointerup = cv.onpointercancel = () => down = false;
+const wipe = () => { ctx.clearRect(0, 0, cv.width, cv.height); drew = false; };
+$('#g-open').onclick = () => dlg.showModal();
+$('#g-clear').onclick = wipe;
+$('#g-leave').onclick = () => {
+  if (!drew) return;
+  const p = { src: cv.toDataURL('image/png'), name: $('#g-name').value.trim() || 'someone curious', msg: $('#g-msg').value.trim() || 'was here' };
+  if (mine.length === 6) $('.tag:has(img)', tagsEl).remove(); // the oldest of mine leaves now, as it does on reload
+  mine = [...mine, p].slice(-6); store.set('mock-flyer-marks', mine);
+  dlg.close(); wipe(); sfx('spray'); countTags();
+  tagMine(p, mine.length - 1).scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' });
+};
+
+/* ── idle advice ── */
+const ADVICE = ['go outside. the page will still be here.', 'the bug is in the part you were sure about.', 'write it down before you understand it, not after.', 'drink some water.', 'delete it. you can get it back from git.', 'the clock on the other machine is wrong. plan for it.'];
+const advice = $('#advice');
+let idleT;
+const showAdvice = () => { $('p', advice).textContent = ADVICE[Math.random() * ADVICE.length | 0]; advice.classList.add('in'); sfx('pop'); };
+const wake = () => { clearTimeout(idleT); idleT = setTimeout(showAdvice, 60000); };
+['pointermove', 'pointerdown', 'keydown', 'scroll'].forEach(ev => addEventListener(ev, wake, { passive: true }));
+$('#advice-ok').onclick = () => advice.classList.remove('in');
+wake();
+
+/* ── reader ── */
+// ponytail: post bodies come from the old /log pages. The real build renders the content collection.
+const posts = $$('#writing a[href^="#read/"]'), pBody = $('#p-body');
+let homeY = 0;
+async function route() {
+  const hash = location.hash, slug = hash.match(/^#read\/([\w-]+)$/)?.[1], was = root.dataset.view === 'post';
+  if (slug) {
+    const link = posts.find(a => a.hash === hash);
+    // A sample title has no page, so it skips the request.
+    const doc = link?.hasAttribute('data-sample') ? document : await fetch('/log/' + slug).then(r => r.ok ? r.text() : '').then(t => new DOMParser().parseFromString(t, 'text/html')).catch(() => document);
+    if (location.hash !== hash) return; // a newer press won
+    const real = $('.e-content', doc);
+    const meta = real ? $$('.meta span:not(.meta__sep)', doc).map(s => s.textContent) : ['sample', 'not written yet'];
+    $('#p-title').textContent = real ? $('.p-name', doc).textContent : link ? $('b,strong', link).textContent : slug;
+    $('#p-desc').textContent = real ? $('meta[name=description]', doc)?.content ?? '' : 'this title is a sample. the post does not exist yet.';
+    $('#p-meta').replaceChildren(...meta.map((m, i) => el('span', { textContent: m, className: i > 1 ? 'chip' : '' })));
+    pBody.innerHTML = real ? real.innerHTML : '';
+    $$('p > img:only-child', pBody).forEach(img => {
+      const p = img.parentElement;
+      if (p.textContent.trim()) return;
+      if (p.nextElementSibling?.textContent.trim() === img.alt) p.nextElementSibling.remove();
+      const fig = el('figure'); p.replaceWith(fig); fig.append(img, el('figcaption', { textContent: img.alt }));
+    });
+    $$('pre', pBody).forEach(pre => {
+      const box = el('div', { className: 'code' }), lang = pre.dataset.language;
+      if (lang && lang !== 'plaintext') box.dataset.lang = lang;
+      pre.replaceWith(box); box.append(pre, el('button', { className: 'copy', textContent: 'copy' }));
+    });
+    $('#p-toc').replaceChildren(...$$('h2', pBody).map((h, i) => {
+      h.id = 'h-' + i;
+      const li = el('li'); li.append(el('a', { href: '#' + h.id, textContent: h.textContent }));
+      return li;
+    }));
+    const next = posts[(posts.indexOf(link) + 1) % posts.length];
+    $('#p-next').href = next.hash; $('#p-next').textContent = 'next: ' + $('b,strong', next).textContent;
+    if (!was) homeY = scrollY;
+    root.dataset.view = 'post';
+    scrollTo({ top: 0, behavior: 'instant' });
+  } else {
+    root.dataset.view = 'home';
+    // The browser cannot scroll to a section that was hidden at the press, so do it here.
+    if (was) { const t = hash.length > 1 && document.getElementById(hash.slice(1)); t ? t.scrollIntoView({ behavior: 'instant' }) : scrollTo({ top: hash ? 0 : homeY, behavior: 'instant' }); }
+  }
+  $$('.lab').forEach((t, i) => { const on = i === (slug ? 1 : 0); t.classList.toggle('on', on); on ? t.setAttribute('aria-current', 'page') : t.removeAttribute('aria-current'); });
+}
+$('#read').addEventListener('click', e => {
+  const b = e.target.closest('.copy'), a = e.target.closest('a[href^="#h-"]');
+  if (b) navigator.clipboard?.writeText(b.previousElementSibling.textContent).then(() => { b.textContent = 'copied'; sfx('up'); setTimeout(() => b.textContent = 'copy', 1400); }, () => {});
+  if (a) { e.preventDefault(); $(a.hash).scrollIntoView(); } // a hash change would leave the reader
+});
+addEventListener('scroll', () => {
+  if (root.dataset.view !== 'post') return;
+  const hs = $$('h2', pBody), cur = hs.findLast(h => h.getBoundingClientRect().top < innerHeight * .3);
+  $$('#p-toc a').forEach((a, i) => a.classList.toggle('on', hs[i] === cur));
+}, { passive: true });
+addEventListener('hashchange', route);
+route();
+</script>
+</body>
+</html>

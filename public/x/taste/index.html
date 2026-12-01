@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>taste · pick one of two</title>
+<style>
+  :root{--bg:#18181b;--fg:#e4e4e7;--mu:#a1a1aa;--ln:#3f3f46;--hi:#f59e0b;font:13px/1.45 ui-monospace,"SF Mono",Menlo,monospace;color-scheme:dark}
+  *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);height:100vh;display:grid;grid-template-rows:auto 1fr auto auto;overflow:hidden}
+  button,select,input{font:inherit;color:inherit;background:#27272a;border:1px solid var(--ln);border-radius:4px;padding:.3rem .65rem;cursor:pointer}
+  button:hover{border-color:var(--mu)}button:disabled{opacity:.35;cursor:not-allowed}
+  kbd{font-size:.8em;color:var(--mu);border:1px solid var(--ln);border-radius:3px;padding:0 .3em;margin-left:.3em}
+  .bar{display:flex;gap:.6rem;align-items:center;padding:.5rem .8rem;border-bottom:1px solid var(--ln);flex-wrap:wrap}
+  .bar b{color:var(--hi)}.sp{flex:1}.mu{color:var(--mu)}
+  .panes{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;padding:.6rem;min-height:0}
+  .pane{display:grid;grid-template-rows:auto 1fr;min-height:0;border:1px solid var(--ln);border-radius:6px;overflow:hidden}
+  .pane header{display:flex;gap:.5rem;align-items:center;padding:.3rem .6rem;background:#1f1f23;border-bottom:1px solid var(--ln)}
+  .pane header strong{font-size:1.1em}.view{position:relative;overflow:hidden;background:#27272a}.view iframe{position:absolute;top:0;left:0;width:1280px;border:0;transform-origin:0 0}
+  .pane.won{outline:2px solid var(--hi)}
+  .vote{display:flex;justify-content:center;gap:.6rem;padding:.5rem;border-top:1px solid var(--ln)}
+  .vote button{padding:.5rem 1.2rem}.vote .big{border-color:var(--hi)}
+  .strip{padding:.35rem .8rem;color:var(--mu);border-top:1px solid var(--ln);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:2rem}
+  .strip b{color:var(--fg)}.warn{color:var(--hi)}
+  .drawer{position:fixed;top:0;right:0;bottom:0;width:min(30rem,95vw);background:#111113;border-left:1px solid var(--ln);padding:1rem;overflow:auto;z-index:9;transform:translateX(100%);transition:transform .15s}
+  .drawer.open{transform:none}.drawer h2{font-size:1em;margin:1.2rem 0 .4rem;color:var(--hi)}
+  .row{display:grid;grid-template-columns:9rem 1fr 3rem 2rem;gap:.4rem;align-items:center;margin:.1rem 0}
+  .row .b{height:.55rem;background:#27272a;position:relative}.row .b i{position:absolute;top:0;bottom:0;left:50%;background:var(--hi)}.row .b i.neg{background:#71717a}
+  .row.top span:first-child{color:var(--hi)}.small{font-size:.85em}
+  .param{border-top:1px solid var(--ln);padding-top:.4rem;margin-top:.6rem}.param p{margin:0 0 .2rem;display:flex;justify-content:space-between}
+  .settled{color:#4ade80}.reward td{padding:.1rem .6rem .1rem 0}
+  .modal{position:fixed;inset:0;background:var(--bg);z-index:10;display:none;grid-template-rows:auto 1fr}.modal.open{display:grid}.modal iframe{width:100%;height:100%;border:0}
+  .pool{display:flex;gap:.4rem;flex-wrap:wrap}.pool button{font-size:.85em}
+  .help{max-width:52rem}.help li{margin:.2rem 0}
+</style>
+</head>
+<body>
+<div class="bar">
+  <b>taste</b><span class="mu">round <span id="round">0</span></span>
+  <label>page <select id="page"><option value="auto">auto</option></select></label>
+  <label title="Thompson-sampling noise. Higher shows more unfamiliar options.">explore <input id="temp" type="range" min="0" max="2" step="0.1" value="1" style="width:6rem;padding:0"></label>
+  <span class="mu" id="progress"></span>
+  <span class="sp"></span>
+  <button id="undo" disabled>undo<kbd>u</kbd></button>
+  <button id="champ">champion<kbd>c</kbd></button>
+  <button id="stats">stats<kbd>i</kbd></button>
+  <button id="export">export</button>
+  <label><input id="import" type="file" accept="application/json" hidden><span class="mu" style="cursor:pointer;text-decoration:underline">import</span></label>
+  <button id="reset">reset</button>
+</div>
+<div class="panes">
+  <div class="pane" id="paneA"><header><strong>A</strong><span class="sp"></span><button data-rate="love" data-side="A">love</button><button data-rate="nope" data-side="A">nope</button></header><div class="view"><iframe id="fA" title="design A"></iframe></div></div>
+  <div class="pane" id="paneB"><header><strong>B</strong><span class="sp"></span><button data-rate="love" data-side="B">love</button><button data-rate="nope" data-side="B">nope</button></header><div class="view"><iframe id="fB" title="design B"></iframe></div></div>
+</div>
+<div class="vote">
+  <button class="big" data-y="1">A is better<kbd>1</kbd><kbd>←</kbd></button>
+  <button data-y="0.5">tie<kbd>3</kbd><kbd>↑</kbd></button>
+  <button data-y="bad">both bad<kbd>0</kbd><kbd>↓</kbd></button>
+  <button data-y="skip">skip<kbd>s</kbd></button>
+  <button class="big" data-y="0">B is better<kbd>2</kbd><kbd>→</kbd></button>
+</div>
+<div class="strip" id="strip">Pick the page you would rather visit. You see what changed only after you choose, so the choice stays blind. Click links inside a design to compare other pages.</div>
+
+<aside class="drawer" id="drawer"><button id="closeDrawer" style="float:right">close<kbd>esc</kbd></button><div id="drawerBody"></div></aside>
+<div class="modal" id="modal"><div class="bar"><b>champion</b><span id="champTabs"></span><span class="sp"></span><span class="mu" id="champR"></span><button id="copyChamp">copy JSON</button><button id="closeModal">close<kbd>esc</kbd></button></div><iframe id="fC" title="champion design"></iframe></div>
+
+<script type="module">
+import { PARAMS, PAGES, MOTION_BUDGET, D, render } from "./params.js";
+import * as L from "./learn.js";
+const { clone, pick } = L;
+const KEY = "taste-v2"; // v1 was the 29-param space; its choices do not carry over
+let S = L.migrate(JSON.parse(localStorage.getItem(KEY) || "null") ?? L.fresh());
+const save = () => localStorage.setItem(KEY, JSON.stringify(S));
+const undoStack = [];
+const T = () => +document.getElementById("temp").value;
+const champion = () => L.champion(S), reward = (g) => L.reward(S, g), isSettled = (p) => L.isSettled(S, p);
+const relevantDiff = L.relevantDiff, ETA = L.ETA;
+
+// ── ui ────────────────────────────────────────────────────────────────────
+const $ = (id) => document.getElementById(id);
+const pageSel = $("page");
+for (const p of PAGES) pageSel.add(new Option(p, p));
+let pair, page, flipped;
+
+function autoPage() {
+  // Start on home, then the page you have judged on least, so every page gets seen.
+  if (!S.history.length) return "home";
+  const seen = (pg) => S.history.filter((h) => h.page === pg).length + (pg === "home" ? -2 : 0);
+  const min = Math.min(...PAGES.map(seen));
+  return pick(PAGES.filter((pg) => seen(pg) <= min));
+}
+function next() {
+  page = pageSel.value === "auto" ? autoPage() : pageSel.value;
+  pair = L.makePair(S, page, T());
+  flipped = Math.random() < 0.5; // no side bias: the sampled design lands left or right at random
+  if (flipped) [pair.A, pair.B] = [pair.B, pair.A];
+  draw();
+}
+// Each design renders at a real 1280 px desktop width, then scales down to fit its pane.
+function fit() {
+  document.querySelectorAll(".view").forEach((v) => {
+    const f = v.firstElementChild, s = v.clientWidth / 1280;
+    f.style.transform = `scale(${s})`; f.style.height = v.clientHeight / s + "px";
+  });
+}
+addEventListener("resize", fit);
+const label = (p, v) => (p.key === "direction" ? D[v]?.name ?? v : v);
+function draw() {
+  fit();
+  $("fA").srcdoc = render(pair.A, page);
+  $("fB").srcdoc = render(pair.B, page);
+  const diff = relevantDiff(pair.A, pair.B, page);
+  document.querySelectorAll(".vote button").forEach((b) => (b.disabled = !diff.length && b.dataset.y !== "skip"));
+  if (!diff.length) $("strip").innerHTML = `<span class="warn">A and B look the same on ${page}. Go back to the other page, or skip.</span>`;
+  $("round").textContent = S.history.length;
+  $("paneA").classList.remove("won"); $("paneB").classList.remove("won");
+  progress();
+}
+function progress() {
+  const settled = PARAMS.filter(isSettled).length;
+  $("progress").textContent = `${settled}/${PARAMS.length} settled · page: ${page}`;
+}
+
+function choose(y) {
+  if (y === "skip") return next();
+  undoStack.push(JSON.stringify(S));
+  $("undo").disabled = false;
+  let diff = [];
+  if (y === "bad") { diff = relevantDiff(pair.A, pair.B, page); L.nudge(S, [pair.A, pair.B], page, -ETA * 0.5); }
+  else diff = L.update(S, pair.A, pair.B, +y, page);
+  S.history.push({ t: Date.now(), page, kind: pair.kind, A: pair.A, B: pair.B, y });
+  save();
+  const won = y === "1" || y === 1 ? "A" : y === "0" || y === 0 ? "B" : null;
+  const w = won === "A" ? pair.A : pair.B, l = won === "A" ? pair.B : pair.A;
+  const verb = won ? `you picked <b>${won}</b>` : y === "bad" ? "both bad" : "tie";
+  $("strip").innerHTML = `round ${S.history.length} · ${pair.kind} · ${verb} · ` +
+    diff.map((p) => won ? `${p.key}: <b>${label(p, w[p.key])}</b> over ${label(p, l[p.key])}` : `${p.key}: ${label(p, pair.A[p.key])} / ${label(p, pair.B[p.key])}`).join(" · ");
+  next();
+}
+
+document.querySelectorAll(".vote button").forEach((b) => (b.onclick = () => choose(b.dataset.y)));
+document.querySelectorAll("[data-rate]").forEach((b) => (b.onclick = () => {
+  const g = clone(b.dataset.side === "A" ? pair.A : pair.B);
+  undoStack.push(JSON.stringify(S)); $("undo").disabled = false;
+  if (b.dataset.rate === "love") { S.pool.love.push(g); L.nudge(S, [g], page, +ETA * 0.25); }
+  else { S.pool.nope.push(g); L.nudge(S, [g], page, -ETA * 0.25); }
+  save();
+  $("strip").innerHTML = `${b.dataset.rate} saved for ${b.dataset.side}. Pool: ${S.pool.love.length} loved, ${S.pool.nope.length} noped.`;
+}));
+$("undo").onclick = () => { if (!undoStack.length) return; S = JSON.parse(undoStack.pop()); save(); $("undo").disabled = !undoStack.length; $("strip").textContent = "undone."; next(); };
+$("reset").onclick = () => { if (confirm("Delete every choice and start again? Export first if you want to keep them.")) { S = L.fresh(); save(); next(); } };
+$("export").onclick = () => {
+  const blob = new Blob([JSON.stringify({ ...S, champion: champion(), reward: reward(champion()) }, null, 2)], { type: "application/json" });
+  const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: `taste-${S.history.length}.json` });
+  a.click();
+};
+$("import").onchange = async (e) => { const f = e.target.files[0]; if (!f) return; const d = JSON.parse(await f.text()); delete d.champion; delete d.reward; S = L.migrate(d); save(); next(); };
+pageSel.onchange = next;
+addEventListener("message", (e) => { if (e.data?.taste === "page" && PAGES.includes(e.data.page)) { if (e.source === $("fC").contentWindow) return showChamp(e.data.page); page = e.data.page; draw(); } });
+
+function openDrawer() {
+  const c = champion(), r = reward(c);
+  const pct = (x) => (x * 100).toFixed(0) + "%";
+  $("drawerBody").innerHTML = `<h2>reward of the current champion</h2>
+    <table class="reward"><tr><td>gate: motion budget ≤ ${MOTION_BUDGET}</td><td>${r.budget} × 0.05</td></tr><tr><td>gate: not in nope pool</td><td>${r.notNoped} × 0.05</td></tr>
+    <tr><td>P, preference model σ(Σθ)</td><td>${pct(r.P)} × 0.30</td></tr><tr><td>W, win rate vs ${r.refs} references</td><td>${pct(r.W)} × 0.60</td></tr>
+    <tr><td><b>R</b></td><td><b>${r.R.toFixed(3)}</b></td></tr></table>
+    <p class="mu small">${S.history.length} choices · ${S.pool.love.length} loved · ${S.pool.nope.length} noped</p>
+    <div class="pool">${S.pool.love.map((_, i) => `<button data-love="${i}">loved #${i + 1}</button>`).join("")}</div>
+    <h2>what you prefer, by param</h2>` +
+    PARAMS.map((p) => {
+      const vs = [...p.values].sort((a, b) => S.theta[p.key][b] - S.theta[p.key][a]);
+      const tot = L.judged(S, p.key);
+      return `<div class="param"><p><span>${p.key}${p.scope ? ` <span class="mu">(${p.scope})</span>` : ""}</span><span class="${isSettled(p) ? "settled" : "mu"}">${isSettled(p) ? "settled" : `n=${tot | 0}`}</span></p>` +
+        vs.map((v, i) => { const t = S.theta[p.key][v], w = Math.min(50, Math.abs(t) * 25);
+          return `<div class="row small${i ? "" : " top"}"><span>${label(p, v)}</span><span class="b"><i class="${t < 0 ? "neg" : ""}" style="${t < 0 ? `right:50%;left:auto` : "left:50%"};width:${w}%"></i></span><span>${t.toFixed(2)}</span><span class="mu">${S.n[p.key][v] | 0}</span></div>`; }).join("") + "</div>";
+    }).join("");
+  $("drawerBody").querySelectorAll("[data-love]").forEach((b) => (b.onclick = () => showChamp(page, S.pool.love[+b.dataset.love])));
+  $("drawer").classList.add("open");
+}
+let shown;
+function showChamp(pg, g = shown ?? champion()) {
+  shown = g;
+  $("champTabs").innerHTML = PAGES.map((p) => `<button data-cp="${p}"${p === pg ? ' style="border-color:var(--hi)"' : ""}>${p}</button>`).join(" ");
+  $("champTabs").querySelectorAll("[data-cp]").forEach((b) => (b.onclick = () => showChamp(b.dataset.cp)));
+  $("champR").textContent = `R = ${reward(g).R.toFixed(3)}`;
+  $("fC").srcdoc = render(g, pg);
+  $("modal").classList.add("open");
+}
+$("stats").onclick = openDrawer;
+$("closeDrawer").onclick = () => $("drawer").classList.remove("open");
+$("champ").onclick = () => { shown = undefined; showChamp(page); };
+$("closeModal").onclick = () => { $("modal").classList.remove("open"); shown = undefined; };
+$("copyChamp").onclick = () => navigator.clipboard.writeText(JSON.stringify(shown, null, 2));
+
+addEventListener("keydown", (e) => {
+  if (e.target.matches("input,textarea,select")) return;
+  const map = { 1: "1", ArrowLeft: "1", 2: "0", ArrowRight: "0", 3: "0.5", ArrowUp: "0.5", 0: "bad", ArrowDown: "bad", s: "skip" };
+  if (e.key === "Escape") { $("drawer").classList.remove("open"); $("modal").classList.remove("open"); shown = undefined; return; }
+  if ($("modal").classList.contains("open")) return;
+  if (map[e.key] && !document.querySelector(`.vote button[data-y="${map[e.key]}"]`).disabled) { e.preventDefault(); choose(map[e.key]); }
+  else if (e.key === "u") $("undo").click();
+  else if (e.key === "c") $("champ").click();
+  else if (e.key === "i") $("drawer").classList.contains("open") ? $("drawer").classList.remove("open") : openDrawer();
+});
+
+next();
+</script>
+</body>
+</html>
