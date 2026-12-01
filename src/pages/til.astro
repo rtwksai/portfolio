@@ -1,0 +1,507 @@
+---
+import { getCollection, render } from "astro:content";
+import Desk from "../layouts/Desk.astro";
+
+// Every date on this page is a UTC date, so no entry moves a day with the time zone of the build or of the reader.
+const fmt = (d: string, o: Intl.DateTimeFormatOptions) => new Date(d).toLocaleDateString("en-GB", { timeZone: "UTC", ...o }).toLowerCase();
+// The file extension picks the element. An unknown extension shows as a picture.
+const kind = (src: string) => (/\.(mp4|m4v|mov|webm|ogv)$/i.test(src) ? "video" : /\.(mp3|m4a|aac|wav|ogg|oga|opus|flac)$/i.test(src) ? "audio" : "img");
+
+const all = (await getCollection("til")).sort((a, b) => +b.data.date - +a.data.date);
+const total = all.length;
+const entries = await Promise.all(
+  all.map(async (e, i) => ({
+    day: e.data.date.toISOString().slice(0, 10),
+    topic: e.data.topic,
+    no: total - i,
+    media: e.data.media.map((m) => ({ ...m, kind: kind(m.src) })),
+    Content: (await render(e)).Content,
+  })),
+);
+
+const count = new Map<string, number>();
+const byMonth = new Map<string, typeof entries>();
+for (const e of entries) {
+  count.set(e.topic, (count.get(e.topic) ?? 0) + 1);
+  const key = e.day.slice(0, 7);
+  byMonth.set(key, [...(byMonth.get(key) ?? []), e]);
+}
+const topics = [...count].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+const months = [...byMonth].map(([key, list]) => ({ list, name: fmt(`${key}-01`, { month: "long", year: "numeric" }) }));
+// With no entry the machine is on and idle: the display says so, and no key has a job.
+const idle = total === 0;
+---
+
+<Desk title="today i learned · rtwksai" description="one small thing at a time. the newest is on the display, and the rest is on the tape." page="til">
+  {/* Without the script the display keeps the newest entry, and the tape is the whole archive. */}
+  <noscript><style is:inline>.til-keys,.til-topics,.til-hint,.til-kb{display:none}.til-e{cursor:auto}.til-e:target{box-shadow:-9px 0 0 var(--paper),-13px 0 0 var(--sun)}</style></noscript>
+
+  {/* The heat print: grey becomes a scatter of black dots, as a thermal head prints a picture. */}
+  <svg class="til-defs" width="0" height="0" aria-hidden="true">
+    <filter id="til-heat" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB">
+      <feFlood flood-color="#fff" result="w"></feFlood>
+      <feComposite in="SourceGraphic" in2="w" operator="over" result="s"></feComposite>
+      <feColorMatrix in="s" type="saturate" values="0"></feColorMatrix>
+      {/* A thin grey line needs more heat, or it prints as a few loose dots. */}
+      <feComponentTransfer result="g"><feFuncR type="gamma" exponent="1.7"></feFuncR><feFuncG type="gamma" exponent="1.7"></feFuncG><feFuncB type="gamma" exponent="1.7"></feFuncB></feComponentTransfer>
+      <feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="1" seed="7" result="n"></feTurbulence>
+      <feColorMatrix in="n" type="matrix" values="1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 0 0 1" result="m"></feColorMatrix>
+      <feComposite in="g" in2="m" operator="arithmetic" k2="1" k3="1.4" k4="-.7"></feComposite>
+      <feComponentTransfer><feFuncR type="discrete" tableValues="0 1"></feFuncR><feFuncG type="discrete" tableValues="0 1"></feFuncG><feFuncB type="discrete" tableValues="0 1"></feFuncB></feComponentTransfer>
+    </filter>
+  </svg>
+
+  <div class="til">
+    <header class="til-hd">
+      <h1>today i <em>learned</em></h1>
+      {
+        idle ? (
+          <p class="til-stand">one small thing at a time. nothing is on the tape yet: the machine is on, and the paper is in.</p>
+        ) : (
+          <p class="til-stand">one small thing at a time. the newest is on the display, and the rest is on the tape. press one, and it goes on the display.<span class="til-kb"> ← and → on your keyboard press previous and next.</span></p>
+        )
+      }
+    </header>
+
+    <div class:list={["til-rig", { "til-idle": idle }]}>
+      <div class="til-mach">
+        <div class="til-dev">
+          <p class="til-brand" aria-hidden="true"><span>til-{total} · {idle ? "idle" : "printing"}</span><i class="til-solar"></i></p>
+          <div class="til-bezel">
+            <div class="til-lcd" id="til-lcd" aria-live="polite">
+              {/* The idle display has the shape of an entry, so the machine keeps its look. */}
+              {idle && (
+                <article class="til-slot">
+                  <p class="til-row"><span>ready.</span><span>0/0</span></p>
+                  <div class="til-body"><div class="til-txt"><p>nothing learned yet.</p><p>the first small thing prints here<i class="til-caret" aria-hidden="true">_</i></p></div></div>
+                </article>
+              )}
+              {entries.map((e, i) => {
+                const slot = (
+                  <article class="til-slot">
+                    <p class="til-row"><span><time datetime={e.day}>{fmt(e.day, { day: "2-digit", month: "short", year: "numeric" })}</time><b>{e.topic}</b></span><span>{`${e.no}/${total}`}</span></p>
+                    <div class="til-body">
+                      <div class="til-txt"><e.Content /></div>
+                      {e.media.length > 0 && (
+                        <div class="til-media">
+                          {e.media.map((m) =>
+                            m.kind === "img" ? (
+                              <button class="til-shot" data-src={m.src} data-alt={m.alt} aria-label={`${m.alt || "picture"}. open it in full colour`}>
+                                <img src={m.src} alt="" decoding="async" />
+                              </button>
+                            ) : m.kind === "video" ? (
+                              <video src={m.src} controls muted playsinline preload="metadata" aria-label={m.alt || undefined}></video>
+                            ) : (
+                              <audio src={m.src} controls preload="metadata" aria-label={m.alt || undefined}></audio>
+                            ),
+                          )}
+                        </div>
+                      )}
+                      {e.media.some((m) => m.kind === "img") && <p class="til-hint">press the picture for its colours</p>}
+                    </div>
+                  </article>
+                );
+                // Only the newest entry is in the page. A template keeps the media of the others from loading before they show.
+                return i ? <template>{slot}</template> : slot;
+              })}
+            </div>
+          </div>
+          <div class="til-keys" role="group" aria-label="walk the entries">
+            <button class="til-k" aria-keyshortcuts="ArrowLeft" disabled={idle}><b aria-hidden="true">←</b><small>previous</small></button>
+            <button class="til-k" aria-keyshortcuts="ArrowRight" disabled={idle}><small>next</small><b aria-hidden="true">→</b></button>
+            <button class="til-k til-any" disabled={idle}><b aria-hidden="true">?</b><small>any day</small></button>
+          </div>
+          {/* The topic keys latch: the one that is down picks what the tape prints. */}
+          <div class="til-topics" role="group" aria-labelledby="til-keep">
+            <p class="til-leg" id="til-keep">keep one topic</p>
+            <button class="til-tk" data-t="all" aria-pressed="true" disabled={idle}>all{" "}<small>{total}</small></button>
+            {topics.map(([t, n]) => <button class="til-tk" data-t={t} aria-pressed="false">{t}{" "}<small>{n}</small></button>)}
+          </div>
+        </div>
+        <div class="til-head" aria-hidden="true"></div>
+      </div>
+
+      {/* The tape is print only: a head, the entries, a line for each month, the total, and the torn end. */}
+      <div class="til-tape" id="til-tape">
+        <header class="til-top">
+          <p class="til-big">today i learned</p>
+          <p class="til-sub">rtwksai · newest first</p>
+          <p class="til-st" role="status"><span id="til-say">topic: all</span>{" "}<span id="til-of">{`${total} of ${total}`}</span></p>
+        </header>
+
+        {months.map((m) => (
+          <section class="til-month">
+            <h2 class="til-rule"><span>{m.name}</span><span>{m.list.length}</span></h2>
+            <ol class="til-list">
+              {m.list.map((e, j) => (
+                // A link names a date. A second entry on the same date sits under the first and has no id.
+                <li class="til-e" id={m.list[j - 1]?.day === e.day ? undefined : e.day} data-day={e.day} data-topic={e.topic}>
+                  <a class="til-go" href={`#${e.day}`}>
+                    <time datetime={e.day}>{fmt(e.day, { weekday: "short", day: "2-digit" })}</time><span>{e.topic}</span><span>no. {e.no}</span>
+                  </a>
+                  <div class="til-x"><e.Content /></div>
+                  {e.media.length > 0 && (
+                    <p class="til-prints">
+                      {e.media.map((m) => (
+                        // Without the script a print opens its file.
+                        <a class="til-m" href={m.src} aria-label={`${m.kind === "img" ? "picture" : m.kind}: ${m.alt}`}>
+                          {m.kind === "img" && <img src={m.src} alt="" loading="lazy" decoding="async" />}
+                          {m.kind === "video" && <video src={m.src} muted playsinline preload="metadata" tabindex="-1"></video>}
+                          {m.kind !== "img" && <span>{m.kind === "video" ? "▸ video, on the display" : "♪ sound, on the display"}</span>}
+                        </a>
+                      ))}
+                    </p>
+                  )}
+                </li>
+              ))}
+            </ol>
+          </section>
+        ))}
+
+        {
+          idle ? (
+            <p class="til-since">no entries yet. the first one prints under this line.</p>
+          ) : (
+            <Fragment>
+              <p class="til-sum"><span>total</span><b><span id="til-n">{total}</span><i aria-hidden="true"> *</i></b></p>
+              <p class="til-since">since {fmt(entries.at(-1)!.day, { month: "long", year: "numeric" })}. thermal paper, so it fades in the sun.</p>
+            </Fragment>
+          )
+        }
+      </div>
+    </div>
+
+    <dialog class="til-dlg" id="til-dlg" aria-label="the picture in full colour">
+      {/* The inner box fills the dialog, so only a press on the backdrop lands on the dialog itself. */}
+      <div>
+        <figure><img alt="" /><figcaption class="hand"></figcaption></figure>
+        <form method="dialog"><button class="key" style="--c:var(--ink);--on:var(--sheet)"><span>close</span></button></form>
+      </div>
+    </dialog>
+  </div>
+</Desk>
+
+<style is:global>
+  /* The til page: one printing calculator and its tape. Every selector starts with a til class, so nothing leaks into the kit. */
+  .til{--gap:clamp(30px,4.6vw,58px);--stick:0px}
+  .til-defs{position:absolute}
+  /* display:flex on an entry or a link overrides the browser rule for [hidden]. */
+  .til [hidden]{display:none}
+
+  .til-hd{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px 40px;margin-bottom:clamp(22px,3vw,34px);padding-top:clamp(2px,1vw,12px)}
+  .til h1{isolation:isolate;margin:0;font:var(--w-display) clamp(2.9rem,6.4vw,5rem)/.9 var(--f-display);font-stretch:var(--stretch);letter-spacing:var(--track)}
+  .til h1 em{position:relative;font-style:normal;white-space:nowrap}
+  .til h1 em::after{content:"";position:absolute;z-index:-1;left:-3%;right:-3%;bottom:.04em;height:.3em;background:var(--sun);border-radius:40% 60% 50% 40%/60% 50% 60% 50%;rotate:-1.2deg;filter:url(#rough)}
+  .til-stand{max-width:21em;margin:0 0 .25em;font-size:clamp(1.05rem,1.4vw,1.2rem);line-height:1.45}
+
+  /* ── the layout: on a phone the tape runs out of the bottom of the device ── */
+  .til-rig{--h:380px;--t:1.375rem;--t2:1.71875rem;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;padding-bottom:12px}
+  .til-mach{position:relative;z-index:2;width:min(100%,540px)}
+  .til-head{margin:-9px 12px 0}
+  .til-tape{width:calc(min(100%,540px) - 52px);margin-top:-16px}
+
+  /* ── the device. Its colours are the ones of the two devices on the home page, not the ones of the desk. ── */
+  .til-mach{--unit:#e8e2d3;--edge:#b7ae99;--line:#1b1a1770;--leg:#5d584e;--leg2:#48443c;--lite:#ffffffd0;--orange:#f0601c;--on-orange:#1b1a17;--lcd:#b5c39c;--lcd-ink:#1b2512;--lcd-glow:#0000;--rubber:#58554f;--rubber-edge:#33312e}
+  [data-theme=night] .til-mach{--unit:#2b2a31;--edge:#111014;--line:#ffffff33;--leg:#b3ad9f;--leg2:#b3ad9f;--lite:#ffffff14;--orange:#ff7b30;--on-orange:#1a0d04;--lcd:#f6a43c;--lcd-ink:#2a1300;--lcd-glow:#ff9a2e4d;--rubber:#3d3432;--rubber-edge:#0b0b0d}
+  .til-dev{position:relative;z-index:1;padding:14px 16px 20px;border-radius:20px 20px 26px 26px;background:var(--unit) var(--grain);color:#1b1a17;
+    box-shadow:inset 0 2px 0 #fffc,inset 0 -3px 0 #1b1a1722,0 0 0 1.5px var(--line),0 7px 0 var(--edge),0 7px 0 1.5px var(--line),var(--shadow)}
+  [data-theme=night] .til-dev{color:#ece7dc;box-shadow:inset 0 1px 0 #ffffff1f,inset 0 -3px 0 #0008,0 0 0 1px var(--line),0 7px 0 var(--edge),0 7px 0 1px var(--line),0 34px 50px -22px #000}
+  .til-brand{display:flex;align-items:center;justify-content:space-between;margin:2px 3px 11px;font:700 .62rem/1 var(--f-mono);letter-spacing:.15em;text-transform:uppercase;color:var(--leg)}
+  .til-solar{width:88px;height:20px;border-radius:3px;background:repeating-linear-gradient(90deg,#4a2b20 0 20px,#1c100c 20px 22px);box-shadow:inset 0 1px 4px #000c,0 1px 0 var(--lite)}
+  .til-bezel{padding:11px;border-radius:13px;background:linear-gradient(#34322f,#1a1918);box-shadow:inset 0 1px 0 #fff4,inset 0 -1px 0 #000,0 2px 0 var(--lite)}
+  /* The display has one size, as a real one does. The keys under it stay in place from entry to entry. */
+  .til-lcd{height:var(--h);overflow:hidden;border-radius:4px;background:repeating-linear-gradient(#0000 0 3px,#0000000b 3px 4px),repeating-linear-gradient(90deg,#0000 0 3px,#0000000b 3px 4px),radial-gradient(130% 150% at 50% 0,var(--lcd),color-mix(in oklab,var(--lcd) 84%,#000));
+    color:var(--lcd-ink);font:400 1.03125rem/1.4 var(--f-lcd);text-shadow:.07em .07em 0 color-mix(in srgb,currentColor 20%,transparent);box-shadow:inset 0 2px 9px #0008,0 0 54px 4px var(--lcd-glow)}
+  .til-lcd p{margin:0}
+  /* The column can shrink under its content, or a long row pushes the entry past the edge of the display. */
+  .til-slot{display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr);height:100%}
+  .til-row{display:flex;justify-content:space-between;gap:14px;padding:9px 14px 7px;border-bottom:2px solid color-mix(in srgb,currentColor 55%,transparent);white-space:nowrap}
+  .til-row>:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis}
+  .til-row b{margin-left:.7em;padding:0 .5em;background:var(--lcd-ink);color:var(--lcd);font-weight:400;text-shadow:none}
+  /* A long entry scrolls inside the display. */
+  .til-body{display:flex;flex-direction:column;gap:12px;min-height:0;padding:14px 16px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--lcd-ink) #0000}
+  /* The auto margins centre an entry that has no media. The voice is lowercase, but code keeps its case. */
+  .til-txt{margin-block:auto;font-size:var(--t);line-height:1.24;text-transform:lowercase;overflow-wrap:anywhere}
+  .til-slot:not(:has(.til-media)) .til-txt{font-size:var(--t2)}
+  .til-txt p+p{margin-top:.5em}
+  .til code{text-transform:none}
+  .til-lcd code{padding:0 .25em;border-radius:0;background:var(--lcd-ink);color:var(--lcd);font:inherit;text-shadow:none;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+  .til-lcd :focus-visible{outline-color:var(--lcd-ink);outline-offset:1px}
+
+  /* The media takes the room that the text leaves. */
+  .til-media{flex:1 1 0;display:flex;gap:10px;min-height:120px}
+  .til-media>*{flex:1 1 0;min-width:0}
+  .til-shot{appearance:none;position:relative;border:0;padding:0;background:none;cursor:zoom-in}
+  /* On the display a picture has the two tones of the display: first grey, then multiplied with the colour behind it. */
+  .til-shot img,.til-media video,.til-media audio{filter:grayscale(1) contrast(1.5);mix-blend-mode:multiply}
+  .til-shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+  .til-media video{object-fit:contain}
+  .til-media audio{align-self:center}
+  .til-hint{flex:none;font-size:.6875rem;line-height:1;text-align:right}
+
+  .til-keys{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:10px;margin-top:17px}
+  .til-k{appearance:none;display:flex;align-items:center;justify-content:center;gap:.55em;min-height:54px;border:0;border-radius:9px;padding:0 6px;background:radial-gradient(130% 130% at 26% 16%,#fff3,#fff0 56%),var(--rubber);color:#f4efe4;
+    box-shadow:0 4px 0 var(--rubber-edge),inset 0 1px 0 #fff4;font:400 1.375rem/1 var(--f-lcd);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:translate .05s,box-shadow .05s,opacity .2s}
+  .til-k b{font-weight:400}
+  .til-k small{font:700 .68rem/1 var(--f-mono);letter-spacing:.1em;text-transform:uppercase}
+  /* A touch screen has no arrow keys. */
+  @media (pointer:coarse){.til-kb{display:none}}
+  .til-k:active,.til-k.hit{translate:0 4px;box-shadow:0 0 0 var(--rubber-edge),inset 0 1px 0 #fff4}
+  .til-any{background:radial-gradient(130% 130% at 26% 16%,#fff4,#fff0 56%),var(--orange);color:var(--on-orange);box-shadow:0 4px 0 color-mix(in oklab,var(--orange) 58%,#000),inset 0 1px 0 #fff6}
+  [data-theme=night] .til-any{box-shadow:0 4px 0 color-mix(in oklab,var(--orange) 50%,#000),inset 0 1px 0 #fff3,0 0 24px -6px var(--orange)}
+  /* A key with no entry in its direction stays down. On the idle machine no key has a job, so each key is disabled for real. */
+  .til-k:is([aria-disabled=true],:disabled){translate:0 3px;box-shadow:0 1px 0 #0006,inset 0 1px 0 #fff4;opacity:.5;cursor:default}
+  .til-tk:disabled{opacity:.5;cursor:default}
+  /* The idle display waits for the first entry. */
+  .til-caret{font-style:normal;animation:til-blink 1.1s steps(1) infinite}
+  @keyframes til-blink{50%{opacity:0}}
+
+  /* The topic keys: small flat keys in a recessed strip, like the function row of a calculator. */
+  .til-topics{display:grid;grid-template-columns:repeat(auto-fill,minmax(4.4rem,1fr));gap:6px;margin-top:16px;padding:9px 10px 11px;border-radius:11px;background:color-mix(in oklab,var(--unit) 88%,#000);box-shadow:inset 0 1px 3px #0003,0 1px 0 var(--lite)}
+  .til-leg{grid-column:1/-1;margin:0 2px 1px;font:700 .62rem/1 var(--f-mono);letter-spacing:.15em;text-transform:uppercase;color:var(--leg2)}
+  .til-tk{appearance:none;display:flex;align-items:center;justify-content:center;gap:.4em;min-width:0;min-height:30px;border:0;border-radius:6px;padding:0 .5em;background:var(--unit);color:inherit;
+    box-shadow:0 2px 0 var(--edge),inset 0 1px 0 var(--lite);font:500 .74rem/1 var(--f-mono);white-space:nowrap;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:translate .05s,box-shadow .05s}
+  .til-tk small{font:inherit;opacity:.78}
+  .til-tk:active{translate:0 2px;box-shadow:0 0 0 var(--edge)}
+  /* The key that is down stays down, in the rubber of the big keys. */
+  .til-tk[aria-pressed=true]{translate:0 2px;background:var(--rubber);color:#f4efe4;box-shadow:0 0 0 var(--edge),inset 0 -3px 0 var(--orange),inset 0 1px 3px #0006}
+
+  /* The printer: a housing of the same plastic. The tape runs out of its dark mouth, under the teeth of the tear bar. --in and --ir are the gaps beside the mouth. */
+  .til-head{--in:8px;--ir:8px;position:relative;height:50px;border-radius:6px 16px 7px 7px;background:linear-gradient(#11100f,#302e2b) no-repeat right var(--ir) bottom 0/calc(100% - var(--in) - var(--ir)) 14px,var(--unit) var(--grain);
+    box-shadow:inset 0 2px 0 #fffc,0 0 0 1.5px var(--line),0 9px 12px -6px #4a321470}
+  [data-theme=night] .til-head{box-shadow:inset 0 1px 0 #ffffff1f,0 0 0 1px var(--line),0 12px 16px -8px #000}
+  .til-head::after{content:"";position:absolute;inset:100% var(--ir) auto var(--in);height:5px;background:conic-gradient(from -45deg at 50% 100%,#302e2b 90deg,#0000 0) 0 0/10px 5px repeat-x}
+
+  /* ── the tape: thermal paper, one ink of heat, and the pen mark of the entry on the display ── */
+  .til-tape{--paper:#fbfaf4;--tink:#232129;--tink2:color-mix(in srgb,var(--tink) 70%,var(--paper));--dots:color-mix(in srgb,var(--tink) 42%,transparent);
+    position:relative;z-index:1;padding:38px 18px 26px;color:var(--tink);
+    /* The slit edges curl a little, so they take a little shade. */
+    background:linear-gradient(90deg,#4a32141a,#0000 9px calc(100% - 9px),#4a32141a),var(--paper);box-shadow:0 1px 1px #4a321418,0 8px 16px -8px #4a321440}
+  /* Night: the same paper in a dark room, lit by the display above it. */
+  [data-theme=night] .til-tape{--paper:#d3cbbb;--tink:#1b1820;box-shadow:0 18px 30px -14px #000;
+    background:radial-gradient(420px 380px at 50% 0,#ff9a2e33,#0000 72%) no-repeat,linear-gradient(90deg,#0000002e,#0000 9px calc(100% - 9px),#0000002e),var(--paper)}
+  /* The torn end has the teeth of the tear bar, and it curls off the desk. */
+  .til-tape::after{content:"";position:absolute;inset:calc(100% - 1px) 0 auto;height:6px;background:conic-gradient(from -45deg at 50% 100%,var(--paper) 90deg,#0000 0) 0 0/10px 6px repeat-x;filter:drop-shadow(0 3px 2px #4a321430)}
+  .til-tape p{margin:0}
+
+  /* The head of the printout, in the bitmap type of the print head. */
+  .til-top{display:grid;justify-items:center;gap:7px;padding-bottom:12px;text-align:center;font:400 .6875rem/1.2 var(--f-lcd);letter-spacing:.06em}
+  .til-big{font-size:1.375rem;line-height:1;letter-spacing:.02em}
+  .til-st{display:flex;justify-content:space-between;gap:12px;justify-self:stretch;margin-top:8px;padding:9px 0 10px;border-block:2px dashed var(--tink);text-transform:lowercase}
+
+  /* A line between months: the name in reverse print, then a row of dots to the count. */
+  .til-rule{display:flex;flex-wrap:nowrap;align-items:center;gap:.7em;margin:0;padding:18px 0 4px;font:400 .6875rem/1 var(--f-lcd);letter-spacing:.08em;color:var(--tink)}
+  .til-rule span:first-child{padding:4px 7px 3px;background:var(--tink);color:var(--paper)}
+  .til-rule::after{content:"";order:1;flex:1;height:2px;background:radial-gradient(circle,currentColor 1px,#0000 1.3px) 0 50%/5px 2px repeat-x}
+  .til-rule span:last-child{order:2}
+  .til-list{margin:0;padding:0;list-style:none}
+  .til-e{padding:2px 0 16px;border-top:1.5px dashed color-mix(in srgb,var(--tink) 32%,transparent);cursor:pointer}
+  /* The date link has the same margin, so a link that takes focus does not hide under the printer. */
+  .til-e,.til-go{scroll-margin-top:calc(var(--stick) + 14px)}
+  .til-e:first-child{border-top:0}
+  .til-go{position:relative;isolation:isolate;display:flex;align-items:center;gap:.8em;min-height:40px;color:var(--tink2);font:500 .78rem/1 var(--f-mono);text-decoration:none}
+  .til-go time{color:var(--tink);font-weight:700}
+  .til-go span:last-child{margin-left:auto}
+  .til-x{font:400 1rem/1.5 var(--f-mono);text-transform:lowercase;overflow-wrap:anywhere}
+  .til-x p{margin:0;text-wrap:pretty}
+  .til-x p+p{margin-top:.55em}
+  /* A heat print has no grey, so code sits on a field of dots. */
+  .til-x code{padding:.08em .3em;border-radius:0;background:radial-gradient(circle,var(--dots) .75px,#0000 1.1px) 0 0/3px 3px;color:inherit;font:700 .94em/1 var(--f-mono);-webkit-box-decoration-break:clone;box-decoration-break:clone}
+  /* The entry on the display: a swipe of highlighter over its date line. */
+  .til-e[aria-current] .til-go,.til-e[aria-current] .til-go time{color:var(--on-sun)}
+  .til-e[aria-current] .til-go::before{content:"";position:absolute;z-index:-1;inset:7px -8px;background:var(--sun);border-radius:5px 12px 7px 14px/14px 7px 12px 5px;rotate:-.5deg;filter:url(#rough)}
+
+  /* A print of the media: as wide as the paper, in dots of heat. The box has a fixed shape, so a late picture does not move the tape. */
+  .til-prints{display:grid;gap:10px;margin:12px 0 0}
+  .til-m{display:grid;gap:6px;color:var(--tink2);font:400 .6875rem/1 var(--f-lcd);letter-spacing:.04em;text-decoration:none}
+  .til-m :is(img,video){display:block;width:100%;height:auto;aspect-ratio:2;object-fit:contain;filter:url(#til-heat);mix-blend-mode:multiply}
+
+  .til-sum{display:flex;align-items:baseline;justify-content:space-between;margin-top:6px;padding-top:12px;border-top:4px double var(--tink);font:400 .6875rem/1 var(--f-lcd);letter-spacing:.08em}
+  .til-sum b{font:400 1.375rem/1 var(--f-lcd)}
+  .til-sum i{font-style:normal}
+  .til-since{margin-top:12px;font:400 .6875rem/1.45 var(--f-lcd);letter-spacing:.04em;color:var(--tink2);text-align:center;text-wrap:balance}
+
+  /* Code blocks: one ink on the display, and one ink of heat on the tape. */
+  .til pre{overflow-x:auto;margin:.7em 0 0;text-transform:none;--astro-code-foreground:currentColor;--astro-code-background:#0000;--astro-code-token-constant:currentColor;--astro-code-token-string:currentColor;--astro-code-token-comment:currentColor;
+    --astro-code-token-keyword:currentColor;--astro-code-token-parameter:currentColor;--astro-code-token-function:currentColor;--astro-code-token-string-expression:currentColor;--astro-code-token-punctuation:currentColor;--astro-code-token-link:currentColor}
+  .til pre code{padding:0;background:none;color:inherit;font:inherit}
+  .til-txt pre{padding:.4em .6em;border:2px solid;font-size:1.03125rem;line-height:1.4}
+  .til-x pre{font-size:.84rem;line-height:1.55;--astro-code-token-comment:var(--tink2)}
+
+  /* ── the picture in full colour: a print on the desk, and its caption in pencil ── */
+  .til-dlg{width:fit-content;max-width:min(940px,94vw);padding:0}
+  .til-dlg>div{display:grid;justify-items:center;gap:18px;padding:26px}
+  .til-dlg figure{display:grid;justify-items:center;gap:16px;margin:0}
+  .til-dlg img{display:block;width:auto;max-width:100%;height:auto;max-height:66vh;padding:10px;background:var(--print);box-shadow:var(--shadow);rotate:-.6deg}
+  .til-dlg figcaption{max-width:34em;text-align:center}
+
+  /* A wide screen puts the tape next to the device. The printer reaches over the gap. */
+  @media (min-width:960px){
+    /* The whole device fits in the window, so it can stay in view. */
+    .til-rig{--h:clamp(270px,100vh - 510px,440px);--t:1.71875rem;--t2:2.0625rem;grid-template-columns:minmax(0,1.42fr) minmax(300px,1fr);column-gap:var(--gap);justify-items:stretch}
+    /* The device and the printer are one box over both columns. A press in its empty part goes through to the tape. */
+    .til-mach{grid-area:1/1/2/3;align-self:start;display:grid;grid-template-columns:subgrid;align-items:start;width:auto;pointer-events:none}
+    .til-dev,.til-head{pointer-events:auto}
+    .til-head{--in:calc(var(--gap) + 38px);--ir:12px;grid-column:2;margin:16px 0 0 calc(-26px - var(--gap))}
+    .til-tape{grid-area:1/2;align-self:start;width:auto;margin:46px 22px 0}
+  }
+  /* The device stays in view, and the tape runs under the printer. A low window has no room for that. */
+  @media (min-width:960px) and (min-height:620px){
+    /* With the 18px scroll padding of the kit, an entry lands 26px under the mouth of the printer. */
+    .til{--stick:78px}
+    .til-mach{position:sticky;top:18px}
+    /* Paper over the part of the tape that went past the printer. It meets the printer with no gap, so its lower edge draws the outline of the printer. */
+    .til-head::before{content:"";position:absolute;inset:auto 0 100% calc(var(--gap) + 36px);height:38px;border-bottom:1.5px solid var(--line);background:var(--sheet) var(--grain)}
+    /* Room under the tape, so that the oldest entry can also reach the printer. An empty tape needs none. */
+    .til-tape{margin-bottom:max(0px,100vh - 520px)}
+    .til-idle .til-tape{margin-bottom:0}
+  }
+  @media (max-width:560px){
+    .til-row{font-size:.875rem}
+    .til-k{gap:.4em}
+    .til-topics{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .til-tk{min-height:40px}
+    .til-tape{padding-inline:15px}
+    .til-big{font-size:1.03125rem}
+  }
+</style>
+
+<script>
+  import { $, $$, calm, sfx } from "../scripts/mix.js";
+
+  const lcd = $("#til-lcd"), items = $$(".til-e");
+  // The idle machine has no entry to walk, so nothing below runs. An address that names a day is then only an address.
+  if (lcd && items.length) {
+    // The tape runs newest first, so previous is one step down the tape and next is one step up.
+    const mach = $(".til-mach"), tape = $("#til-tape"), [prev, next, any] = $$(".til-k");
+    // The newest entry is on the display. The others wait in their templates.
+    const slots = [...lcd.children].map((n) => n.content?.firstElementChild ?? n);
+    // Each entry is copied once, so its media loads once, and a paused video keeps its place.
+    const made = slots.map((n) => (n.isConnected ? n : null));
+    const kept = () => items.filter((e) => !e.hidden);
+    let cur = 0;
+
+    // On a wide screen the device stays in view, and the display follows the entry at the mouth of the printer.
+    const wide = matchMedia("(min-width:960px) and (min-height:620px)");
+    const follows = () => wide.matches && !calm;
+    // The browser puts an entry at the scroll padding of the page plus its own scroll margin: just under the mouth of the printer. The reading line is a little lower.
+    const margin = () => (parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0) + parseFloat(getComputedStyle(items[0]).scrollMarginTop);
+    // A scroll that the page started must not pick an entry when it stops.
+    let steer = 0, settleT;
+
+    // The keys and the highlighter follow the entry on the display and the topic that is kept.
+    function mark() {
+      const k = kept(), at = k.indexOf(items[cur]);
+      items.forEach((e, i) => (i === cur ? e.setAttribute("aria-current", "true") : e.removeAttribute("aria-current")));
+      prev.setAttribute("aria-disabled", !k[at + 1]);
+      next.setAttribute("aria-disabled", !k[at - 1]);
+      any.setAttribute("aria-disabled", k.length < 2);
+    }
+    function show(i, quiet) {
+      cur = i;
+      // A scroll changes the display without a word to a screen reader. A press reads it out.
+      lcd.setAttribute("aria-live", quiet ? "off" : "polite");
+      // A copy that this document makes loads its media. A video that the parser made inside a template does not.
+      lcd.replaceChildren((made[i] ??= document.importNode(slots[i], true)));
+      mark();
+      // The address names the day on the display.
+      const hash = `#${items[i].dataset.day}`;
+      if (location.hash !== hash) history.replaceState(null, "", hash);
+    }
+    // The tape feeds the entry to the mouth of the printer.
+    function bring(li) {
+      steer = performance.now() + 900;
+      if (Math.abs(li.getBoundingClientRect().top - margin()) > 3) li.scrollIntoView({ block: "start" });
+    }
+    // A press picks an entry, and the display flashes.
+    function pick(e) {
+      if (!e) return sfx("tick");
+      show(items.indexOf(e));
+      sfx("down"); sfx("blip", .05);
+      calm || lcd.animate({ filter: ["brightness(1.3)", "none"] }, 240);
+      if (follows()) return bring(e);
+      // On a phone the device can be far above the tape.
+      const r = mach.getBoundingClientRect();
+      if (r.bottom < 160 || r.top > innerHeight - 160) mach.scrollIntoView();
+    }
+    const step = (d) => { const k = kept(); pick(k[k.indexOf(items[cur]) + d]); };
+    prev.onclick = () => step(1);
+    next.onclick = () => step(-1);
+    // The left and right arrow keys press previous and next. A field, a player, and the open picture keep the arrows for themselves.
+    addEventListener("keydown", (e) => {
+      const k = { ArrowLeft: prev, ArrowRight: next }[e.key];
+      if (!k) steer = 0;
+      if (!k || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey || e.target.closest?.("input,textarea,select,video,audio,dialog")) return;
+      e.preventDefault();
+      k.click();
+      k.classList.add("hit");
+      setTimeout(() => k.classList.remove("hit"), 120);
+    });
+    any.onclick = () => { const k = kept().filter((e) => e !== items[cur]); pick(k[Math.floor(Math.random() * k.length)]); };
+
+    // The display changes once the tape stops, so a fast scroll does not flicker through the entries.
+    function settle() {
+      if (!follows() || performance.now() < steer) return;
+      const y = margin() + 6, k = kept(), li = k.find((e) => e.getBoundingClientRect().bottom > y) ?? k.at(-1);
+      if (li && li !== items[cur]) show(items.indexOf(li), true);
+    }
+    addEventListener("scroll", () => { clearTimeout(settleT); settleT = setTimeout(settle, 140); }, { passive: true });
+    // A hand on the wheel or the screen takes the tape back from a scroll that a key started.
+    for (const t of ["wheel", "touchstart"]) addEventListener(t, () => (steer = 0), { passive: true });
+
+    tape.addEventListener("click", (e) => {
+      const li = e.target.closest(".til-e");
+      // A link in the text keeps its own job, and so does a drag that selects text.
+      if (!li || e.metaKey || e.ctrlKey || e.target.closest(".til-x a") || !getSelection().isCollapsed) return;
+      e.preventDefault();
+      pick(li);
+    });
+
+    const tks = $$(".til-tk");
+    function keep(topic) {
+      const all = topic === "all";
+      for (const m of $$(".til-month")) {
+        let n = 0;
+        for (const e of $$(".til-e", m)) n += !(e.hidden = !all && e.dataset.topic !== topic);
+        m.hidden = !n;
+      }
+      const k = kept();
+      for (const t of tks) t.setAttribute("aria-pressed", t.dataset.t === topic);
+      // The head of the tape prints what it kept.
+      $("#til-say").textContent = `topic: ${topic}`;
+      $("#til-of").textContent = `${k.length} of ${items.length}`;
+      $("#til-n").textContent = k.length;
+      // The display never shows an entry that the tape hides.
+      k.includes(items[cur]) ? mark() : show(items.indexOf(k[0]));
+      // The printer feeds out the new tape.
+      sfx("load");
+      calm || tape.animate({ translate: ["0 -14px", "0 0"] }, { duration: 360, easing: "cubic-bezier(.2,.8,.3,1)" });
+      if (follows()) bring(items[cur]);
+    }
+    // A key that is down comes up on a second press.
+    for (const t of tks) t.onclick = () => keep(t.getAttribute("aria-pressed") === "true" ? "all" : t.dataset.t);
+
+    // The address can name a day. The browser scrolls the tape to it, and the display shows it.
+    function fromHash() {
+      const li = document.getElementById(location.hash.slice(1));
+      if (!li?.classList.contains("til-e")) return;
+      if (li.hidden) keep("all");
+      show(items.indexOf(li));
+      steer = performance.now() + 900;
+    }
+    addEventListener("hashchange", fromHash);
+    mark();
+    fromHash();
+
+    const dlg = $("#til-dlg"), full = $("img", dlg);
+    lcd.addEventListener("click", (e) => {
+      const b = e.target.closest(".til-shot");
+      if (!b) return;
+      full.src = b.dataset.src;
+      full.alt = $("figcaption", dlg).textContent = b.dataset.alt;
+      dlg.showModal();
+      sfx("shutter");
+    });
+    dlg.onclick = (e) => { if (e.target === dlg) dlg.close(); };
+  }
+</script>
