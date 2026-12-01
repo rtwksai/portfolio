@@ -1,0 +1,134 @@
+---
+import { getCollection, type CollectionEntry } from "astro:content";
+import Mix from "../../../../layouts/Mix.astro";
+import { BASE } from "../../../../lib/mix";
+
+type Post = CollectionEntry<"log">;
+const posts = (await getCollection("log", (p) => !p.data.draft)).sort((a, b) => +b.data.date - +a.data.date);
+
+// A date in the front matter has no time zone. Read it in UTC, or a build west of Greenwich prints the day before.
+const day = (p: Post, o?: Intl.DateTimeFormatOptions) => p.data.date.toLocaleDateString("en-US", { timeZone: "UTC", month: "short", day: "2-digit", ...o }).replace(",", "").toLowerCase();
+const iso = (p: Post) => p.data.date.toISOString().slice(0, 10);
+const year = (p: Post) => p.data.date.getUTCFullYear();
+const mins = (p: Post) => Math.ceil((p.body ?? "").split(/\s+/).length / 220);
+
+// A track number is a side and a place: one letter for each year, newest first, then the place in that year.
+const sides = [...new Set(posts.map(year))].map((y, i) => ({
+  y,
+  tracks: posts.filter((p) => year(p) === y).map((p, j) => ({ p, no: String.fromCharCode(65 + i) + (j + 1) })),
+}));
+// The newest post leaves the list and gets the loud block.
+const top = sides[0].tracks.shift()!;
+---
+
+<Mix title="writing · rtwksai" description="the long ones: every post, newest first." page="blog">
+  <section class="mod bl">
+    <header class="bl-top">
+      <h1><span class="leg" aria-hidden="true">01</span>writing <span class="tape">the long ones</span></h1>
+      <div class="bezel">
+        <dl class="lcd">
+          <div><dt>posts</dt><dd>{String(posts.length).padStart(2, "0")}</dd></div>
+          <div><dt>min to read</dt><dd>{posts.reduce((n, p) => n + mins(p), 0)}</dd></div>
+          <div><dt>since</dt><dd>{year(posts.at(-1)!)}</dd></div>
+        </dl>
+      </div>
+    </header>
+
+    <div class="paper">
+      <a class="bl-new" href={`${BASE}/blog/${top.p.id}`}>
+        <span class="tape">newest</span>
+        <i class="bl-no">{top.no}</i>
+        <span class="bl-meta"><time datetime={iso(top.p)}>{day(top.p, { year: "numeric" })}</time><span>{mins(top.p)} min</span></span>
+        <strong>{top.p.data.title}</strong>
+        <span class="bl-desc">{top.p.data.description}</span>
+        <span class="bl-tags">{top.p.data.tags.map((t) => <i>{t}</i>)}</span>
+      </a>
+
+      <p class="bl-th leg" aria-hidden="true"><span>no.</span><span>title</span><span>date</span><span>read</span></p>
+      {
+        sides.filter((s) => s.tracks.length).map((s) => (
+          <section class="bl-side">
+            <h2>{s.y}</h2>
+            <ol>
+              {s.tracks.map(({ p, no }) => (
+                <li>
+                  <a href={`${BASE}/blog/${p.id}`}>
+                    <i>{no}</i>
+                    <b>{p.data.title}</b>
+                    <time datetime={iso(p)}>{day(p)}</time>
+                    <span>{mins(p)} min</span>
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </section>
+        ))
+      }
+      <p class="fine">that is every post so far. new ones land in the <a class="u" href="/rss.xml">rss feed</a>.</p>
+    </div>
+  </section>
+</Mix>
+
+<style is:global>
+  .bl{--on-blue:#fff;--yr:clamp(5.4rem,10vw,8.4rem)}
+  html[data-theme=night] .bl{--on-blue:#0b0d2a}
+
+  .bl-top{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:20px 40px;margin-bottom:clamp(30px,4vw,46px)}
+  .bl h1{display:flex;align-items:center;flex-wrap:wrap;gap:.2em .4em;margin:0;font:800 clamp(2.8rem,6vw,4.6rem)/.92 var(--f-leg);font-stretch:66%}
+  .bl h1 .leg{padding:.5em .5em .42em;border:1.5px solid;border-radius:3px}
+
+  /* The counter of the machine: three numbers that the sheet below adds up to. */
+  .bl .lcd{display:flex;gap:clamp(16px,2.4vw,30px);margin:0;padding:10px 16px 9px}
+  .bl .lcd dt{font-size:.6875rem;opacity:.8}
+  .bl .lcd dd{margin:.1em 0 0;font:900 2.1rem/1 var(--f-dot)}
+
+  /* The loud block: a card of blue stock that is taped to the sheet. */
+  .bl-new{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:clamp(12px,3vw,40px);padding:clamp(22px,3.2vw,38px) clamp(18px,3.4vw,42px) clamp(22px,3vw,34px);border-radius:4px;background:linear-gradient(#fff2,#fff0 46%),var(--blue);color:var(--on-blue);text-decoration:none;box-shadow:var(--drop);rotate:-.5deg;transition:rotate .3s cubic-bezier(.3,.7,.4,1.5),translate .3s cubic-bezier(.3,.7,.4,1.5)}
+  .bl-new:hover,.bl-new:focus-visible{rotate:0deg;translate:0 -4px}
+  .bl-new:active{translate:0 1px;transition-duration:.05s}
+  .bl-new>*{grid-column:1}
+  /* grid-area:auto keeps the tape on the edge of the card, not on the edge of the text column. */
+  .bl-new .tape{position:absolute;grid-area:auto;right:clamp(14px,4vw,46px);top:-15px;rotate:3deg}
+  /* The track number is printed in the stock colour, one tone off, so the title stays the first read. */
+  .bl-no{grid-area:1/2/span 4;align-self:end;color:color-mix(in oklab,var(--on-blue) 26%,var(--blue));font:700 clamp(6.4rem,15vw,12.5rem)/.72 var(--f-serif)}
+  .bl-meta{display:flex;flex-wrap:wrap;align-items:center;gap:.6em 1em;font:500 .82rem/1 var(--f-code)}
+  .bl-meta span::before{content:"· ";margin-left:-.5em}
+  .bl-new strong{display:block;max-width:19em;margin:.5em 0 .34em;font:800 clamp(1.9rem,4.5vw,3.5rem)/.96 var(--f-leg);font-stretch:66%;text-transform:lowercase;text-wrap:balance}
+  .bl-desc{display:block;max-width:38em;font-size:clamp(1.0625rem,1.5vw,1.2rem);line-height:1.45;text-transform:lowercase}
+  .bl-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:1.3em}
+  .bl-tags i{padding:.42em .7em .38em;border:1.5px solid;border-radius:2px;font:500 .78rem/1 var(--f-code)}
+
+  /* The track sheet: one row for each post, one side for each year. */
+  .bl-th,.bl-side a{display:grid;grid-template-columns:2.7em minmax(0,1fr) 4.2em 4.2em;gap:14px;align-items:baseline}
+  .bl-th{margin:clamp(30px,4vw,48px) 0 0 var(--yr);padding:0 4px 10px;color:var(--soft)}
+  .bl-th span:nth-child(n+3),.bl-side time,.bl-side span{text-align:right}
+  .bl-side{display:grid;grid-template-columns:var(--yr) minmax(0,1fr);border-top:2px solid var(--ink)}
+  /* The year stays in view while its rows scroll past. */
+  .bl-side h2{position:sticky;top:10px;align-self:start;display:block;margin:0;padding-top:.38em;font:700 clamp(1.7rem,3vw,2.4rem)/1 var(--f-serif)}
+  .bl-side ol{margin:0;padding:0;list-style:none}
+  .bl-side a{padding:15px 4px;border-bottom:1px solid var(--hair);text-decoration:none}
+  .bl-side i{padding:.34em 0 .3em;border-radius:2px;background:var(--ink);color:var(--paper);font:600 .78rem/1 var(--f-code);text-align:center}
+  .bl-side b{font:600 1.17rem/1.25 var(--f-body);text-transform:lowercase}
+  .bl-side time,.bl-side span{font:500 .8rem/1 var(--f-code);color:var(--soft)}
+  .bl-side a:hover i,.bl-side a:focus-visible i{background:var(--orange);color:var(--on-orange)}
+  .bl-side a:hover b{text-decoration:underline var(--orange) 2px;text-underline-offset:.2em}
+  .bl .fine{margin-top:1.6em}
+  /* The padding makes the link a 40px target and moves no text. */
+  .bl .fine a{padding-block:12px;background-clip:content-box}
+
+  html[data-theme=night] .bl-new{box-shadow:var(--drop),0 0 46px -14px var(--blue)}
+
+  @media (max-width:560px){
+    .bl-th{display:none}
+    .bl-new>*{grid-column:1/-1}
+    .bl-new .bl-tags{grid-column:1}
+    .bl-no{grid-area:4/2;font-size:3.6rem}
+    .bl-side{grid-template-columns:minmax(0,1fr);margin-top:30px;padding-top:12px}
+    .bl-side h2{position:static;padding:0}
+    .bl-side a{grid-template-columns:2.7em max-content minmax(0,1fr);gap:8px 14px}
+    .bl-side b{grid-column:2/-1}
+    .bl-side time{grid-column:2}
+    .bl-side span{margin-left:-6px;text-align:left}
+    .bl-side span::before{content:"· "}
+  }
+</style>

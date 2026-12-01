@@ -1,0 +1,180 @@
+---
+import type { InferGetStaticPropsType } from "astro";
+import { getCollection, render } from "astro:content";
+import Mix from "../../../../layouts/Mix.astro";
+import { BASE } from "../../../../lib/mix";
+
+export async function getStaticPaths() {
+  const posts = (await getCollection("log", (p) => !p.data.draft)).sort((a, b) => +a.data.date - +b.data.date);
+  return posts.map((post, i) => ({ params: { slug: post.id }, props: { post, prev: posts[i - 1], next: posts[i + 1] } }));
+}
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+
+const { post, prev, next } = Astro.props;
+const { headings } = await render(post);
+const toc = headings.filter((h) => h.depth === 2);
+const mins = Math.ceil((post.body ?? "").split(/\s+/).length / 220);
+// A date in the front matter has no time zone. Read it in UTC, or a build west of Greenwich prints the day before.
+const date = post.data.date.toLocaleDateString("en-GB", { timeZone: "UTC", day: "numeric", month: "long", year: "numeric" });
+
+// ponytail: a string pass on the stored HTML does the work of a rehype plugin, because the Astro config is outside this page.
+// It skips the step of render() that resolves an image in src/, so a post must keep its images in public/.
+if (post.rendered?.metadata?.imagePaths?.length) throw new Error(`${post.id}: this page cannot resolve an image in src/. Put the image in public/.`);
+// Markup, entities, and spaces differ between an alt attribute and a paragraph. The letters do not.
+const letters = (s: string) => s.replace(/&#?\w+;|<[^>]+>|[^\p{L}\p{N}]+/gu, "");
+const body = (post.rendered?.html ?? "")
+  .replace(/<p>(<img [^>]*alt="([^"]*)"[^>]*>)<\/p>/g, "<figure>$1<figcaption>$2</figcaption></figure>")
+  // The posts repeat the alt text as a paragraph after each image. The caption says it once.
+  .replace(/(<figcaption>([^<]*)<\/figcaption><\/figure>)\s*<p>(.*?)<\/p>/gs, (all, fig, cap, p) => (letters(cap) === letters(p) ? fig : all))
+  // The wrapper holds the language label and the copy button, because the block itself scrolls sideways.
+  .replace(/<pre [^>]*data-language="([^"]*)".*?<\/pre>/gs, '<div class="rd-code" data-lang="$1">$&</div>');
+---
+
+<Mix title={`${post.data.title} · rtwksai`} description={post.data.description} page="blog">
+  <article class="mod rd">
+    <div class="paper">
+      <a class="u rd-back" href={`${BASE}/blog`}>← all writing</a>
+      <p class="rd-meta">
+        <time datetime={post.data.date.toISOString().slice(0, 10)}>{date}</time>
+        <span>{mins} min</span>
+        {post.data.tags.map((t) => <span class="rd-chip">{t}</span>)}
+      </p>
+      <h1>{post.data.title}</h1>
+      <p class="rd-desc">{post.data.description}</p>
+
+      <div class="rd-cols">
+        <div class="rd-body" set:html={body} />
+        {
+          toc.length > 0 && (
+            <aside class="rd-rail">
+              <nav class="rd-toc" aria-label="in this post">
+                <b class="leg">in this post</b>
+                <ol>{toc.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
+              </nav>
+            </aside>
+          )
+        }
+      </div>
+
+      <div class="rd-end">
+        <span class="tape">that's the whole post.</span>
+        <a class="btn o" href={`${BASE}/guestbook`}><span>say hi in the garden</span></a>
+      </div>
+      <nav class="rd-more" aria-label="more posts">
+        {prev && <a href={`${BASE}/blog/${prev.id}`}><span class="leg">← previous</span><b>{prev.data.title}</b></a>}
+        {next && <a class="rd-next" href={`${BASE}/blog/${next.id}`}><span class="leg">next →</span><b>{next.data.title}</b></a>}
+      </nav>
+    </div>
+  </article>
+</Mix>
+
+<script>
+  import { $$, el, sfx } from "../../../../scripts/mix.js";
+
+  // The slip marks the last heading that passed the top third of the window.
+  const heads = $$(".rd-body h2"), links = $$(".rd-toc a");
+  const mark = () => {
+    const cur = heads.findLast((h) => h.getBoundingClientRect().top < innerHeight * 0.3);
+    links.forEach((a, i) => (heads[i] === cur ? a.setAttribute("aria-current", "location") : a.removeAttribute("aria-current")));
+  };
+  addEventListener("scroll", mark, { passive: true });
+  mark();
+
+  // The clipboard exists only on a secure origin. Without it, a copy button does nothing.
+  if (navigator.clipboard)
+    for (const box of $$(".rd-code")) {
+      // Read the code before the button joins the box, or the copy ends with the word "copy".
+      const code = box.textContent ?? "", b = el("button", { className: "rd-copy leg", textContent: "copy" });
+      b.onclick = () => navigator.clipboard.writeText(code).then(() => { b.textContent = "copied"; sfx("up"); setTimeout(() => (b.textContent = "copy"), 1400); }, () => {});
+      box.append(b);
+    }
+</script>
+
+<style is:global>
+  /* .rd.mod outranks the kit's .mod whatever order the two style sheets load in. */
+  .rd.mod{padding-top:clamp(24px,3.4vw,46px);--slip:#fffdf6;
+    --astro-code-foreground:var(--ink);--astro-code-background:var(--raise);--astro-code-token-comment:var(--soft);--astro-code-token-punctuation:var(--soft);--astro-code-token-parameter:var(--ink);
+    --astro-code-token-keyword:color-mix(in oklab,var(--red) 82%,var(--ink));--astro-code-token-function:color-mix(in oklab,var(--orange) 64%,var(--ink));--astro-code-token-constant:var(--astro-code-token-function);--astro-code-token-link:var(--astro-code-token-function);
+    --astro-code-token-string:var(--green);--astro-code-token-string-expression:var(--green)}
+  html[data-theme=night] .rd{--slip:#26262b}
+  .rd .paper{padding:clamp(20px,5vw,64px)}
+
+  /* Reading progress. Without a scroll timeline the animation has no duration and jumps to its end, so only a browser that has one gets the bar. */
+  @keyframes rd-read{to{scale:1 1}}
+  @supports (animation-timeline:scroll()){
+    .rd .paper::before{content:"";position:fixed;inset:0 0 auto;z-index:50;height:5px;background:var(--orange);transform-origin:0 0;scale:0 1;animation:rd-read linear both;animation-timeline:scroll(root)}
+  }
+
+  .rd-back{display:inline-grid;align-items:center;min-height:40px;margin-bottom:1.2em;font:500 .86rem/1 var(--f-code)}
+  .rd-meta{display:flex;flex-wrap:wrap;align-items:center;gap:.5em .7em;margin:0 0 1.2em;font:500 .8rem/1 var(--f-code);color:var(--soft);text-transform:lowercase}
+  .rd-meta span:nth-child(2)::before{content:"· "}
+  .rd-chip{padding:.42em .7em .38em;border-radius:2px;background:var(--ink);color:var(--paper)}
+  .rd h1{max-width:14em;margin:0 0 .3em;font:800 clamp(2.5rem,5.6vw,4.5rem)/.94 var(--f-leg);font-stretch:66%;text-transform:lowercase}
+  .rd-desc{max-width:36em;margin:0;color:var(--soft);font-size:clamp(1.12rem,1.65vw,1.36rem);line-height:1.48;text-transform:lowercase}
+  .rd-cols{display:grid;grid-template-columns:minmax(0,39rem) minmax(180px,240px);justify-content:space-between;gap:clamp(30px,5vw,70px);margin-top:clamp(26px,4vw,44px);padding-top:clamp(28px,4vw,46px);border-top:2px solid var(--ink)}
+
+  /* The body comes from Markdown, so these rules reach elements that carry no class. */
+  .rd-body{counter-reset:h;font-size:1.125rem;line-height:1.72}
+  .rd-body>*{margin:0 0 1.15em}
+  .rd-body h2{display:block;margin:2.1em 0 .55em;font-size:clamp(1.75rem,2.7vw,2.2rem);line-height:1.02}
+  .rd-body h2:first-child{margin-top:0}
+  .rd-body h2::before{counter-increment:h;content:counter(h,decimal-leading-zero);display:block;width:max-content;margin-bottom:.9em;color:var(--red)}
+  .rd-body h3{margin:1.8em 0 .5em}
+  .rd-body a{text-decoration:underline var(--orange) 2px;text-underline-offset:.2em;overflow-wrap:anywhere}
+  .rd-body a:hover{background:color-mix(in srgb,var(--orange) 24%,transparent)}
+  .rd-body :is(ul,ol){padding-left:1.3em}
+  .rd-body li{margin-bottom:.45em}
+  .rd-body li::marker{color:var(--red)}
+  .rd-body blockquote{margin-inline:0;padding-left:1em;border-left:4px solid var(--orange);color:var(--soft)}
+
+  /* A figure is a print that is taped to the page, with a caption in marker under it. */
+  .rd-body figure{position:relative;width:fit-content;max-width:100%;margin:2.6em auto 2.2em}
+  .rd-body figure::before,.rd-toc::before{content:"";position:absolute;z-index:1;left:50%;top:-13px;width:96px;height:25px;margin-left:-48px;rotate:-2deg;background:var(--tapec);opacity:.92;clip-path:polygon(0 0,100% 0,calc(100% - 3px) 50%,100% 100%,0 100%,3px 50%)}
+  .rd-body img{display:block;max-width:100%;height:auto;margin-inline:auto;padding:10px;background:#fffefa;box-shadow:var(--drop);rotate:-.5deg}
+  .rd-body figure:nth-of-type(even) img{rotate:.6deg}
+  .rd-body figcaption{margin-top:.9em;color:var(--soft);font:400 1.14rem/1.3 var(--f-hand);text-align:center}
+  .rd-body figcaption:empty{display:none}
+
+  .rd-code{position:relative;margin:1.9em 0}
+  .rd-code pre{margin:0;padding:24px 20px 18px;border:1px solid var(--hair);border-radius:4px;font:400 .87rem/1.65 var(--f-code)}
+  .rd-code code{padding:0;background:none;font:inherit}
+  .rd-code:not([data-lang=plaintext])::before{content:attr(data-lang);position:absolute;left:14px;top:-10px;padding:.45em .7em .4em;border-radius:2px;background:var(--ink);color:var(--paper);font:700 .72rem/1 var(--f-leg);font-stretch:74%;letter-spacing:.13em;text-transform:uppercase}
+  .rd-copy{position:absolute;right:10px;top:-14px;min-height:28px;padding:0 .8em;border:0;border-radius:4px;background:var(--orange);color:var(--on-orange);cursor:pointer}
+
+  /* The table of contents is a slip that is taped to the margin. */
+  .rd-rail{position:sticky;top:30px;align-self:start}
+  .rd-toc{position:relative;display:block;padding:26px 16px 12px;background:var(--slip);box-shadow:var(--drop);rotate:1.2deg;font-size:.93rem;line-height:1.3}
+  .rd-toc b{display:block;margin:0 4px .8em;color:var(--soft)}
+  .rd-toc ol{margin:0;padding:0;list-style:none;counter-reset:t}
+  .rd-toc a{display:grid;grid-template-columns:2.1em 1fr;padding:.45em 4px;text-decoration:none}
+  .rd-toc a::before{counter-increment:t;content:counter(t,decimal-leading-zero);color:var(--soft);font:500 .76rem/1.6 var(--f-code)}
+  .rd-toc a:hover{text-decoration:underline var(--orange) 2px;text-underline-offset:.22em}
+  /* The current section gets a stroke of highlighter. A bold face would change the line breaks while the visitor scrolls. */
+  .rd-toc a[aria-current]{background:color-mix(in srgb,var(--sun) 46%,transparent)}
+  .rd-toc a[aria-current]::before{color:var(--red)}
+
+  .rd-end{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 12px;margin-top:clamp(40px,6vw,70px);padding-top:28px;border-top:2px solid var(--ink)}
+  .rd-more{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(14px,3vw,40px);margin-top:28px;border-top:1px solid var(--hair)}
+  .rd-more a{display:grid;align-content:start;gap:.7em;padding:18px 0 4px;text-decoration:none}
+  .rd-more .rd-next{grid-column:2;justify-items:end;text-align:right}
+  .rd-more .leg{color:var(--soft)}
+  .rd-more b{font:600 1.17rem/1.25 var(--f-body);text-transform:lowercase}
+  .rd-more a:hover b{text-decoration:underline var(--orange) 2px;text-underline-offset:.2em}
+
+  html[data-theme=night] .rd-toc a[aria-current]{background:color-mix(in srgb,var(--sun) 26%,transparent)}
+  /* A white print glares on a dark page. */
+  html[data-theme=night] .rd-body img{filter:brightness(.84)}
+
+  @media (max-width:900px){
+    .rd-cols{grid-template-columns:minmax(0,1fr)}
+    .rd-rail{position:static;order:-1}
+    .rd-toc{rotate:0deg}
+    .rd-toc a{align-items:center;min-height:40px}
+    .rd-body{font-size:1.0625rem}
+    .rd-copy{top:-22px;min-height:40px}
+  }
+  @media (max-width:560px){
+    .rd-more{grid-template-columns:minmax(0,1fr)}
+    .rd-more .rd-next{grid-column:1}
+  }
+</style>

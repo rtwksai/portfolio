@@ -1,0 +1,93 @@
+---
+import "../styles/mix.css";
+import { getEntry } from "astro:content";
+import { BASE } from "../lib/mix";
+
+interface Props {
+  title: string;
+  description?: string;
+  /** Which function key is lit. */
+  page: "home" | "blog" | "til" | "now" | "about" | "guestbook";
+}
+const { title, description = "rithwik's corner of the internet: writing, small things learned, and a garden.", page } = Astro.props;
+
+const NAV = ["home", "blog", "til", "now", "about", "guestbook"] as const;
+const href = (p: string) => (p === "home" ? `${BASE}/` : `${BASE}/${p}`);
+const lines = (await getEntry("advice", "lines"))?.data.lines ?? ["drink some water."];
+---
+
+<!doctype html>
+<html lang="en" data-theme="day">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    {/* One link for each family: a wrong family name fails only its own request. */}
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Doto:wght@100..900&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chivo:wght@100..900&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chivo+Mono:wght@100..900&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sedgwick+Ave&display=swap" />
+    {/* Set the theme before first paint, or a night visit flashes the day colours. ?theme= forces one for a preview. */}
+    <script is:inline>
+      (() => {
+        let t;
+        try { t = JSON.parse(localStorage.getItem("mock-theme")); } catch {}
+        const forced = ["day", "night"].find((x) => location.search.includes("theme=" + x));
+        document.documentElement.dataset.theme = forced || t || (matchMedia("(prefers-color-scheme: dark)").matches ? "night" : "day");
+      })();
+    </script>
+  </head>
+
+  <body>
+    <a class="skip" href="#main">skip to content</a>
+    <div class="unit">
+      <i class="screw" style="left:10px;top:10px;--a:20deg"></i><i class="screw" style="right:10px;top:10px;--a:140deg"></i>
+      <i class="screw" style="left:10px;bottom:10px;--a:80deg"></i><i class="screw" style="right:10px;bottom:10px;--a:4deg"></i>
+
+      <header class="top">
+        <a class="mark" href={href("home")}>rtwksai<small><i class="led tempo-led"></i>rs-16 · curiosity sampler</small></a>
+        <div class="switches">
+          <button class="sw" id="snd" aria-pressed="true"><i class="led"></i><span>sound on</span></button>
+          <button class="sw" id="theme" aria-pressed="false" aria-label="switch day and night"><span>day</span><i class="slide"></i><span>night</span></button>
+        </div>
+      </header>
+
+      <div class="bar">
+        <nav class="fns" aria-label="main">
+          {
+            NAV.map((p) => (
+              <a class:list={["fn", { on: p === page }]} href={href(p)} aria-current={p === page ? "page" : undefined}>
+                <span><i class="led"></i>{p}</span>
+              </a>
+            ))
+          }
+        </nav>
+        <i class="vent" aria-hidden="true"></i>
+      </div>
+
+      <main id="main"><slot /></main>
+
+      <footer>
+        <span>made by hand in astro. no trackers.</span>
+        <nav aria-label="footer"><a class="u" href="/rss.xml">rss</a><a class="u" href="mailto:hi@rtwksai.com">email</a></nav>
+        <span class="plate">serial no. 000016</span>
+      </footer>
+    </div>
+
+    <aside class="advice" id="advice" role="status" data-lines={JSON.stringify(lines)}>
+      <b><i class="led on"></i>unsolicited advice</b>
+      <p class="lcd"></p>
+      <button class="btn" id="advice-ok"><span>ok, ok</span></button>
+    </aside>
+
+    <script>
+      import "../scripts/mix.js";
+    </script>
+  </body>
+</html>

@@ -1,0 +1,193 @@
+---
+import { getCollection } from "astro:content";
+import Mix from "../../../layouts/Mix.astro";
+import { BASE } from "../../../lib/mix";
+
+// Most recent first, as on the old projects page.
+const projects = (await getCollection("projects")).sort((a, b) => b.data.year - a.data.year);
+
+// The pixel portrait of the sampler mock: 16 rows of 16 cells. The eyes are separate rects, so they can blink.
+const FACE = ["................", "....########....", "...##......##...", "..##.######.##..", "..#.########.#..", ".##.##....##.##.", "###.#......#.###", "###.#......#.###",
+  "###.#......#.###", ".##.#.#..#.#.##.", "....#..##..#....", "....##....##....", ".....######.....", "......#..#......", "...##########...", "..############.."];
+const face = FACE.map((row, y) => [...row].map((c, x) => (c === "#" ? `M${x} ${y}h.9v.9h-.9z` : "")).join("")).join("");
+---
+
+<Mix title="about · rtwksai" description="the owner's manual of this site: a welcome letter, the things rithwik built, and where to write." page="about">
+  <section class="mod ab-mod">
+    <h1 class="ab-h">the operator <span class="tape">a.k.a. about</span></h1>
+
+    <details class="ab-manual">
+      <summary>
+        <span class="tape">read me first</span>
+        <span class="leg">rtwksai rs-16 · curiosity sampler</span>
+        <b>owner's manual</b>
+        <small>press to open</small>
+      </summary>
+      <article class="paper ab-page">
+        <header><h2 data-n="01">welcome</h2><span class="leg">p. 1</span></header>
+        <p>dear visitor,</p>
+        <p>glad you're here. i'm rithwik: backend engineer by day, inspector of rabbit holes by night.</p>
+        <p>this site is my notebook. it has half-finished thoughts, <a class="u" href={`${BASE}/til`}>things i learned today</a>, and <a class="u" href={`${BASE}/guestbook`}>a garden</a> that strangers keep planting things in.</p>
+        <p>leave a flower. write to me if something here made you think.</p>
+        <p class="ab-sig">r.</p>
+      </article>
+    </details>
+
+    <figure class="ab-fig">
+      <div class="bezel">
+        <div class="lcd">
+          <p><span>fig. 1</span><span>16×16</span></p>
+          <svg viewBox="0 0 16 16" role="img" aria-label="pixel portrait, a stand-in for a photo">
+            <path d={face}></path>
+            <rect class="ab-eye" x="6" y="7" width=".9" height=".9"></rect>
+            <rect class="ab-eye" x="9" y="7" width=".9" height=".9"></rect>
+          </svg>
+        </div>
+      </div>
+      <figcaption><b class="leg">fig. 1 · the operator</b><span class="fine">me, 16×16. photo pending.</span></figcaption>
+    </figure>
+  </section>
+
+  <section class="mod ab-mod">
+    <article class="paper ab-page">
+      <header><h2 data-n="02">specifications</h2><span class="leg">p. 2</span></header>
+      <table class="ab-specs">
+        <thead>
+          <tr><th scope="col">no.</th><th scope="col">unit</th><th scope="col">year</th><th scope="col">stack</th><th scope="col">status</th><th scope="col">links</th></tr>
+        </thead>
+        <tbody>
+          {
+            projects.map(({ data }, i) => (
+              <tr>
+                <td class="ab-no"><i>{String(i + 1).padStart(2, "0")}</i></td>
+                <th scope="row">{data.title}</th>
+                <td class="ab-yr">{data.year}</td>
+                <td class="ab-st">{data.stack.join(" · ")}</td>
+                <td class="ab-state"><i class:list={["led", { on: data.status === "live" }]} />{data.status}</td>
+                <td class="ab-ln">
+                  {data.url && <a class="u" href={data.url}>site ↗</a>}
+                  {data.repo && <a class="u" href={data.repo}>repo ↗</a>}
+                </td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </article>
+    <p class="ab-note">most recent first. the archived ones are archived honestly, not politely.</p>
+  </section>
+
+  <section class="mod ab-mod">
+    <article class="paper ab-page">
+      <header><h2 data-n="03">service and support</h2><span class="leg">p. 3</span></header>
+      <table class="ab-help">
+        <thead>
+          <tr><th scope="col">symptom</th><th scope="col">remedy</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">something here made you think.</th>
+            <td>write to me: <a class="u" href="mailto:hi@rtwksai.com">hi@rtwksai.com</a></td>
+          </tr>
+          <tr>
+            <th scope="row">you dropped by.</th>
+            <td>plant one thing in <a class="u" href={`${BASE}/guestbook`}>the guestbook</a>. everyone does.</td>
+          </tr>
+        </tbody>
+      </table>
+    </article>
+    <p class="ab-note">that's the whole manual. go press something.</p>
+  </section>
+</Mix>
+
+<style is:global>
+  /* The page and a margin column. The now page uses the same two columns. */
+  .ab-mod{display:grid;grid-template-columns:minmax(0,1fr) 236px;gap:0 44px;align-items:start}
+  .ab-h{grid-column:1/-1;display:flex;align-items:center;flex-wrap:wrap;gap:.3em .5em;margin:0 0 .7em;font:800 clamp(2.2rem,4vw,3.2rem)/.95 var(--f-leg);font-stretch:66%}
+
+  /* The cover stays on top as a band when the manual is open. Its title and stripes scale with its width, so they never meet. */
+  .ab-manual{container-type:inline-size}
+  .ab-manual summary{position:relative;display:grid;align-content:end;gap:10px;height:clamp(230px,23vw,292px);padding:26px 30px;overflow:hidden;border-radius:2px 10px 10px 2px;background:var(--paper) var(--grain);box-shadow:var(--drop),inset 7px 0 0 #00000012;cursor:pointer;list-style:none;transition:height .3s,translate .15s}
+  .ab-manual summary::-webkit-details-marker{display:none}
+  .ab-manual summary:focus-visible{border-radius:2px 10px 10px 2px}
+  .ab-manual summary::before{content:"";position:absolute;right:-40px;top:-90px;width:clamp(190px,33cqw,290px);height:420px;rotate:32deg;background:linear-gradient(90deg,var(--orange) 0 27%,#0000 0 36%,var(--red) 0 63%,#0000 0 72%,var(--ink) 0)}
+  .ab-manual summary>*{position:relative}
+  .ab-manual summary .tape{position:absolute;left:26px;top:20px}
+  .ab-manual summary .leg{color:var(--soft)}
+  .ab-manual summary b{font:800 clamp(2.6rem,8.4cqw,4.7rem)/.9 var(--f-leg);font-stretch:64%;transition:font-size .3s}
+  .ab-manual summary small{font-size:.88rem;color:var(--soft)}
+  .ab-manual:not([open]) summary:hover{translate:0 -3px}
+  .ab-manual[open] summary{height:112px}
+  .ab-manual[open] summary b{font-size:2.6rem}
+  .ab-manual[open] summary small,.ab-manual[open] summary .tape{display:none}
+  .ab-manual .ab-page{margin:-4px 0 0 16px;animation:ab-unfold .5s cubic-bezier(.2,.8,.3,1.2)}
+
+  /* One page of the manual. */
+  .ab-page{padding:clamp(22px,3.2vw,40px) clamp(18px,3.6vw,46px) clamp(24px,3.2vw,40px)}
+  .ab-page header{display:flex;align-items:baseline;gap:16px;margin-bottom:1.6em;padding-bottom:1em;border-bottom:2px solid var(--ink)}
+  .ab-page h2{flex:1;flex-wrap:nowrap;align-items:baseline;margin:0;font:700 clamp(1.7rem,3vw,2.2rem)/1 var(--f-serif);font-stretch:normal}
+  .ab-page h2::before{align-self:center}
+  .ab-page header .leg{color:var(--soft)}
+  .ab-page>p{max-width:36em;margin:0 0 .85em;font-size:1.12rem;line-height:1.62}
+  .ab-page>p.ab-sig{width:max-content;margin:.2em 0 0;font:400 2.4rem/1 var(--f-hand);color:var(--red);rotate:-4deg}
+
+  .ab-fig{display:grid;gap:14px;margin:0;text-align:center}
+  .ab-fig .lcd p{display:flex;justify-content:space-between;gap:8px;padding:9px 12px 7px;font-size:.6875rem;border-bottom:2px solid color-mix(in srgb,currentColor 55%,transparent)}
+  .ab-fig svg{display:block;width:min(168px,64%);margin:28px auto 26px;fill:currentColor}
+  .ab-eye{transform-box:fill-box;transform-origin:50% 50%;animation:ab-wink 6s infinite}
+  .ab-fig figcaption{display:grid;gap:9px}
+
+  .ab-specs,.ab-help{width:100%;border-collapse:collapse;text-align:left}
+  .ab-page :is(th,td){padding:14px 16px 13px 0;border-bottom:1px solid var(--hair);vertical-align:baseline;font-weight:400}
+  .ab-page :is(th,td):last-child{padding-right:0}
+  .ab-page tbody tr:last-child :is(th,td){border-bottom:0}
+  .ab-page thead th{padding-block:0 9px;border-bottom:1px solid var(--ink);color:var(--soft);font:700 .72rem/1 var(--f-leg);font-stretch:74%;letter-spacing:.13em;text-transform:uppercase}
+  .ab-page tbody th{font:600 1.14rem/1.3 var(--f-body)}
+  .ab-no i{padding:.34em .5em .3em;border-radius:2px;background:var(--ink);color:var(--paper);font:600 .78rem/1 var(--f-code)}
+  .ab-yr,.ab-st{font:500 .86rem/1.5 var(--f-code)}
+  .ab-st{color:var(--soft);text-transform:lowercase}
+  .ab-state{white-space:nowrap;font:700 .72rem/1 var(--f-leg);font-stretch:74%;letter-spacing:.13em;text-transform:uppercase}
+  .ab-state .led{display:inline-block;margin-right:8px}
+  .ab-ln{white-space:nowrap}
+  .ab-ln a+a{margin-left:14px}
+  .ab-ln:empty::before{content:"—";color:var(--soft)}
+  .ab-help tbody th{width:46%}
+  .ab-help td{font-size:1.08rem}
+
+  /* A marker note in the margin of the machine. */
+  .ab-note{margin:54px 0 0;font:400 1.22rem/1.3 var(--f-hand);color:var(--blue);rotate:-2deg}
+
+  @keyframes ab-unfold{from{translate:0 -44px}}
+  @keyframes ab-wink{0%,95%,100%{scale:1 1}97%{scale:1 .1}}
+
+  @media (max-width:900px){
+    .ab-mod{grid-template-columns:minmax(0,1fr)}
+    .ab-fig{grid-template-columns:minmax(0,170px) minmax(0,1fr);align-items:center;gap:18px;margin-top:26px;text-align:left}
+    .ab-note{margin:22px 0 0 8px}
+    .ab-manual .ab-page{margin-left:8px}
+  }
+  @media (max-width:640px){
+    .ab-manual summary{padding:22px 20px}
+    .ab-manual summary::before{right:-64px;top:-150px;width:180px;height:270px}
+    .ab-manual[open] summary::before{right:-132px}
+    /* Each project is a block: number, name and year on top, then the stack, then the status and the links. */
+    .ab-specs thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+    .ab-specs tr{display:grid;grid-template-columns:2.6em minmax(0,1fr) auto;align-items:baseline;gap:4px 10px;padding:14px 0;border-bottom:1px solid var(--hair)}
+    .ab-specs :is(th,td){padding:0;border:0}
+    .ab-specs .ab-st,.ab-specs .ab-state{grid-column:2}
+    .ab-specs .ab-ln{grid-column:3;grid-row:3}
+    .ab-ln a{display:inline-grid;place-items:center;min-height:40px}
+    /* Padding on an inline link makes the touch target taller and moves nothing. */
+    .ab-page :is(p,.ab-help) a{padding-block:.6em;background-clip:content-box}
+    .ab-specs tr:last-child{border-bottom:0}
+    .ab-help thead{display:none}
+    .ab-help :is(th,td){display:block;padding-right:0}
+    .ab-help tbody th{width:auto;padding-bottom:2px;border:0}
+    .ab-help td{padding-top:0}
+  }
+</style>
+
+<script>
+  import { sfx } from "../../../scripts/mix.js";
+  document.querySelector(".ab-manual")!.addEventListener("toggle", () => sfx("flip"));
+</script>

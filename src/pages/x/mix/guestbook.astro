@@ -1,0 +1,455 @@
+---
+import Mix from "../../../layouts/Mix.astro";
+
+// sample: 16 guests with the names and notes of the desk mock, and made-up dates. Newest first. The D1 guestbook replaces them.
+const GUESTS: [name: string, note: string, date: string, art?: "cat"][] = [
+  ["mira", "found you through a webring. the clocks post was lovely", "2026-11-08"],
+  ["tejas", "hi from pune! the garden is the best page", "2026-11-03"],
+  ["anon", "your retries post saved my on-call week", "2026-10-29"],
+  ["zoe", "i came for kafka and stayed for the garden", "2026-10-24"],
+  ["k", "drew you a cat. it has three legs, by choice", "2026-10-20", "cat"],
+  ["ishaan", "bookmarked. waiting for forensics part two", "2026-10-11"],
+  ["arjun", "tore the whole TIL pad. no regrets", "2026-10-04"],
+  ["nila", "planting a tall one so you can see it from the blog", "2026-09-27"],
+  ["sam", "the idle advice told me to drink water. i did", "2026-09-19"],
+  ["priya", "this site feels like a desk i want to sit at", "2026-09-12"],
+  ["ana", "the record player got me", "2026-09-03"],
+  ["dev", "shared the mandates post with my whole team", "2026-08-27"],
+  ["yuki", "hello from osaka", "2026-08-18"],
+  ["noor", "please never make this minimal", "2026-08-09"],
+  ["ben", "i like that the face blinks", "2026-07-30"],
+  ["leo", "first", "2026-07-21"],
+];
+const when = (iso: string) => new Date(iso).toLocaleDateString("en", { month: "short", day: "2-digit", timeZone: "UTC" }).toLowerCase();
+
+// A fixed seed keeps the fireflies in the same places on every build.
+let seed = 7;
+const r = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+const flies = Array.from(
+  { length: 12 },
+  () => `left:${(5 + r() * 90).toFixed(1)}%;top:${(12 + r() * 62).toFixed(1)}%;--d:${(3 + r() * 4).toFixed(1)}s;--dl:${(-r() * 6).toFixed(1)}s;--wx:${((r() - 0.5) * 90).toFixed(0)}px;--wy:${((r() - 0.5) * 60).toFixed(0)}px`,
+);
+const INKS = [["red", "#e4472c"], ["blue", "#4b61ff"], ["yellow", "#f6b31f"], ["green", "#2c9f66"], ["pink", "#f4a6ba"]];
+---
+
+<Mix title="the garden · rtwksai" description="rithwik's guestbook, as a garden. draw a plant, sign it, and plant it in the bed." page="guestbook">
+  <section class="mod gdn">
+    <div class="gdn-head">
+      <div>
+        <h2 data-n="01">the garden <span class="tape">a.k.a. the guestbook</span></h2>
+        <p>everyone who drops by plants one thing. press a plant to read the note.</p>
+      </div>
+      <div class="gdn-do">
+        <div class="bezel"><p class="lcd gdn-count"><b>{String(GUESTS.length).padStart(3, "0")}</b><span>planted</span></p></div>
+        <a class="btn o" href="#sow"><span>plant yours</span></a>
+      </div>
+    </div>
+
+    <div class="paper gdn-sheet">
+      <p class="gdn-folio"><span>pl. vi · garden bed</span><span class="gdn-stamp">sample guests</span></p>
+
+      <div class="gdn-bed" data-more="">
+        <div class="gdn-run" role="group" aria-label="the garden bed. the left and right arrow keys move between plants.">
+          <div class="gdn-strip">
+            <svg class="gdn-soil" preserveAspectRatio="none" aria-hidden="true"><path class="earth"></path><path class="grit"></path><path class="grit"></path><path class="turf"></path></svg>
+            <p class="gdn-stake"><b>bed no. 1, sown by visitors</b><i></i></p>
+          </div>
+        </div>
+        <div class="gdn-air" aria-hidden="true">
+          <span class="gdn-bfly"><i></i><i></i></span>
+          {flies.map((s) => <i class="gdn-fly" style={s}></i>)}
+        </div>
+        <button class="gdn-walk" type="button" aria-label="walk back along the bed"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 6l-6 6 6 6"></path></svg></button>
+        <button class="gdn-walk r" type="button" aria-label="walk on along the bed"><span>more</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"></path></svg></button>
+        <p class="gdn-tag" aria-hidden="true"><b></b><span></span><small></small></p>
+      </div>
+
+      <div class="gdn-cols">
+        <form class="gdn-sow" id="sow">
+          <h3>plant yours</h3>
+          <p class="fine">draw a flower, a cat, your name. the green line is the ground. no drawing? a note alone gets a plant from the seed packet.</p>
+          <div class="gdn-kit">
+            <div>
+              <div class="gdn-pad"><canvas width="400" height="600" role="img" aria-label="drawing pad for your plant"></canvas></div>
+              <div class="gdn-inks" role="radiogroup" aria-label="ink colour">
+                {INKS.map(([name, hex], i) => <label style={`--c:${hex}`}><input type="radio" name="ink" value={hex} aria-label={`${name} ink`} checked={i === 0} /><i></i></label>)}
+              </div>
+            </div>
+            <div class="gdn-sign">
+              <label><span class="leg">your name</span><input name="who" maxlength="24" placeholder="someone curious" autocomplete="off" /></label>
+              <label><span class="leg">a short note</span><input name="note" maxlength="90" placeholder="hi from..." autocomplete="off" /></label>
+              <div class="gdn-go">
+                <button class="btn gdn-key"><span>plant it</span></button>
+                <button type="button" class="plain">start over</button>
+              </div>
+              <p class="gdn-msg" role="status"></p>
+              <p class="gdn-note" aria-hidden="true"><svg viewBox="0 0 64 34"><path d="M60 30C44 30 22 24 6 6"></path><path d="M6 6l1.5 10M6 6l10 1"></path></svg>the ground</p>
+            </div>
+          </div>
+        </form>
+
+        <section class="gdn-reg" aria-labelledby="gdn-reg-h">
+          <h3 id="gdn-reg-h">visitors' register</h3>
+          <ol aria-label="visitors' register. the up and down arrow keys move between rows.">
+            {
+              GUESTS.map(([name, note, date, art], i) => (
+                <li data-seed={11 + i * 97} data-art={art}>
+                  <button class="gdn-row" type="button"><b>{name}</b><span>{note}</span><time datetime={date}>{when(date)}</time></button>
+                </li>
+              ))
+            }
+          </ol>
+          <p class="fine">these are sample guests for the preview. your plant stays in this browser for now.</p>
+        </section>
+      </div>
+    </div>
+  </section>
+</Mix>
+
+<style is:global>
+  /* Global, and every selector starts with a class of this page: the script makes the plants, and a scoped rule does not match them. */
+  .gdn{--gdn-grid:#2c8f5e24;--gdn-soil:#5b4332;--gdn-grit:#8a6c54;--gdn-turf:var(--leaf);--gdn-wood:#dccba2;--gdn-line:#2a2316}
+  html[data-theme=night] .gdn{--gdn-grid:#5fd19a12;--gdn-soil:#2e241d;--gdn-grit:#5c4a3d;--gdn-turf:#2f8f63;--gdn-wood:#bfae84}
+
+  .gdn-head{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:16px 28px;margin-bottom:26px}
+  .gdn-head h2{margin-bottom:.35em}
+  .gdn-head p{max-width:34em;margin:0}
+  .gdn-do{display:flex;align-items:center;flex-wrap:wrap;gap:14px}
+  .gdn-do .bezel{padding:7px;border-radius:9px}
+  .gdn-count{display:flex;align-items:center;gap:.7em;padding:.3em .7em .25em}
+  .gdn-count b{font:900 1.9rem/1 var(--f-dot);letter-spacing:.06em}
+  .gdn-count span{font-size:.78rem}
+
+  /* The sheet: grid paper from a field notebook, with punched holes along the top. */
+  .gdn .gdn-sheet{padding-top:clamp(44px,4.6vw,60px);background:linear-gradient(var(--gdn-grid) 1px,#0000 1px) 0 -1px/24px 24px,linear-gradient(90deg,var(--gdn-grid) 1px,#0000 1px) -1px 0/24px 24px,var(--paper) var(--grain)}
+  .gdn-sheet::before{content:"";position:absolute;inset:14px 18px auto;height:12px;background:radial-gradient(circle,var(--well) 4.4px,var(--seam) 4.8px 5.6px,#0000 6px) 0 0/32px 12px space no-repeat}
+  .gdn-sheet h3{margin:0 0 .25em;font:400 1.7rem/1.1 var(--f-hand);color:var(--green)}
+  .gdn-folio{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 16px;font:400 1.2rem/1 var(--f-hand);color:var(--red)}
+  .gdn-stamp{padding:5px 7px 4px 9px;border:1.5px solid;border-radius:2px;font:700 .68rem/1 var(--f-leg);font-stretch:74%;letter-spacing:.18em;text-transform:uppercase;rotate:-3deg}
+
+  /* The bed: a window on one long strip of soil. The strip scrolls sideways when the plants do not fit. */
+  .gdn-bed{position:relative;height:clamp(290px,26vw,310px);border:1.5px solid color-mix(in srgb,var(--ink) 60%,transparent);border-radius:3px;background:linear-gradient(#0000 22%,color-mix(in srgb,var(--sun) 24%,transparent)),var(--raise)}
+  /* Photo corners, as on a plate that is mounted in the notebook. */
+  .gdn-bed::after{content:"";position:absolute;inset:-7px;z-index:10;pointer-events:none;
+    background:linear-gradient(135deg,var(--ink) 13px,#0000 0) 0 0,linear-gradient(225deg,var(--ink) 13px,#0000 0) 100% 0,linear-gradient(45deg,var(--ink) 13px,#0000 0) 0 100%,linear-gradient(315deg,var(--ink) 13px,#0000 0) 100% 100%;background-size:26px 26px;background-repeat:no-repeat}
+  .gdn-run{height:100%;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:var(--soft) #0000;
+    mask-image:linear-gradient(90deg,#0000,#000 var(--fl,0px) calc(100% - var(--fr,0px)),#0000)}
+  .gdn-bed[data-more*=l] .gdn-run{--fl:64px}
+  .gdn-bed[data-more*=r] .gdn-run{--fr:64px}
+  .gdn-strip{position:relative;height:100%;min-width:100%}
+  /* The soil is in front of the plants, so a stem goes into the ground. */
+  .gdn-soil{position:absolute;inset:auto 0 0;z-index:9;width:100%;height:60px;pointer-events:none}
+  .gdn-soil .earth{fill:var(--gdn-soil)}
+  .gdn-soil .turf{fill:none;stroke:var(--gdn-turf);stroke-width:6;stroke-linecap:round}
+  .gdn-soil .grit{fill:none;stroke:var(--gdn-grit);stroke-width:2;stroke-linecap:round;stroke-dasharray:1 13;translate:0 14px}
+  .gdn-soil .grit+.grit{stroke-dasharray:1 21;translate:9px 27px}
+  /* The post meets the ground about 43px over the bottom of the bed. */
+  .gdn-stake{position:absolute;left:20px;bottom:26px;width:112px;margin:0}
+  .gdn-stake b{display:block;padding:6px 9px 7px;border:1.5px solid var(--gdn-line);background:var(--gdn-wood);color:var(--gdn-line);font:400 1.02rem/1.1 var(--f-hand);rotate:-3deg}
+  .gdn-stake i{display:block;width:10px;height:46px;margin:-1px auto 0;border:1.5px solid var(--gdn-line);border-top:0;background:var(--gdn-wood)}
+
+  .gdn-plant{position:absolute;left:var(--gx);bottom:var(--gb);width:calc(86px*var(--s,1));margin-left:calc(-43px*var(--s,1));border:0;padding:0;background:none;cursor:pointer;transform-origin:50% 100%;transition:scale .2s}
+  .gdn-plant:hover,.gdn-plant:focus-visible,.gdn-plant.on{z-index:8}
+  .gdn-plant.on{scale:1.07}
+  .gdn-plant:active{scale:.96}
+  .gdn-plant.new{animation:gdn-grow .8s cubic-bezier(.2,.9,.3,1.3) backwards}
+  .gdn-plant .sway{display:block;transform-origin:50% 100%;animation:gdn-sway var(--d,4s) ease-in-out var(--dl,0s) infinite alternate}
+  .gdn-plant svg,.gdn-plant img{display:block;width:100%;height:auto;overflow:visible}
+  .gdn-plant.cat{width:128px;margin-left:-64px}
+  .gdn-plant.cat .sway{animation:none}
+
+  /* One tag for the whole bed. It sits outside the strip, so the scroll box does not cut it. */
+  .gdn-tag{position:absolute;left:clamp(112px,var(--x,50%),calc(100% - 112px));bottom:calc(100% - var(--y,0px) + 2px);z-index:12;width:max-content;max-width:210px;margin:0;padding:8px 12px 9px;translate:-50% 6px;border-radius:12px 12px 12px 3px;background:var(--paper);color:var(--ink);box-shadow:0 0 0 1.5px var(--ink),var(--drop);font-size:.86rem;line-height:1.3;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s,translate .2s,visibility 0s .2s}
+  .gdn-tag.in{opacity:1;visibility:visible;translate:-50% -4px;transition-delay:0s}
+  .gdn-tag b{display:block;margin-bottom:.3em;font:700 .7rem/1 var(--f-leg);font-stretch:74%;letter-spacing:.13em;text-transform:uppercase;color:var(--red)}
+  .gdn-tag span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;line-clamp:4;overflow:hidden}
+  .gdn-tag small{display:block;margin-top:.45em;font:400 .68rem/1 var(--f-lcd);color:var(--soft)}
+
+  .gdn-air{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+  .gdn-bfly{position:absolute;left:62%;top:20%;width:30px;height:22px;animation:gdn-bx 34s ease-in-out infinite alternate,gdn-by 6.5s ease-in-out infinite alternate}
+  .gdn-bfly i{position:absolute;top:0;width:15px;height:22px;background:var(--pink);animation:gdn-flap .2s ease-in-out infinite alternate}
+  .gdn-bfly i:first-child{left:0;border-radius:80% 20% 40% 60%;transform-origin:100% 50%}
+  .gdn-bfly i:last-child{right:0;border-radius:20% 80% 60% 40%;transform-origin:0 50%}
+  .gdn-fly{position:absolute;display:none;width:5px;height:5px;border-radius:50%;background:#fff1b8;box-shadow:0 0 10px 3px #ffd45e,0 0 24px 9px #ffd45e55;opacity:.8;animation:gdn-glow var(--d) ease-in-out var(--dl) infinite,gdn-wander calc(var(--d)*2.3) ease-in-out var(--dl) infinite alternate}
+
+  .gdn-walk{position:absolute;left:12px;top:12px;z-index:11;display:none;align-items:center;justify-content:center;gap:4px;min-width:44px;height:44px;padding:0 10px;border:1.5px solid var(--ink);border-radius:22px;background:var(--paper);color:var(--ink);box-shadow:var(--drop);font:400 1.1rem/1 var(--f-hand);cursor:pointer}
+  .gdn-walk.r{left:auto;right:12px;padding:0 10px 0 14px}
+  .gdn-walk svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+  .gdn-bed:not([data-more=""]) .gdn-walk{display:flex}
+  /* A key at the end of its way goes. It stays, dim, while it has focus, so that focus is not lost. */
+  .gdn-walk[aria-disabled=true]{opacity:.4;cursor:default}
+  .gdn-walk[aria-disabled=true]:not(:focus){visibility:hidden}
+
+  /* Night: the bed is the lit thing on the sheet, and the fireflies take over from the butterfly. */
+  html[data-theme=night] .gdn-bed{border-color:#ffffff30;background:radial-gradient(90% 75% at 50% 100%,#ffd45e26,#0000 70%),linear-gradient(#0000 8%,#2b2f8a70),var(--raise);box-shadow:0 0 80px -18px #7483ffb8,0 0 26px -8px #ffd45e55}
+  html[data-theme=night] .gdn-fly{display:block}
+  html[data-theme=night] .gdn-bfly{display:none}
+
+  .gdn-cols{display:grid;grid-template-columns:minmax(0,480px) minmax(0,1fr);gap:40px clamp(28px,5vw,64px);margin-top:clamp(30px,4vw,44px)}
+  .gdn-kit{display:grid;grid-template-columns:200px minmax(0,1fr);gap:20px 30px;margin-top:16px}
+  .gdn-pad{position:relative;width:200px;height:300px}
+  .gdn-pad canvas{display:block;width:100%;height:100%;border:1.5px dashed var(--soft);border-bottom:6px solid var(--gdn-turf);border-radius:10px 10px 3px 3px;background:var(--raise);touch-action:none;cursor:crosshair}
+  /* A faint guide for the flower head and the stem. It goes when the first stroke lands. */
+  .gdn-pad::before,.gdn-pad::after{content:"";position:absolute;left:50%;pointer-events:none;transition:opacity .3s}
+  .gdn-pad::before{top:34px;width:104px;height:104px;margin-left:-52px;border:1.5px dashed var(--hair);border-radius:50%}
+  .gdn-pad::after{top:140px;bottom:8px;border-left:1.5px dashed var(--hair)}
+  .gdn-pad.drew::before,.gdn-pad.drew::after{opacity:0}
+  .gdn-inks{display:flex;margin-top:6px}
+  .gdn-inks label{position:relative;display:grid;place-items:center;width:40px;height:40px}
+  .gdn-inks input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+  .gdn-inks i{width:24px;height:24px;border-radius:50%;background:var(--c);box-shadow:0 0 0 3px var(--paper),0 0 0 4.5px var(--hair);transition:scale .15s}
+  .gdn-inks input:checked+i{scale:1.16;box-shadow:0 0 0 3px var(--paper),0 0 0 5.5px var(--ink)}
+  .gdn-inks input:focus-visible+i{outline:3px solid var(--ink);outline-offset:6px}
+  .gdn-sign{display:flex;flex-direction:column}
+  .gdn-sign label{display:grid;gap:2px;margin-bottom:18px;color:var(--soft)}
+  .gdn-sign input{width:100%;min-height:44px;padding:8px 2px 0;border:0;border-bottom:1.5px solid var(--ink);border-radius:0;background:none;color:var(--ink);font:400 1.35rem/1.2 var(--f-hand)}
+  .gdn-sign input::placeholder{color:var(--soft);opacity:1}
+  .gdn-go{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;margin-top:24px}
+  .gdn-key{--c:var(--green);--on:#fff}
+  html[data-theme=night] .gdn-key{--on:#12220a}
+  .gdn-msg{min-height:1.3em;margin:14px 0 0;font:400 1.15rem/1.25 var(--f-hand);color:var(--red)}
+  /* A margin note. Its arrow ends on the green line of the pad, 46px over the ink row. */
+  .gdn-note{display:flex;gap:6px;margin:auto 0 46px -26px;font:400 1.15rem/1 var(--f-hand);color:var(--red)}
+  .gdn-note svg{flex:none;width:54px;height:30px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;scale:1 -1}
+
+  .gdn-reg ol{position:relative;max-height:25.5rem;margin:14px 0 12px;padding:0;overflow-y:auto;border-top:1.5px solid var(--ink);list-style:none;scrollbar-width:thin;scrollbar-color:var(--soft) #0000}
+  /* The list fades at the foot while more rows wait under it. */
+  .gdn-reg ol:not(.end){mask-image:linear-gradient(#000 calc(100% - 56px),#0000)}
+  .gdn-row{appearance:none;display:grid;grid-template-columns:5.4em minmax(0,1fr) auto;align-items:baseline;gap:2px 14px;width:100%;min-height:44px;padding:9px 8px 8px 4px;border:0;border-bottom:1px dotted var(--soft);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+  .gdn-row b{font:400 1.25rem/1 var(--f-hand);color:var(--green);overflow-wrap:anywhere}
+  .gdn-row span{font-size:.95rem;line-height:1.35}
+  .gdn-row time{font:400 .74rem/1 var(--f-lcd);color:var(--soft);white-space:nowrap}
+  /* A marked row looks like a pass of a highlighter. */
+  .gdn-reg li.on .gdn-row,.gdn-row:hover{background:color-mix(in srgb,var(--sun) 34%,transparent)}
+  .gdn-row:focus-visible{outline-offset:-3px}
+
+  @keyframes gdn-sway{from{rotate:-2.4deg}to{rotate:2.4deg}}
+  @keyframes gdn-grow{from{scale:.2 0}}
+  @keyframes gdn-flap{to{transform:scaleX(.25)}}
+  @keyframes gdn-bx{from{left:4%}to{left:93%}}
+  @keyframes gdn-by{from{top:8%}to{top:50%}}
+  @keyframes gdn-glow{0%,100%{opacity:0}40%,60%{opacity:1}}
+  @keyframes gdn-wander{to{translate:var(--wx) var(--wy)}}
+
+  @media (max-width:900px){
+    .gdn-cols{grid-template-columns:minmax(0,1fr)}
+  }
+  @media (max-width:560px){
+    .gdn-kit{grid-template-columns:minmax(0,1fr)}
+    .gdn-kit>:first-child{justify-self:center}
+    .gdn-note{display:none}
+    .gdn-stake{left:10px;width:90px}
+    .gdn-stake b{padding:5px 7px 6px;font-size:.9rem}
+    .gdn-row{grid-template-columns:minmax(0,1fr) auto}
+    .gdn-row span{grid-area:2/1/auto/-1}
+    .gdn-reg ol{max-height:22rem}
+  }
+</style>
+
+<script>
+  import { $, $$, calm, el, store, sfx } from "../../../scripts/mix.js";
+
+  // ponytail: marks live in localStorage. The real site stores them in D1 behind /api/guestbook.
+  const KEY = "mix-garden-marks";
+  // px: the least room for one plant, and the room at the end of the bed for half a plant.
+  const SLOT = 50, END = 46;
+  // A plant and its register row point at each other.
+  type Plant = HTMLButtonElement & { row: Row; jit: number };
+  type Row = HTMLLIElement & { plant: Plant };
+  type Mark = { src?: string; seed: number; name: string; msg: string; at: number };
+  type Box = HTMLElement;
+  const bed: Box = $(".gdn-bed"), run: Box = $(".gdn-run"), strip: Box = $(".gdn-strip"), stake: Box = $(".gdn-stake"), tag: Box = $(".gdn-tag"), reg: Box = $(".gdn-reg ol");
+  const glide = calm ? "auto" : "smooth";
+  const rng = (seed: number) => () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+  const hit = <T extends Element>(e: Event, sel: string) => (e.target as Element).closest<T>(sel);
+
+  /* ── plants ── */
+  const groundAt = (x: number) => 34 + 9 * Math.sin(x / 110) + 5 * Math.sin(x / 49 + 1);
+  const CAT = '<svg viewBox="0 0 96 84" fill="var(--paper)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M72 54c12-4 16-14 10-23" fill="none"/><path d="M30 60v20M46 62v18M64 60v20"/><path d="M24 60C19 42 31 34 48 36c17 0 25 10 23 24z"/><path d="M14 23L13 8l10 9M29 16l9-8-1 15"/><circle cx="26" cy="31" r="14"/><path d="M21 30v.5M31 30v.5M24 35q2 2.5 4 0" fill="none"/></svg>';
+  function plantSVG(seed: number) {
+    const r = rng(seed), INK = ["var(--red)", "var(--blue)", "var(--sun)", "var(--pink)"], c = INK[r() * 4 | 0], c2 = INK[r() * 4 | 0];
+    const h = 70 + r() * 70, lean = (r() - .5) * 26, tx = 40 + lean, ty = 168 - h, mx = 40 - lean * .4, my = 168 - h * .55;
+    const q = (t: number, a: number, b: number, z: number) => (1 - t) * (1 - t) * a + 2 * (1 - t) * t * b + t * t * z, f = (n: number) => n.toFixed(1);
+    let s = `<path d="M40 168Q${f(mx)} ${f(my)} ${f(tx)} ${f(ty)}" fill="none" stroke="var(--leaf)" stroke-width="3.2" stroke-linecap="round"/>`;
+    for (let i = 0, n = 1 + (r() * 2 | 0); i < n; i++) {
+      const t = .22 + r() * .42, d = i % 2 ? 1 : -1, w = 12 + r() * 8;
+      s += `<path d="M${f(q(t, 40, mx, tx))} ${f(q(t, 168, my, ty))}q${f(d * w * .5)} ${f(-w * .9)} ${f(d * w)} ${f(-w * .35)}q${f(-d * w * .35)} ${f(w * .75)} ${f(-d * w)} ${f(w * .35)}z" fill="var(--leaf)"/>`;
+    }
+    const kind = r() * 4 | 0;
+    if (kind === 0) {
+      const n = 6 + (r() * 3 | 0), pr = 9 + r() * 4;
+      for (let i = 0; i < n; i++) s += `<ellipse cx="${f(tx)}" cy="${f(ty - pr)}" rx="${f(pr * .42)}" ry="${f(pr)}" fill="${c}" transform="rotate(${f(i / n * 360 + r() * 8)} ${f(tx)} ${f(ty)})"/>`;
+      s += `<circle cx="${f(tx)}" cy="${f(ty)}" r="${f(pr * .45)}" fill="${c2 === c ? "var(--ink)" : c2}"/>`;
+    } else if (kind === 1) {
+      s += `<path d="M${f(tx - 11)} ${f(ty - 4)}c-3-14 2-22 4-26l7 9 7-9c2 4 7 12 4 26-5 8-17 8-22 0z" fill="${c}"/>`;
+    } else if (kind === 2) {
+      const R = 12 + r() * 5;
+      s += `<circle cx="${f(tx)}" cy="${f(ty - R * .6)}" r="${f(R)}" fill="${c}"/>`;
+      for (let i = 0; i < 3; i++) s += `<circle cx="${f(tx + (r() - .5) * 6)}" cy="${f(ty - R * .6 + (r() - .5) * 6)}" r="${f(R * (.3 + i * .2))}" fill="none" stroke="var(--paper)" stroke-opacity=".6" stroke-width="1.4"/>`;
+    } else {
+      for (let i = 0; i < 3; i++) {
+        const a = (i - 1) * .9, x = tx + Math.sin(a) * 13, y = ty - 6 - Math.cos(a) * 11;
+        s += `<path d="M${f(tx)} ${f(ty)}L${f(x)} ${f(y)}" stroke="var(--leaf)" stroke-width="2" stroke-linecap="round"/><circle cx="${f(x)}" cy="${f(y)}" r="${f(5 + r() * 2)}" fill="${c}"/>`;
+      }
+    }
+    // The box ends just over the flower head, so the tag sits close to it.
+    return `<svg viewBox="0 ${f(ty - 34)} 80 ${f(204 - ty)}" aria-hidden="true">${s}</svg>`;
+  }
+  // One plant for one register row. art is trusted markup or an <img>. The name and the note stay text.
+  function sprout(li: Row, art: string | HTMLElement, s?: number) {
+    const [who, note] = li.firstElementChild!.children, r = rng(Number(li.dataset.seed) + 5);
+    const b: Plant = el("button", { className: "gdn-plant" + (art === CAT ? " cat" : ""), type: "button", row: li, jit: (r() - .5) * .4 });
+    b.style.cssText = `--s:${s ?? (.85 + r() * .4).toFixed(2)};--d:${(3 + r() * 2.6).toFixed(1)}s;--dl:${(-r() * 5).toFixed(1)}s`;
+    b.setAttribute("aria-label", `${who.textContent} planted this: ${note.textContent}`);
+    const sway = el("span", { className: "sway" });
+    typeof art === "string" ? sway.innerHTML = art : sway.append(art);
+    b.append(sway);
+    return li.plant = b;
+  }
+  // Spread the plants over the strip, set each one on the ground line, and draw the soil under them.
+  const soil: SVGSVGElement = $(".gdn-soil"), [earth, ...lines] = soil.children;
+  function lay() {
+    // The sign keeps the start of the bed. It is smaller on a phone.
+    const ps = [...strip.querySelectorAll<Plant>(".gdn-plant")], S = stake.offsetLeft + stake.offsetWidth + 16;
+    const W = Math.max(run.clientWidth, S + ps.length * SLOT + END), step = (W - S - END) / ps.length;
+    strip.style.width = W + "px";
+    let d = "";
+    for (let x = 0; x < W + 20; x += 20) d += `L${x} ${(60 - groundAt(x)).toFixed(1)}`;
+    soil.setAttribute("viewBox", `0 0 ${W} 60`);
+    earth.setAttribute("d", `M0 60${d}L${W + 20} 60Z`);
+    for (const p of lines) p.setAttribute("d", "M" + d.slice(1));
+    ps.forEach((b, i) => {
+      const x = S + (i + .5 + b.jit) * step;
+      b.style.setProperty("--gx", x.toFixed(1) + "px");
+      b.style.setProperty("--gb", (groundAt(x) - 5).toFixed(1) + "px");
+    });
+    more();
+  }
+
+  /* ── walk: the cue and the keys for a bed that is wider than its window ── */
+  const walks = $$(".gdn-walk");
+  function more() {
+    const x = run.scrollLeft, max = run.scrollWidth - run.clientWidth;
+    bed.dataset.more = max > 4 ? (x > 4 ? "l" : "") + (x < max - 4 ? "r" : "") || "-" : "";
+    walks[0].setAttribute("aria-disabled", x <= 4);
+    walks[1].setAttribute("aria-disabled", x >= max - 4);
+    if (cur) place(cur);
+  }
+  run.addEventListener("scroll", more, { passive: true });
+  walks.forEach((w, i) => w.onclick = () => { run.scrollBy({ left: (i ? .8 : -.8) * run.clientWidth, behavior: glide }); sfx("tick"); });
+
+  /* ── marks: a plant and its register row light together ── */
+  let cur: Plant | null | undefined;
+  function place(b: Plant) {
+    const x = b.offsetLeft + b.offsetWidth / 2 - run.scrollLeft;
+    tag.style.cssText = `--x:${x}px;--y:${b.offsetTop}px`;
+    tag.classList.toggle("in", x > 0 && x < bed.clientWidth);
+  }
+  function mark(b?: Plant | null, from?: string) {
+    for (const x of [cur, cur?.row]) x?.classList.remove("on");
+    cur = b;
+    if (!b) return tag.classList.remove("in");
+    const row = b.row, [who, note, time] = row.firstElementChild!.children;
+    [who, note, time].forEach((x, i) => tag.children[i].textContent = (i === 2 ? "planted " : "") + x.textContent);
+    b.classList.add("on"); row.classList.add("on");
+    // Move only the far side: the bed for a row, the register for a plant. The near side is under the pointer.
+    if (from === "reg") run.scrollTo({ left: b.offsetLeft + (b.offsetWidth - run.clientWidth) / 2, behavior: glide });
+    else reg.scrollTo({ top: row.offsetTop - (reg.clientHeight - row.offsetHeight) / 2, behavior: glide });
+    place(b);
+  }
+  // A scroll moves the page under a still pointer, and the browser then reports a hover on whatever lands there.
+  // hush drops those reports until the pointer moves for real, so the mark that started the scroll stays.
+  let hush = false, px = -1, py = -1;
+  addEventListener("pointermove", e => { if (e.clientX !== px || e.clientY !== py) { px = e.clientX; py = e.clientY; hush = false; } }, { passive: true });
+  function hook(box: Box, pick: (e: Event) => Plant | null | undefined, from: string) {
+    const on = (e: Event) => { const b = pick(e); if (b !== cur && !(hush && e.type === "pointerover")) mark(b, from); };
+    // A tap sends over, leave, and then click, so click marks the plant again.
+    for (const t of ["pointerover", "focusin", "click"]) box.addEventListener(t, on);
+    box.addEventListener("pointerleave", () => hush || mark());
+    box.addEventListener("focusout", () => mark());
+  }
+  hook(strip, e => hit<Plant>(e, ".gdn-plant"), "bed");
+  hook(reg, e => hit<Row>(e, "li")?.plant, "reg");
+  strip.addEventListener("click", e => { if (hit(e, ".gdn-plant")) sfx("pop"); });
+  // A press on a row also brings the bed into view.
+  reg.addEventListener("click", e => {
+    if (!hit(e, "li")) return;
+    sfx("pop"); hush = true;
+    bed.scrollIntoView({ block: "nearest", behavior: glide });
+  });
+
+  /* ── the register and the stored marks ── */
+  const ends = () => reg.classList.toggle("end", reg.scrollTop > reg.scrollHeight - reg.clientHeight - 4);
+  reg.addEventListener("scroll", ends, { passive: true });
+  const count = () => { $(".gdn-count b").textContent = String(reg.children.length).padStart(3, "0"); ends(); };
+  const day = (t: number) => new Date(t).toLocaleDateString("en", { month: "short", day: "2-digit" }).toLowerCase();
+  // A new mark goes first in the register and first in the bed, next to the sign.
+  function sow(p: Mark) {
+    const li: Row = el("li"), row = el("button", { className: "gdn-row", type: "button" });
+    li.dataset.seed = String(+p.seed || 7);
+    row.append(el("b", { textContent: p.name }), el("span", { textContent: p.msg }), el("time", { textContent: day(+p.at || Date.now()) }));
+    li.append(row); reg.prepend(li);
+    // The 2:3 size of the pad gives the image its height before it loads, so the tag can sit over it at once.
+    const b = sprout(li, p.src ? el("img", { src: p.src, alt: "", width: 2, height: 3 }) : plantSVG(+li.dataset.seed), 1.25);
+    stake.after(b);
+    return b;
+  }
+  for (const li of reg.children as HTMLCollectionOf<Row>) strip.append(sprout(li, li.dataset.art ? CAT : plantSVG(Number(li.dataset.seed))));
+  // Storage is not trusted: a mark needs a name and a note as text, and its drawing must be a PNG data URL.
+  const str = (v: unknown) => typeof v === "string";
+  let mine: Mark[] = [store.get(KEY, [])].flat().filter(p => p && str(p.name) && str(p.msg) && (p.src === undefined || str(p.src) && p.src.startsWith("data:image/png"))).slice(-6);
+  mine.forEach(sow);
+  count();
+
+  /* ── keys: the bed is one tab stop and the register is one. Arrow keys move in each, so 200 plants do not stand between Tab and the form. ── */
+  function rove(box: Box, sel: string, back: string, on: string) {
+    const all = () => [...box.querySelectorAll<Box>(sel)], stop = (at: unknown) => all().forEach(x => x.tabIndex = x === at ? 0 : -1);
+    box.addEventListener("keydown", e => {
+      if (e.key !== back && e.key !== on) return;
+      const xs = all();
+      e.preventDefault(); xs[xs.indexOf(document.activeElement as Box) + (e.key === on ? 1 : -1)]?.focus();
+    });
+    box.addEventListener("focusin", e => stop(e.target));
+    stop(all()[0]);
+    return stop;
+  }
+  const stopBed = rove(strip, ".gdn-plant", "ArrowLeft", "ArrowRight"), stopReg = rove(reg, ".gdn-row", "ArrowUp", "ArrowDown");
+
+  // The observer waits for a frame, and a hidden tab has no frames, so the first layout does not wait for it.
+  lay();
+  new ResizeObserver(lay).observe(run);
+
+  /* ── drawing pad ── */
+  const form: HTMLFormElement = $(".gdn-sow"), cv: HTMLCanvasElement = $(".gdn-pad canvas"), pad = cv.parentElement!, ctx = cv.getContext("2d")!, msg: Box = $(".gdn-msg");
+  let down = false, drew = false;
+  ctx.lineCap = ctx.lineJoin = "round"; ctx.lineWidth = 14;
+  const at = (e: PointerEvent): [number, number] => { const b = cv.getBoundingClientRect(); return [(e.clientX - b.left - cv.clientLeft) * cv.width / cv.clientWidth, (e.clientY - b.top - cv.clientTop) * cv.height / cv.clientHeight]; };
+  cv.onpointerdown = e => {
+    cv.setPointerCapture(e.pointerId); down = drew = true; pad.classList.add("drew");
+    const [x, y] = at(e);
+    ctx.strokeStyle = form.ink.value; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + .1, y); ctx.stroke();
+  };
+  cv.onpointermove = e => { if (down) { ctx.lineTo(...at(e)); ctx.stroke(); } };
+  cv.onpointerup = cv.onpointercancel = () => down = false;
+  const wipe = () => { ctx.clearRect(0, 0, cv.width, cv.height); drew = false; pad.classList.remove("drew"); };
+  $(".gdn-go .plain").onclick = wipe;
+  $(".gdn-inks").onchange = () => sfx("tick");
+  form.onsubmit = e => {
+    e.preventDefault();
+    const note = form.note.value.trim();
+    if (!drew && !note) return msg.textContent = "draw first, or write a note.";
+    const p: Mark = { src: drew ? cv.toDataURL("image/png") : undefined, seed: Math.random() * 1e9 | 0, name: form.who.value.trim() || "someone curious", msg: note || "planted this", at: Date.now() };
+    mine = [...mine, p].slice(-6); store.set(KEY, mine);
+    const b = sow(p);
+    b.classList.add("new"); stopBed(b); stopReg(b.row.firstElementChild);
+    lay(); count(); wipe(); sfx("pluck");
+    form.who.value = form.note.value = "";
+    msg.textContent = "planted, next to the sign.";
+    hush = true;
+    run.scrollTo({ left: 0, behavior: glide });
+    bed.scrollIntoView({ block: "center", behavior: glide });
+    // The tag shows the new plant, and focus lets a screen reader read its label.
+    mark(b, "bed");
+    b.focus({ preventScroll: true });
+  };
+</script>

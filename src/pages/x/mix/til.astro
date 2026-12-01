@@ -1,0 +1,343 @@
+---
+import { getCollection, render } from "astro:content";
+import Mix from "../../../layouts/Mix.astro";
+
+const DAY = 864e5;
+const pad = (n: number) => String(n).padStart(2, "0");
+// Every date on this page is a UTC date, so no entry moves a day with the time zone of the build or of the reader.
+const fmt = (d: Date | string | number, o: Intl.DateTimeFormatOptions) => new Date(d).toLocaleDateString("en", { timeZone: "UTC", ...o }).toLowerCase();
+const plural = (n: number) => `${n} ${n === 1 ? "entry" : "entries"}`;
+// An ISO week belongs to the year of its Thursday.
+const isoWeek = (t: number) => {
+  const d = new Date(t);
+  d.setUTCDate(d.getUTCDate() + 4 - (d.getUTCDay() || 7));
+  const y = d.getUTCFullYear();
+  return `${y}-W${pad(Math.ceil(((+d - Date.UTC(y, 0, 1)) / DAY + 1) / 7))}`;
+};
+
+// sample: the twelve entries in src/content/til are placeholders until the owner writes real ones.
+const all = (await getCollection("til")).sort((a, b) => +b.data.date - +a.data.date);
+const entries = await Promise.all(
+  all.map(async (e, i) => ({ day: e.data.date.toISOString().slice(0, 10), topic: e.data.topic, no: all.length - i, Content: (await render(e)).Content })),
+);
+
+const count = new Map<string, number>();
+const byMonth = new Map<string, typeof entries>();
+for (const e of entries) {
+  count.set(e.topic, (count.get(e.topic) ?? 0) + 1);
+  const key = e.day.slice(0, 7);
+  byMonth.set(key, [...(byMonth.get(key) ?? []), e]);
+}
+const topics = [...count].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+
+const months = [...byMonth].map(([key, list]) => {
+  const [y, m] = key.split("-").map(Number);
+  const first = Date.UTC(y, m - 1, 1);
+  const lead = (new Date(first).getUTCDay() + 6) % 7; // The week starts on Monday, as the ISO week does.
+  const len = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  const weeks = Array.from({ length: Math.ceil((lead + len) / 7) }, (_, r) => ({
+    wk: isoWeek(first + (r * 7 - lead) * DAY).slice(-2),
+    days: Array.from({ length: 7 }, (_, c) => r * 7 + c - lead + 1).map((d) => (d < 1 || d > len ? 0 : d)),
+  }));
+  return { key, y, name: fmt(first, { month: "long" }), list, weeks };
+});
+const years = [...new Set(months.map((m) => m.y))];
+const MON = Array.from({ length: 12 }, (_, i) => fmt(Date.UTC(2024, i, 1), { month: "short" }));
+const WEEKDAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
+
+// The script replaces this with the reader's own date. Without it the sheet shows the day it was printed.
+const built = Date.now();
+---
+
+<Mix title="today i learned · rtwksai" description="short entries, one to a day, in the manner of an almanac." page="til">
+  {/* The topic keys need the script. Without it the sheet still reads from top to bottom. */}
+  <noscript><style is:inline>.til-keys,.til-hint{display:none}</style></noscript>
+  <section class="mod til">
+    <header class="paper til-mast">
+      <p class="leg til-run">
+        <span>vol. {months[0]?.y ?? new Date(built).getUTCFullYear()} · no. {entries.length}</span>
+        <span>since {fmt(entries.at(-1)?.day ?? built, { month: "long", year: "numeric" })}</span>
+      </p>
+      <h1>today i learned</h1>
+      <p class="til-stand">short entries, one to a day, in the manner of an almanac.</p>
+    </header>
+
+    <aside class="til-rail" aria-label="today and the topic keys">
+      <div class="bezel">
+        <div class="lcd" id="til-lcd">
+          <p class="til-top"><span id="til-lab">printed</span><span id="til-wk">{isoWeek(built)}</span></p>
+          <p class="til-date">
+            <b id="til-dd">{fmt(built, { day: "2-digit" })}</b>
+            <span><span id="til-wd">{fmt(built, { weekday: "long" })}</span><br /><span id="til-my">{fmt(built, { month: "long", year: "numeric" })}</span><br />{plural(entries.length)}</span>
+          </p>
+          <p class="til-say" role="status"><span id="til-msg">press a red day.</span><i class="caret" aria-hidden="true"></i></p>
+        </div>
+      </div>
+      <div class="til-keys" role="group" aria-label="keep one topic">
+        <button class="fn til-key on" data-t="all" aria-pressed="true"><span><i class="led"></i>all</span></button>
+        {
+          topics.map(([t, n]) => (
+            <button class="fn til-key" data-t={t} aria-pressed="false">
+              <span><i class="led"></i><span>{t}{" "}<small>{n}</small></span></span>
+            </button>
+          ))
+        }
+      </div>
+      <p class="fine til-hint">a key keeps one topic on the sheet. all brings the rest back.</p>
+    </aside>
+
+    <div class="paper til-sheet">
+      <nav id="til-index" aria-label="months">
+        <p class="leg til-h"><span>index of months</span><span>entries</span></p>
+        {
+          years.map((y) => (
+            <div class="til-yr">
+              <b>{y}</b>
+              {MON.map((s, i) => {
+                const key = `${y}-${pad(i + 1)}`;
+                const n = byMonth.get(key)?.length;
+                return n ? (
+                  <a class="til-mk" href={`#m-${key}`} aria-label={`${s} ${y}: ${plural(n)}`}><small>{s}</small><b>{n}</b></a>
+                ) : (
+                  <span class="til-mk"><small>{s}</small><b>·</b></span>
+                );
+              })}
+            </div>
+          ))
+        }
+      </nav>
+
+      {
+        months.map((m) => (
+          <section class="til-month" id={`m-${m.key}`}>
+            <header class="til-mh">
+              <h2>{m.name}{" "}<i>{m.y}</i></h2>
+              <a class="leg" href="#til-index">index ↑</a>
+            </header>
+            <table class="til-cal" aria-label={`${m.name} ${m.y}`}>
+              <thead>
+                <tr>
+                  <th class="til-wk" scope="col" abbr="week">wk</th>
+                  {WEEKDAYS.map((d) => <th scope="col" abbr={d}>{d[0]}</th>)}
+                </tr>
+              </thead>
+              <tbody>
+                {m.weeks.map((w) => (
+                  <tr>
+                    <th class="til-wk" scope="row">{w.wk}</th>
+                    {w.days.map((d) => {
+                      if (!d) return <td />;
+                      const day = `${m.key}-${pad(d)}`;
+                      const hit = m.list.filter((e) => e.day === day).map((e) => e.topic);
+                      return (
+                        <td data-d={day}>
+                          {hit.length ? (
+                            <a class="til-day til-go" href={`#${day}`} data-topic={hit.join("|")} title={hit.join(", ")} aria-label={`${fmt(day, { dateStyle: "full" })}: ${hit.join(", ")}`}>{d}</a>
+                          ) : d}
+                        </td>
+                      );
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <div class="til-list">
+              {m.list.map((e, i) => (
+                // The calendar links to a date. A second entry on the same date sits under the first and has no id.
+                <article class="til-e" id={m.list[i - 1]?.day === e.day ? undefined : e.day} data-topic={e.topic} data-say={`${fmt(e.day, { weekday: "short", month: "short", day: "numeric" }).replace(",", "")} · ${e.topic}`}>
+                  <a class="til-n til-go" href={`#${e.day}`}>
+                    <time datetime={e.day}><b>{+e.day.slice(8)}</b><span class="leg">{fmt(e.day, { month: "short" })} · {fmt(e.day, { weekday: "short" })}</span></time>
+                  </a>
+                  <div>
+                    <p class="leg til-t"><span>{e.topic}</span><span>no. {e.no}</span></p>
+                    <div class="til-x"><e.Content /></div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
+        ))
+      }
+
+      {!entries.length && <p class="til-stand">nothing learned yet. the first entry is on its way.</p>}
+
+      <p class="leg til-colo"><span>printed in two colours.</span><a href="#til-index">index ↑</a></p>
+    </div>
+  </section>
+</Mix>
+
+<style is:global>
+  /* One sheet in two parts (the masthead and the pages), with the machine's readout beside it. */
+  .til{display:grid;grid-template:"mast rail" auto "sheet rail" 1fr/minmax(0,1fr) 320px;column-gap:clamp(26px,4vw,54px);align-items:start;padding-top:clamp(28px,3.4vw,40px);
+    --rule:var(--ink);--cell:34px;--num:3rem}
+  html[data-theme=night] .til{--rule:color-mix(in srgb,var(--ink) 58%,transparent)}
+  /* display:grid on a month or an entry beats the browser rule for [hidden]. */
+  .til [hidden]{display:none}
+
+  .til-mast{grid-area:mast;padding:clamp(18px,2.6vw,30px) clamp(18px,3vw,38px) clamp(20px,2.6vw,30px);border-radius:3px 3px 0 0}
+  /* A strip of tape holds the sheet on the machine, as in the sampler. */
+  .til-mast::before{content:"";position:absolute;left:50%;top:-12px;width:104px;height:26px;margin-left:-52px;rotate:1.5deg;background:var(--tapec);opacity:.92;clip-path:polygon(0 0,100% 0,calc(100% - 3px) 50%,100% 100%,0 100%,3px 50%)}
+  .til-run,.til-h,.til-colo,.til-t{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 12px;margin:0}
+  .til-run{padding-bottom:10px;border-bottom:3px double var(--rule);color:var(--soft)}
+  .til-mast h1{margin:.36em 0 .2em;font:700 clamp(2.7rem,5.5vw,4.6rem)/.95 var(--f-serif);letter-spacing:-.01em}
+  .til-stand{margin:0;font-size:clamp(1.05rem,1.4vw,1.22rem);color:var(--soft)}
+
+  .til-rail{grid-area:rail;position:sticky;top:24px;display:grid;gap:14px}
+  .til-top,.til-say{padding:9px 14px 7px}
+  .til-top{display:flex;justify-content:space-between;gap:12px;border-bottom:2px solid color-mix(in srgb,currentColor 55%,transparent)}
+  .til-date{display:flex;align-items:center;gap:16px;padding:16px 14px 14px}
+  .til-date b{font:900 4.9rem/.78 var(--f-dot)}
+  .til-say{overflow:hidden;border-top:2px solid color-mix(in srgb,currentColor 55%,transparent);white-space:nowrap;text-overflow:ellipsis}
+  .til-say::before{content:"▸ "}
+  /* ponytail: the keys grow with the topics. Past about 30 topics the sticky rail is taller than a laptop screen; give the keys a scroll box then. */
+  .til-keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+  .til-key small{font:inherit;opacity:.62}
+
+  .til-sheet{grid-area:sheet;padding:clamp(16px,2.2vw,24px) clamp(18px,3vw,38px) clamp(18px,2.6vw,30px);border-radius:0 0 3px 3px}
+  /* The seam between the masthead and the pages is a row of punched holes, as on a tear-off calendar. */
+  .til-sheet::before{content:"";position:absolute;inset:-3px 0 auto;height:6px;background:radial-gradient(circle,var(--well) 1.8px,#0000 2.5px) 2px 0/13px 6px repeat-x}
+
+  .til-h{margin-bottom:8px;color:var(--red)}
+  .til-yr{display:grid;grid-template-columns:3.6rem repeat(12,minmax(0,1fr));border-top:1px solid var(--rule)}
+  .til-yr:last-child{border-bottom:1px solid var(--rule)}
+  .til-yr>b{align-self:center;font:700 1.2rem/1 var(--f-serif)}
+  .til-mk{display:grid;justify-items:center;gap:6px;padding:9px 0 7px;border-left:1px solid var(--hair);color:var(--soft);text-decoration:none}
+  .til-mk small{font:700 .66rem/1 var(--f-leg);font-stretch:74%;letter-spacing:.12em;text-transform:uppercase}
+  .til-mk b{display:grid;place-items:center;height:1.2rem;font:500 .8rem/1 var(--f-code)}
+  a.til-mk:not([inert]){color:var(--ink)}
+  a.til-mk:not([inert]) b{font:700 1.2rem/1 var(--f-serif);color:var(--red)}
+  /* Hover draws a red box and adds no tint: red type on a red tint drops under 4.5:1. */
+  a.til-mk:hover,.til-day:hover,.til-n:hover b{box-shadow:inset 0 0 0 1.5px var(--red)}
+
+  .til-month{display:grid;grid-template-columns:259px minmax(0,1fr);gap:0 clamp(20px,3vw,34px);align-items:start;margin-top:clamp(26px,3.2vw,38px);scroll-margin-top:6px}
+  .til-mh{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 12px;margin-bottom:14px;border-bottom:3px double var(--rule)}
+  .til-mh h2{display:block;margin:0;font:700 clamp(1.7rem,2.6vw,2.1rem)/1 var(--f-serif);white-space:nowrap}
+  .til-mh i{font-style:normal;color:var(--red)}
+  .til-colo{align-items:center;color:var(--soft)}
+  .til-mh a,.til-colo a{display:inline-flex;align-items:center;min-height:40px;color:var(--ink);white-space:nowrap;text-decoration:underline var(--red) 1.5px;text-underline-offset:.3em}
+
+  .til-cal{position:sticky;top:24px;width:100%;border-collapse:collapse;table-layout:fixed;text-align:center;font-variant-numeric:tabular-nums}
+  .til-cal th,.til-cal td{height:var(--cell);padding:0;font:500 .8rem/1 var(--f-code);color:var(--soft)}
+  .til-cal thead th{height:auto;padding-bottom:8px;font:700 .68rem/1 var(--f-leg);font-stretch:74%;letter-spacing:.12em;text-transform:uppercase}
+  .til-cal tbody tr{border-top:1px solid var(--hair)}
+  .til-cal .til-wk{width:2rem;border-right:1px solid var(--hair);font-size:.66rem}
+  .til-cal .now{box-shadow:inset 0 0 0 1.5px var(--rule)}
+  /* An inked day: the red numeral is the link to its entry. */
+  .til-day{display:grid;place-items:center;height:var(--cell);border-radius:2px;font:700 1.08rem/1 var(--f-serif);color:var(--red);text-decoration:none;transition:scale .08s}
+  .til-day:active{scale:.9}
+  .til-day[aria-current]{background:var(--red);color:var(--on-red)}
+  /* A day that the topic key filtered out reads as a quiet day. */
+  .til-day[inert]{background:none;font:inherit;color:inherit}
+
+  /* The widest numeral, 20, is 1.59em wide. The column holds it with its padding. */
+  .til-e{display:grid;grid-template-columns:calc(var(--num)*1.73 + 14px) minmax(0,1fr);gap:0 16px;padding:14px 0 15px;border-bottom:1px solid var(--hair);scroll-margin-top:30px}
+  .til-e:first-child{padding-top:2px}
+  .til-n{border-right:1px solid var(--hair);padding-right:14px;text-decoration:none}
+  .til-n time{display:grid;justify-items:center;gap:7px}
+  .til-n b{min-width:1.2em;padding:.1em .07em .02em;border-radius:2px;font:700 var(--num)/.9 var(--f-serif);color:var(--red);text-align:center}
+  .til-n span{color:var(--soft);white-space:nowrap}
+  .til-t{margin:3px 0 8px;color:var(--red)}
+  .til-t span+span{color:var(--soft);letter-spacing:.06em}
+  .til-x{overflow-wrap:anywhere}
+  .til-x p{margin:0;font-size:1.09rem;line-height:1.5;text-wrap:pretty}
+  .til-x p+p{margin-top:.6em}
+  .til-x code{padding:0;background:none;color:var(--red);font-size:.9em}
+  .til-x pre{overflow-x:auto}
+  /* The mark of the chosen entry: the double red box of the almanac's "today" card, and the numeral printed in reverse. */
+  .til-e:target{outline:3px double var(--red);outline-offset:6px}
+  .til-e:target .til-n b{background:var(--red);color:var(--on-red)}
+
+  .til-colo{margin-top:clamp(22px,3vw,34px);padding-top:6px;border-top:3px double var(--rule)}
+
+  /* Night: the red ink glows, like the keys of the machine. */
+  html[data-theme=night] .til-day:not([inert]),html[data-theme=night] .til-n b,html[data-theme=night] a.til-mk:not([inert]) b{text-shadow:0 0 16px color-mix(in srgb,var(--red) 70%,transparent)}
+  html[data-theme=night] .til-day[aria-current]:not([inert]),html[data-theme=night] .til-e:target .til-n b{box-shadow:0 0 20px -3px var(--red);text-shadow:none}
+
+  /* Under this width the entry text gets too narrow next to the rail, so the readout and the keys sit above the sheet. */
+  @media (max-width:1180px){
+    .til{grid-template:"mast" "rail" "sheet"/minmax(0,1fr);row-gap:16px}
+    .til-mast,.til-sheet{border-radius:3px}
+    .til-sheet::before{display:none}
+    .til-rail{position:static;grid-template-columns:320px minmax(0,1fr);align-items:start}
+    .til-rail .bezel{grid-row:span 2}
+  }
+  @media (max-width:620px){
+    .til{--cell:44px;--num:2.6rem}
+    .til-rail,.til-month{grid-template-columns:minmax(0,1fr)}
+    .til-rail .bezel{grid-row:auto}
+    .til-yr{grid-template-columns:repeat(6,minmax(0,1fr))}
+    .til-yr>b{grid-column:1/-1;padding:9px 0 7px}
+    .til-mk{min-height:46px;border-top:1px solid var(--hair)}
+    .til-mk:nth-child(6n+2){border-left:0}
+    .til-mh h2{font-size:1.5rem}
+    .til-mh a{margin-left:auto}
+    .til-cal{position:static;margin-bottom:14px}
+    .til-cal .til-wk{display:none}
+    .til-e{gap:0 14px}
+    .til-x p{font-size:1.03rem}
+  }
+</style>
+
+<script>
+  import { $, $$, calm, sfx } from "../../../scripts/mix.js";
+
+  const lcd = $("#til-lcd"), msg = $("#til-msg");
+  const say = (m) => { msg.textContent = m; calm || lcd.animate({ filter: ["brightness(1.3)", "none"] }, 240); };
+
+  // The server knows only the day of the build. The reader's clock knows today.
+  const now = new Date(), t = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
+  const fmt = (o) => t.toLocaleDateString("en", { timeZone: "UTC", ...o }).toLowerCase();
+  const thu = new Date(+t + (4 - (t.getUTCDay() || 7)) * 864e5), y = thu.getUTCFullYear();
+  $("#til-lab").textContent = "today";
+  $("#til-dd").textContent = fmt({ day: "2-digit" });
+  $("#til-wd").textContent = fmt({ weekday: "long" });
+  $("#til-my").textContent = fmt({ month: "long", year: "numeric" });
+  $("#til-wk").textContent = `${y}-W${String(Math.ceil(((thu - Date.UTC(y, 0, 1)) / 864e5 + 1) / 7)).padStart(2, "0")}`;
+  const cell = $(`.til-cal [data-d="${t.toISOString().slice(0, 10)}"]`);
+  if (cell) { cell.classList.add("now"); cell.title = "today"; }
+
+  // A day or a numeral selects its entry. location.replace moves :target and scrolls, and it adds no step to the history.
+  addEventListener("click", (e) => {
+    const a = e.target.closest(".til-go");
+    if (!a || e.metaKey || e.ctrlKey) return;
+    e.preventDefault();
+    location.replace(a.hash);
+    sfx("flip");
+  });
+  function sync() {
+    const e = document.getElementById(location.hash.slice(1));
+    $(".til-day[aria-current]")?.removeAttribute("aria-current");
+    if (!e?.classList.contains("til-e")) return;
+    $(`.til-day[href="${location.hash}"]`)?.setAttribute("aria-current", "true");
+    say(e.dataset.say);
+  }
+  addEventListener("hashchange", sync);
+  sync();
+
+  const keys = $$(".til-key"), total = $$(".til-e").length;
+  function keep(topic) {
+    const all = topic === "all";
+    let shown = 0;
+    for (const m of $$(".til-month")) {
+      let n = 0;
+      for (const e of $$(".til-e", m)) n += !(e.hidden = !all && e.dataset.topic !== topic);
+      m.hidden = !n;
+      shown += n;
+      // The month key in the index shows the count that is left, and goes quiet at zero.
+      const mk = $(`.til-mk[href="#${m.id}"]`);
+      mk.inert = !n;
+      mk.lastChild.textContent = n || "·";
+    }
+    for (const a of $$(".til-day")) a.inert = !all && !a.dataset.topic.split("|").includes(topic);
+    for (const k of keys) {
+      const on = k.dataset.t === topic;
+      k.classList.toggle("on", on);
+      k.setAttribute("aria-pressed", on);
+    }
+    // The count comes first: the LCD cuts a long topic name, not the number.
+    say(all ? `all ${total} entries.` : `${shown} of ${total} · ${topic}`);
+    sfx("blip", 0.05);
+  }
+  // A lit topic key turns off on a second press.
+  for (const k of keys) k.onclick = () => keep(k.classList.contains("on") ? "all" : k.dataset.t);
+</script>

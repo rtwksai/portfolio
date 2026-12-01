@@ -1,0 +1,191 @@
+---
+import Mix from "../../../layouts/Mix.astro";
+import { BASE } from "../../../lib/mix";
+// ponytail: now.md names the old Post layout, so a module import of it (Content or compiledContent) loads the CSS of
+// the old site into this page. Read the text instead, and convert the small Markdown subset that the file uses.
+// When now.md leaves src/pages, drop its `layout` line, import { Content, frontmatter } from it, and delete md().
+import raw from "../../../../archive/old-site/src/pages/now.md?raw";
+
+const [, head = "", text = ""] = raw.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/) ?? [];
+const unquote = (v: string) => v.replace(/^(["'])(.*)\1$/, "$2");
+const frontmatter = Object.fromEntries([...head.matchAll(/^(\w+):\s*(.+)$/gm)].map((m) => [m[1], unquote(m[2])]));
+
+const esc = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+const inline = (s: string) =>
+  esc(s)
+    .replace(/`([^`]+)`/g, "<code>$1</code>")
+    .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, '<a href="$2">$1</a>')
+    .replace(/\*\*(.+?)\*\*/gs, "<strong>$1</strong>")
+    .replace(/(^|\W)[_*](.+?)[_*](?=\W|$)/gs, "$1<em>$2</em>");
+/** Headings, lists, and paragraphs. Blocks are separated by a blank line. */
+const md = (src: string) =>
+  src.trim().split(/\n{2,}/).map((b) => {
+    const h = b.match(/^(#{1,6}) (.+)$/);
+    if (h) return `<h${h[1].length}>${inline(h[2])}</h${h[1].length}>`;
+    if (/^[-*] /.test(b)) return `<ul>${b.split(/^[-*] /m).slice(1).map((li) => `<li>${inline(li)}</li>`).join("")}</ul>`;
+    return `<p>${inline(b)}</p>`;
+  }).join("\n");
+
+const updated = new Date(frontmatter.updated);
+const iso = updated.toISOString().slice(0, 10);
+const days = Math.floor((Date.now() - +updated) / 864e5);
+const date = updated.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric", timeZone: "UTC" }).toLowerCase();
+// ISO week: the week that holds the Thursday next to this date.
+const thu = new Date(updated);
+thu.setUTCDate(thu.getUTCDate() + 4 - (thu.getUTCDay() || 7));
+const week = Math.ceil(((+thu - Date.UTC(thu.getUTCFullYear(), 0, 1)) / 864e5 + 1) / 7);
+// sample: the status line of the sampler mock. A `status` field in the frontmatter of now.md replaces it.
+const status: string = frontmatter.status ?? "retry budgets for mandate debits. many spreadsheets.";
+// ponytail: the links in now.md point at the site root. Prefix the ones that have a mix page. Delete this when BASE is "".
+const body = md(text).replace(/href="\/(guestbook|about|til|blog)"/g, `href="${BASE}/$1"`);
+---
+
+<Mix title="now · rtwksai" description={frontmatter.description} page="now">
+  <section class="mod now-top">
+    <h1 class="now-h">field conditions <span class="tape">a.k.a. now</span></h1>
+    <div class="bezel">
+      <div class="lcd now-lcd">
+        <p class="now-bar"><span>rs-16 ▸ now</span><span>{date} · wk {week}</span></p>
+        <p class="now-status">{status}<i class="caret" aria-hidden="true"></i></p>
+        <p class="now-age">
+          <span>changed</span>
+          <b id="now-n">{days}</b>
+          <span><span id="now-u">{days === 1 ? "day" : "days"}</span>{" "}ago</span>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="mod now-book">
+    <article class="paper now-sheet">
+      <span class="tape">field notes</span>
+      <p class="now-ink now-stamp">updated <time datetime={iso}>{date}</time></p>
+      <div class="now-body" set:html={body} />
+      <p class="now-ink now-read" id="now-read" hidden>read <time></time></p>
+    </article>
+
+    {/* The stamp needs JS, so the script shows it. */}
+    <aside class="now-desk" id="now-desk" hidden>
+      <button class="now-stamper" id="now-stamper" aria-label="date stamp: mark the day you read this sheet">
+        <span><i class="now-knob"></i><i class="now-neck"></i><i class="now-mount">read</i><i class="now-die"></i></span>
+      </button>
+      <div>
+        <b class="leg">date stamp</b>
+        <p class="fine" id="now-say" role="status">press it to mark the day you read this.</p>
+      </div>
+    </aside>
+  </section>
+</Mix>
+
+<style is:global>
+  /* A display rule below must not show an element that is still hidden. */
+  .now-desk[hidden],.now-read[hidden]{display:none}
+  .now-top{padding-bottom:clamp(28px,3.4vw,44px)}
+  .now-h{display:flex;align-items:center;flex-wrap:wrap;gap:.3em .5em;margin:0 0 .7em;font:800 clamp(2.2rem,4vw,3.2rem)/.95 var(--f-leg);font-stretch:66%}
+
+  .now-lcd{display:grid;grid-template-columns:minmax(0,1fr) 220px;--line:2px solid color-mix(in srgb,currentColor 55%,transparent)}
+  .now-bar{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 14px;padding:9px 14px 7px;border-bottom:var(--line)}
+  /* Departure Mono is sharp only at multiples of 11px. */
+  .now-status{align-self:center;max-width:24em;padding:clamp(18px,2.6vw,30px) 14px;font-size:2.0625rem;line-height:1.2}
+  .now-age{display:grid;align-content:center;justify-items:center;gap:7px;padding:12px 10px;border-left:var(--line)}
+  .now-age b{font:900 clamp(4rem,8vw,6rem)/.78 var(--f-dot)}
+
+  /* The stamp sits in the same column as the day count of the LCD above it. */
+  .now-book{display:grid;grid-template-columns:minmax(0,1fr) 236px;gap:44px;align-items:start}
+  /* Grid paper: the rules sit under the grain of the kit paper. */
+  .now-sheet{--g:color-mix(in srgb,var(--ink) 8%,transparent);padding:clamp(30px,3.4vw,44px) clamp(18px,3.4vw,44px) 92px;rotate:-.3deg;
+    background:linear-gradient(var(--g) 1px,#0000 0) 0 -1px/100% 24px,linear-gradient(90deg,var(--g) 1px,#0000 0) -1px 0/24px 100%,var(--paper) var(--grain)}
+  /* Binding holes along the top edge: the machine shows through them. */
+  .now-sheet::before{content:"";position:absolute;inset:9px 14px auto;height:10px;background:radial-gradient(circle,var(--unit) 0 3.4px,color-mix(in srgb,var(--ink) 34%,transparent) 3.8px 4.4px,#0000 4.9px) 0 0/24px 10px round no-repeat}
+  .now-sheet>.tape{position:absolute;top:-15px;left:clamp(18px,3.4vw,44px)}
+
+  /* A rubber stamp mark: the owner's is red, the visitor's is blue. */
+  .now-ink{display:grid;justify-items:center;gap:4px;width:max-content;margin:0;padding:8px 13px 7px;border:2px solid;border-radius:4px;outline:1px solid;outline-offset:2px;font:700 .72rem/1 var(--f-leg);font-stretch:74%;letter-spacing:.16em;text-transform:uppercase}
+  .now-ink time{font:600 1.02rem/1 var(--f-code);letter-spacing:.05em}
+  .now-stamp{margin:0 0 20px auto;color:var(--red);rotate:3deg}
+  /* An empty box on the sheet shows where the visitor's mark goes. */
+  .now-read{position:absolute;right:clamp(18px,3.4vw,44px);bottom:26px;border-style:dashed;outline:0;color:var(--soft);rotate:-3deg}
+  .now-read time:empty::before{content:"-- --- ----"}
+  .now-read.inked{border-style:solid;outline:1px solid;color:var(--blue)}
+
+  /* The headings of the file are hand labels in the margin. The first paragraph is a note to self. */
+  .now-body{--m:7.2em;display:grid;grid-template-columns:var(--m) minmax(0,1fr);column-gap:30px;align-items:baseline;font-size:1.1rem;line-height:1.6;
+    background:linear-gradient(color-mix(in srgb,var(--red) 55%,transparent) 0 0) calc(var(--m) + 14px) 0/1.5px 100% no-repeat}
+  .now-body>*{grid-column:2;max-width:36em;margin:0 0 .7em}
+  .now-body>h2,.now-body:has(>p:first-child)::before{grid-column:1;display:block;margin:0;font:400 1.5rem/1.1 var(--f-hand);font-stretch:normal;text-align:right;text-transform:lowercase;color:var(--blue)}
+  .now-body>h2,.now-body>h2+*{margin-top:1.15em}
+  .now-body:has(>p:first-child)::before{content:"n.b.";color:var(--red)}
+  .now-body>p:first-child{font:400 1.24rem/1.35 var(--f-hand);color:var(--red);rotate:-.6deg}
+  .now-body>p:first-child em{font-style:normal}
+  .now-body ul{padding-left:1.15em}
+  .now-body li+li{margin-top:.45em}
+  .now-body li::marker{color:var(--blue)}
+  .now-body a{text-decoration:underline var(--orange) 2px;text-underline-offset:.22em}
+  .now-body a:hover{background:color-mix(in srgb,var(--orange) 24%,transparent)}
+
+  .now-desk{position:sticky;top:24px;display:grid;justify-items:center;gap:16px;padding-top:34px;text-align:center}
+  .now-desk .fine{max-width:15em;margin-top:.6em}
+  /* The ink pad stays put. The stamp drops into it. */
+  .now-stamper{appearance:none;position:relative;width:176px;padding:0 0 13px;border:0;border-radius:8px;background:none;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .now-stamper::after{content:"";position:absolute;inset:auto 0 0;height:22px;border-radius:5px;background:linear-gradient(color-mix(in srgb,var(--blue) 70%,#000),color-mix(in srgb,var(--blue) 40%,#000)) 8px 5px/calc(100% - 16px) 100% no-repeat,var(--well);box-shadow:inset 0 1px 3px #0006,0 1px 0 var(--lite)}
+  .now-stamper>span{position:relative;z-index:1;display:grid;justify-items:center;transition:translate .07s}
+  .now-stamper:active>span{translate:0 8px}
+  .now-stamper i{display:block;font-style:normal}
+  .now-knob{width:68px;height:52px;border-radius:50%/58% 58% 42% 42%;background:radial-gradient(60% 50% at 36% 26%,#fff5,#fff0),var(--pad);box-shadow:inset 0 -7px 9px #0006}
+  .now-neck{width:26px;height:26px;margin-top:-5px;background:linear-gradient(90deg,#0006,#0000 45%,#0004),var(--pad)}
+  .now-mount{width:146px;height:36px;border-radius:5px 5px 2px 2px;background:linear-gradient(#fff5,#fff0 46%),var(--cap);color:var(--on-cap);box-shadow:inset 0 1px 0 #fff7,0 1px 0 #0004;font:700 .72rem/36px var(--f-leg);font-stretch:74%;letter-spacing:.16em;text-transform:uppercase}
+  .now-die{width:136px;height:8px;border-radius:0 0 3px 3px;background:var(--blue)}
+
+  html[data-theme=night] .now-sheet{--g:color-mix(in srgb,var(--ink) 6%,transparent)}
+  html[data-theme=night] .now-mount{box-shadow:inset 0 1px 0 #fff3,0 1px 0 #0008}
+
+  @media (max-width:900px){
+    .now-book{grid-template-columns:minmax(0,1fr)}
+    .now-desk{position:static;grid-template-columns:auto minmax(0,1fr);justify-items:start;align-items:center;gap:22px;padding-top:0;text-align:left}
+  }
+  @media (max-width:640px){
+    .now-lcd{grid-template-columns:minmax(0,1fr)}
+    .now-status{font-size:1.375rem;line-height:1.3}
+    .now-age{display:flex;align-items:baseline;justify-content:flex-start;gap:.6em;padding:9px 14px 10px;border-left:0;border-top:var(--line)}
+    .now-age b{font-size:2.75rem;line-height:.8}
+    .now-body{grid-template-columns:minmax(0,1fr);background:none}
+    .now-body>*,.now-body>h2,.now-body:has(>p:first-child)::before{grid-column:1;text-align:left}
+    .now-body>h2+*{margin-top:.35em}
+    /* Padding on an inline link makes the touch target taller and moves nothing. */
+    .now-body a{padding-block:.6em;background-clip:content-box}
+  }
+</style>
+
+<script>
+  import { calm, sfx, store } from "../../../scripts/mix.js";
+
+  const KEY = "mix-now-read";
+  const id = (s: string) => document.getElementById(s)!;
+  const updated = document.querySelector<HTMLTimeElement>(".now-stamp time")!.dateTime;
+  const mark = id("now-read"), when = mark.querySelector("time")!;
+
+  // A static build cannot know the day of the visit, so count the days again here.
+  const n = Math.floor((Date.now() - Date.parse(updated)) / 864e5);
+  id("now-n").textContent = String(n);
+  id("now-u").textContent = n === 1 ? "day" : "days";
+
+  function paint(day?: string) {
+    if (!day) return;
+    when.dateTime = day;
+    when.textContent = new Date(day + "T00:00").toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+    mark.classList.add("inked");
+    id("now-say").textContent = day >= updated ? "marked. nothing has changed since." : "this sheet changed after you read it. stamp it again.";
+  }
+
+  id("now-desk").hidden = mark.hidden = false;
+  id("now-stamper").onclick = () => {
+    // en-CA formats a date as YYYY-MM-DD in local time.
+    const today = new Date().toLocaleDateString("en-CA");
+    store.set(KEY, today);
+    paint(today);
+    mark.style.rotate = `${Math.random() * 8 - 5}deg`;
+    if (!calm) mark.animate([{ scale: 1.3, opacity: 0.2 }, {}], { duration: 160, easing: "ease-out" });
+    sfx("down");
+  };
+  paint(store.get(KEY));
+</script>

@@ -1,0 +1,139 @@
+/* Shared kit for the mix pages: one beat machine (the unit) and the paper that sits in it.
+   Page files add their own objects. They do not redefine anything here. */
+@font-face{font-family:"Departure Mono";src:url(/fonts/DepartureMono-Regular.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Basteleur";src:url(/fonts/Basteleur-Bold.woff2) format("woff2");font-weight:700;font-display:swap}
+
+:root{
+  color-scheme:light;
+  --table:#c8c0ae; --unit:#e8e2d3; --well:#cdc5b3; --ink:#1b1a17; --soft:#5d584e; --hair:#1b1a1726; --seam:#1b1a1742; --lite:#ffffffd0;
+  --orange:#f0601c; --red:#d3301f; --green:#3c6d1c; --on-orange:#1b1a17; --on-red:#fff; --cap:#f7f2e6; --on-cap:#1b1a17;
+  --blue:#2f45d9; --sun:#f6b31f; --leaf:#2c8f5e; --pink:#f4a6ba;
+  --paper:#faf6ec; --raise:#f0eadb; --tapec:#e4cf8e; --vu:#f6efdc;
+  --lcd:#b5c39c; --lcd-ink:#1b2512; --lcd-glow:#0000;
+  --pad:#58554f; --pad-edge:#33312e; --led:#ff4517; --scuff:#1b1a1716;
+  --sc1:#fff; --sc2:#b9b4a8; --sc3:#77726a;
+  --shadow:inset 0 2px 0 #fffc,inset 0 -3px 0 #1b1a1722,0 2px 3px #3a2f1c33,0 30px 60px -28px #3a2f1c99;
+  --drop:0 1px 2px #3a2f1c33,0 12px 24px -14px #3a2f1c80;
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .09 0 0 0 0 .07 0 0 0 .2 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+  --px:clamp(14px,3.6vw,48px);
+  --f-lcd:"Departure Mono",ui-monospace,Menlo,monospace; --f-dot:"Doto","Departure Mono",monospace;
+  --f-leg:"Archivo","Arial Narrow",sans-serif; --f-body:"Chivo",system-ui,sans-serif;
+  --f-code:"Chivo Mono",ui-monospace,Menlo,monospace; --f-hand:"Sedgwick Ave","Marker Felt",cursive;
+  --f-serif:"Basteleur",Georgia,serif;
+}
+html[data-theme=night]{
+  color-scheme:dark;
+  --table:#08080a; --unit:#242428; --well:#141417; --ink:#ece7dc; --soft:#b3ad9f; --hair:#ece7dc24; --seam:#000000b0; --lite:#ffffff14;
+  --orange:#ff7b30; --red:#ff5a45; --green:#b5d98a; --on-orange:#1a0d04; --on-red:#1a0705; --cap:#3b3b42; --on-cap:#ece7dc;
+  --blue:#8f9bff; --sun:#ffc84a; --leaf:#5fd19a; --pink:#ff9cbd;
+  --paper:#19191c; --raise:#101013; --tapec:#cbb878; --vu:#f3b458;
+  --lcd:#f6a43c; --lcd-ink:#2a1300; --lcd-glow:#ff9a2e4d;
+  --pad:#3d3432; --pad-edge:#0b0b0d; --led:#ff5a1f; --scuff:#ffffff0d;
+  --sc1:#8a8a8e; --sc2:#3c3c41; --sc3:#18181a;
+  --shadow:inset 0 1px 0 #ffffff1f,inset 0 -3px 0 #0008,0 0 0 1px #000,0 40px 80px -30px #000;
+  --drop:0 0 0 1px #ffffff0f,0 14px 28px -14px #000;
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .08 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:18px}
+body{margin:0;overflow-x:hidden;background:var(--table) var(--grain);color:var(--ink);font:400 1.0625rem/1.55 var(--f-body);-webkit-font-smoothing:antialiased}
+html[data-theme=night] body{background:radial-gradient(70vw 60vh at 28% -6%,#ff9a2e1f,#0000 70%) fixed,var(--table)}
+a{color:inherit}
+.u{text-decoration:underline var(--orange) 2px;text-underline-offset:.22em}
+.u:hover{background:color-mix(in srgb,var(--orange) 24%,transparent)}
+.fine{margin:0;font-size:.88rem;color:var(--soft)}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radius:5px}
+code{font:500 .88em var(--f-code);background:color-mix(in srgb,var(--orange) 20%,transparent);padding:.1em .35em;border-radius:3px}
+.skip{position:absolute;left:-999px}
+.skip:focus{left:12px;top:12px;z-index:99;padding:.6em 1em;background:var(--ink);color:var(--unit)}
+
+/* Panel legend: the small condensed capitals that are printed on the machine. */
+.leg,.fn>span,.sw,.mark small,h2::before,.advice b,.plate{font:700 .72rem/1 var(--f-leg);font-stretch:74%;letter-spacing:.13em;text-transform:uppercase}
+
+/* Masking tape with marker on it, the kind on a mixing desk. */
+.tape{display:inline-block;padding:.36em .95em .2em;background:linear-gradient(90deg,#0000001a,#0000 5% 95%,#0000001a),linear-gradient(#fff5,#fff0 36%),var(--tapec);color:#1c1b19;font:400 1.02rem/1.15 var(--f-hand);letter-spacing:.01em;text-transform:none;rotate:-1.6deg;
+  clip-path:polygon(0 0,100% 0,calc(100% - 2px) 24%,100% 48%,calc(100% - 3px) 72%,100% 100%,0 100%,3px 76%,0 50%,2px 26%)}
+
+/* A button is a well that stays put and a cap that drops into it. */
+.btn,.fn{appearance:none;display:inline-block;border:0;padding:3px 3px 6px;border-radius:8px;background:var(--well);box-shadow:inset 0 1px 3px #0006,0 1px 0 var(--lite);color:inherit;font:inherit;text-decoration:none;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}
+.btn>span,.fn>span{display:flex;align-items:center;justify-content:center;gap:.6em;min-height:42px;padding:0 1.1em;border-radius:5px;background:linear-gradient(#fff5,#fff0 46%),var(--c,var(--cap));color:var(--on,var(--on-cap));box-shadow:0 3px 0 color-mix(in oklab,var(--c,var(--cap)) 58%,#000),inset 0 1px 0 #fff7;transition:translate .07s,box-shadow .07s}
+.btn>span{font:700 1rem/1 var(--f-body)}
+.btn:active>span,.fn:active>span{translate:0 3px;box-shadow:0 0 0 #0000,inset 0 1px 0 #fff7}
+.o{--c:var(--orange);--on:var(--on-orange)}
+.r{--c:var(--red);--on:var(--on-red)}
+html[data-theme=night] .btn>span,html[data-theme=night] .fn>span{background:linear-gradient(#fff2,#fff0 46%),var(--c,var(--cap));box-shadow:0 3px 0 color-mix(in oklab,var(--c,var(--cap)) 50%,#000),inset 0 1px 0 #fff3,0 0 22px -6px var(--c,#0000)}
+html[data-theme=night] .btn:active>span,html[data-theme=night] .fn:active>span{box-shadow:inset 0 1px 0 #fff3,0 0 26px -4px var(--c,#0000)}
+.led{flex:none;width:9px;height:9px;border-radius:50%;background:color-mix(in oklab,var(--led) 30%,#221f1c);box-shadow:inset 0 1px 1px #0008}
+.on .led,.led.on,[aria-pressed=true]>.led,.fn:hover .led{background:var(--led);box-shadow:0 0 0 1px #0003,0 0 9px 1px var(--led)}
+.plain{appearance:none;min-height:40px;border:0;padding:0 .3em;background:none;color:var(--soft);font:500 .88rem/1 var(--f-body);text-decoration:underline;cursor:pointer}
+
+.unit{position:relative;width:min(1240px,100% - 12px);margin:clamp(6px,2.4vw,32px) auto 46px;border-radius:clamp(10px,1.8vw,20px);background:var(--unit) var(--grain);box-shadow:var(--shadow)}
+.screw,.mod::before,.mod::after{content:"";position:absolute;z-index:1;width:15px;height:15px;border-radius:50%;box-shadow:0 1px 0 var(--lite),inset 0 0 0 1px #0005;
+  background:linear-gradient(var(--a,32deg),#0000 calc(50% - 1px),#000c 0 calc(50% + 1px),#0000 0),radial-gradient(circle at 36% 30%,var(--sc1),var(--sc2) 48%,var(--sc3))}
+.mod::before{left:10px;top:11px;--a:118deg}
+.mod::after{right:10px;top:11px;--a:64deg}
+
+.top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px 20px;padding:34px var(--px) 16px}
+.mark{display:inline-flex;align-items:center;flex-wrap:wrap;gap:.2em .55em;min-height:40px;text-decoration:none;font:italic 900 2.3rem/1 var(--f-leg);font-stretch:64%;letter-spacing:-.01em}
+.mark small{display:inline-flex;align-items:center;gap:.7em;padding:.5em .65em .45em;border:1.5px solid;border-radius:3px;font-style:normal;color:var(--soft)}
+.tempo-led{animation:tempo 1.72s steps(1) infinite}
+.switches{display:flex;gap:8px}
+.sw{appearance:none;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 12px;border:0;border-radius:6px;background:var(--well);color:var(--ink);box-shadow:inset 0 1px 3px #0006,0 1px 0 var(--lite);cursor:pointer}
+.slide{position:relative;width:38px;height:18px;border-radius:4px;background:#121110;box-shadow:inset 0 1px 3px #000}
+.slide::after{content:"";position:absolute;left:2px;top:2px;width:16px;height:14px;border-radius:2px;background:repeating-linear-gradient(90deg,#e6e1d6 0 2px,#8f8a80 2px 4px);transition:translate .18s}
+#theme[aria-pressed=true] .slide::after{translate:18px 0}
+#theme span{opacity:.45}
+#theme[aria-pressed=false] span:first-child,#theme[aria-pressed=true] span:last-child{opacity:1}
+
+.bar{display:flex;align-items:center;justify-content:space-between;gap:40px;padding:0 var(--px) 26px}
+.fns{display:grid;flex:0 1 740px;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(5px,.9vw,10px)}
+/* Vent slots fill the strip next to the function keys. */
+.vent{flex:0 1 232px;height:36px;background:repeating-linear-gradient(90deg,var(--seam) 0 4px,var(--lite) 4px 5px,#0000 5px 12px);mask:linear-gradient(#0000,#000 14% 86%,#0000)}
+.fn>span{flex-direction:column;gap:7px;min-height:44px;padding:8px 2px 7px}
+
+/* A module is one bolted panel of the unit. Every page section is a module. */
+.mod{position:relative;padding:clamp(42px,5.4vw,72px) var(--px);border-top:2px solid var(--seam);box-shadow:inset 0 2px 0 var(--lite)}
+h1,h2,h3{text-wrap:balance}
+h2{display:flex;align-items:center;flex-wrap:wrap;gap:.3em .5em;margin:0 0 .7em;font:800 clamp(2.2rem,4vw,3.2rem)/.95 var(--f-leg);font-stretch:66%}
+h2::before{padding:.5em .5em .42em;border:1.5px solid;border-radius:3px}
+h2[data-n]::before{content:attr(data-n)}
+h3{margin:0 0 .5em;font:800 1.7rem/1 var(--f-leg);font-stretch:68%}
+
+/* The LCD: a dark bezel around a lit cell grid. */
+.bezel{padding:clamp(9px,1.5vw,16px);border-radius:13px;background:linear-gradient(#34322f,#1a1918);box-shadow:inset 0 1px 0 #fff4,inset 0 -1px 0 #000,0 2px 0 var(--lite)}
+.lcd{position:relative;overflow:hidden;border-radius:4px;background:repeating-linear-gradient(#0000 0 3px,#0000000b 3px 4px),repeating-linear-gradient(90deg,#0000 0 3px,#0000000b 3px 4px),radial-gradient(130% 150% at 50% 0,var(--lcd),color-mix(in oklab,var(--lcd) 84%,#000));color:var(--lcd-ink);font:400 1.03125rem/1.4 var(--f-lcd);text-shadow:.07em .07em 0 color-mix(in srgb,currentColor 20%,transparent);box-shadow:inset 0 2px 9px #0008,0 0 54px 4px var(--lcd-glow)}
+.lcd p{margin:0}
+.lcd code{padding:0 .25em;border-radius:0;background:var(--lcd-ink);color:var(--lcd);font:inherit;text-shadow:none;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.caret{display:inline-block;width:.4em;height:.62em;margin-left:.08em;background:currentColor;animation:blink 1.1s steps(1) infinite}
+
+/* Paper: the clean surface for anything a visitor reads for more than a line. */
+.paper{position:relative;padding:clamp(20px,3.4vw,46px);border-radius:3px;background:var(--paper) var(--grain);box-shadow:var(--drop)}
+
+footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;padding:26px var(--px) 30px;border-top:2px solid var(--seam);box-shadow:inset 0 2px 0 var(--lite);font-size:.9rem;color:var(--soft)}
+footer nav{display:flex;gap:18px}
+footer nav a{display:inline-grid;place-items:center;min-width:40px;min-height:40px}
+.plate{padding:.55em .8em .5em;border-radius:2px;background:linear-gradient(#fff3,#fff0 30%,#0002),#1f1e1c;color:#fff;letter-spacing:.14em;text-shadow:0 -1px 0 #0009,0 1px 1px #fff5}
+
+dialog{width:min(700px,96vw);max-height:94vh;padding:clamp(12px,3vw,26px);border:0;border-radius:14px;background:var(--unit) var(--grain);color:var(--ink);box-shadow:var(--shadow)}
+dialog::backdrop{background:#0b0a09c9;backdrop-filter:blur(3px)}
+
+.advice{position:fixed;right:16px;bottom:16px;z-index:40;width:min(330px,88vw);padding:12px;border-radius:12px;background:linear-gradient(#34322f,#1a1918);color:#ece7dc;box-shadow:0 18px 40px -12px #000d,inset 0 1px 0 #fff3;translate:0 150%;visibility:hidden;transition:translate .6s cubic-bezier(.2,.9,.3,1.2),visibility 0s .6s}
+.advice.in{translate:0 0;visibility:visible;transition-delay:0s}
+.advice b{display:flex;align-items:center;gap:8px;margin:2px 2px 10px;color:#ece7dcc0}
+.advice p{margin:0 0 10px;padding:12px 12px 14px;min-height:5em}
+
+@keyframes blink{50%{opacity:0}}
+@keyframes tempo{0%{background:var(--led);box-shadow:0 0 9px 1px var(--led)}16%{background:color-mix(in oklab,var(--led) 30%,#221f1c);box-shadow:none}}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+@media (max-width:900px){
+  .bar{gap:0}
+  .fns{flex-basis:100%}
+  .vent{display:none}
+}
+@media (max-width:560px){
+  .fns{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .mark{font-size:1.9rem}
+  .top{padding-top:26px}
+}

@@ -1,0 +1,524 @@
+---
+import { getCollection, render } from "astro:content";
+import Mix from "../../../layouts/Mix.astro";
+import { BASE, cover, poster } from "../../../lib/mix";
+import { soil, plants, flies } from "../../../components/mix/home-garden";
+
+const fmt = (d: Date, o: Intl.DateTimeFormatOptions) => d.toLocaleDateString("en-US", { timeZone: "UTC", ...o }).replace(",", "").toLowerCase();
+
+/* ── hero ── */
+const HI = "hi, i'm\nrithwik.";
+// sample: the "now" line is the copy of the mock.
+const NOW = "retry budgets for mandate debits. many spreadsheets. · the rest is in /now · ";
+// The eyes are separate rects, so they can blink.
+const FACE = ["................", "....########....", "...##......##...", "..##.######.##..", "..#.########.#..", ".##.##....##.##.", "###.#......#.###", "###.#......#.###",
+  "###.#......#.###", ".##.#.#..#.#.##.", "....#..##..#....", "....##....##....", ".....######.....", "......#..#......", "...##########...", "..############.."];
+const face = FACE.map((row, y) => [...row].map((c, x) => (c === "#" ? `M${x} ${y}h.9v.9h-.9z` : "")).join("")).join("");
+const PADS = [["kick", "808 kick"], ["snare", "snare"], ["clap", "clap"], ["hat", "closed hat"], ["ohat", "open hat"], ["rim", "rim"], ["tom", "tom"], ["cow", "cowbell"]];
+const CURIOUS = ["interval tree clocks", "why one bad message blocks a whole partition", "film grain", "filter coffee ratios",
+  "how a record fits stereo in one groove", "jitter", "why idli batter likes the warm side of the fridge", "cgroups v2"];
+
+/* ── writing and til ── */
+const posts = (await getCollection("log", (p) => !p.data.draft)).sort((a, b) => +b.data.date - +a.data.date);
+const [disk, ...tracks] = posts;
+// ponytail: a read time is the word count over 200. The count includes the markdown marks.
+const mins = (p: (typeof posts)[number]) => Math.max(1, Math.round((p.body ?? "").split(/\s+/).length / 200));
+const tils = (await getCollection("til")).sort((a, b) => +b.data.date - +a.data.date).slice(0, 6);
+const slots = await Promise.all(tils.map(async (t) => ({ ...t.data, Body: (await render(t)).Content })));
+
+/* ── off the clock ── */
+// sample: the track, the films, and the prints stand in for the owner's feeds.
+const TRACK = "namastute", ARTIST = "seedhe maut", FILM = "past lives";
+const ALSO = ["j. cole", "prabh deep", "travis scott", "slowthai"];
+const [art, bill] = await Promise.all([cover(`${ARTIST} ${TRACK}`), poster("Past_Lives_(film)")]);
+// The last stub is on top. --a sets the side that a stub fans out to.
+const STUBS = [
+  { film: "perfect days", seat: "row c · alone, on purpose", no: "0039", a: -1, c: "var(--pink)" },
+  { film: "aftersun", seat: "seat: floor · no notes", no: "0041", a: 1, c: "color-mix(in oklab,var(--leaf) 50%,#fff)" },
+  { film: FILM, seat: "sofa, left side · 2nd rewatch", no: "0042", a: 0, c: "var(--sun)" },
+];
+const PRINTS = [{ ph: "ph4", name: "after rain", tilt: 6 }, { ph: "ph3", name: "the long road", tilt: -7 }, { ph: "ph2", name: "window light", tilt: 4 }, { ph: "ph1", name: "blue hour", tilt: -3 }];
+---
+
+<Mix title="rtwksai" page="home">
+  <div class="home">
+    <section class="mod hero">
+      <div>
+        <div class="bezel">
+          <div class="lcd screen">
+            <p class="s-top"><span>rs-16 ▸ <span id="lcd-msg">ready.</span></span><span id="lcd-vol">vol 06</span></p>
+            <h1 aria-label="hi, i'm rithwik."><span id="typed" aria-hidden="true">{HI}</span><i class="caret" aria-hidden="true"></i></h1>
+            <figure class="me">
+              <svg viewBox="0 0 16 16" role="img" aria-label="pixel portrait, a stand-in for a photo">
+                <path d={face}></path><rect class="eye" x="6" y="7" width=".9" height=".9"></rect><rect class="eye" x="9" y="7" width=".9" height=".9"></rect>
+              </svg>
+              <figcaption>me, 16×16.<br />photo pending.</figcaption>
+            </figure>
+            {/* The second copy of the line makes the scroll continuous. */}
+            <a class="now" href={`${BASE}/now`}><b>now</b><span class="belt"><span class="track"><span>{NOW}</span><span aria-hidden="true">{NOW}</span></span></span></a>
+          </div>
+        </div>
+        <p class="lede">
+          i make money move later, on purpose. <span class="q">(payments at cred.)</span> the rest of the time i'm curious about nearly everything:{" "}
+          <a class="u" href={`${BASE}/blog/dynamic_clocks`}>clocks that disagree</a>,{" "}
+          <a class="u" href={`${BASE}/blog/building_custom_containers`}>containers without docker</a>, and whatever is{" "}
+          <a class="u" href="#off">on loop</a> this week. i write it down here so i stop forgetting it.
+        </p>
+        <div class="cta">
+          <a class="btn o" href={`${BASE}/blog`}><span>read something</span></a>
+          <a class="btn" href={`${BASE}/til`}><span>learn one small thing</span></a>
+          <a class="btn r" href={`${BASE}/guestbook`}><span>plant a flower</span></a>
+        </div>
+      </div>
+      <div class="ctl">
+        <div class="ctl-top">
+          <div class="knob" id="knob" style="--v:6">
+            <span class="dial"><i></i></span>
+            <input type="range" id="vol" min="0" max="10" value="6" aria-label="master volume" />
+            <span class="leg">master vol</span>
+          </div>
+          <div class="out">
+            <svg class="vu" viewBox="0 0 160 96" aria-hidden="true">
+              <rect width="160" height="96"></rect>
+              <path d="M24.8 57.7A72 72 0 0 1 104.6 36.3" fill="none" stroke="currentColor" stroke-width="2"></path>
+              <path d="M104.6 36.3A72 72 0 0 1 135.2 57.7" fill="none" stroke="#d3301f" stroke-width="4"></path>
+              <path d="M29.4 61.6A66 66 0 0 1 130.6 61.6" fill="none" stroke="currentColor" stroke-width="5" stroke-dasharray="1.4 10.1"></path>
+              <text x="150" y="88" text-anchor="end">vu</text>
+              <g class="needle"><path d="M80 104V31" stroke="currentColor" stroke-width="1.7"></path></g>
+            </svg>
+            <span class="leg">output</span>
+          </div>
+        </div>
+        <div class="pads" id="pads" role="group" aria-label="drum pads">
+          {PADS.map(([k, name], i) => <button class="pad" data-k={k}><b>{i + 1}</b><span>{name}</span></button>)}
+        </div>
+        <p class="fine">press a pad. the keys 1 to 8 work too.</p>
+      </div>
+    </section>
+
+    <section class="mod curious">
+      <span class="tape">lately curious about</span>
+      <ul class="labels">{CURIOUS.map((c) => <li>{c}</li>)}</ul>
+    </section>
+
+    <section class="mod split">
+      <div class="sheet" id="writing">
+        <h2 data-n="01">writing <span class="tape">the long ones</span></h2>
+        {
+          disk && (
+            <a class="floppy" href={`${BASE}/blog/${disk.id}`}>
+              <span class="shutter" />
+              <span class="f-label">
+                <span class="f-side"><span>disk 01 · newest</span><span>press to load</span></span>
+                <span class="meta">{`${fmt(disk.data.date, { month: "short", day: "2-digit", year: "numeric" })} · ${mins(disk)} min · ${(disk.data.tags[0] ?? "post").replaceAll("-", " ")}`}</span>
+                <strong>{disk.data.title}</strong>
+                <span class="desc">{disk.data.description}</span>
+              </span>
+            </a>
+          )
+        }
+        {
+          tracks.length > 0 && (
+            <ol class="tracks">
+              <li class="th" aria-hidden="true"><span>no.</span><span>title</span><span>date</span><span>read</span></li>
+              {tracks.map((p, i) => (
+                <li>
+                  <a href={`${BASE}/blog/${p.id}`}>
+                    <i>A{i + 1}</i><b>{p.data.title}</b>
+                    <time datetime={p.data.date.toISOString().slice(0, 10)}>{fmt(p.data.date, { month: "short", year: "numeric" })}</time>
+                    <em>{mins(p)}:00</em>
+                  </a>
+                </li>
+              ))}
+            </ol>
+          )
+        }
+        <a class="u more" href={`${BASE}/blog`}>{posts.length === 1 ? "the blog" : `all ${posts.length} posts`}</a>
+      </div>
+      <div class="til">
+        <h2 data-n="02">today i learned <span class="tape">sample slots</span></h2>
+        <div class="bezel">
+          <div class="lcd til-lcd" id="til-lcd" aria-live="polite">
+            {
+              slots.map((s, i) => (
+                <div class="slot" hidden={i > 0}>
+                  <p class="s-top"><span>{`slot ${i + 1}/${slots.length} · ${s.topic}`}</span><span>{fmt(s.date, { month: "short", day: "2-digit" })}</span></p>
+                  <div class="til-txt"><s.Body /></div>
+                </div>
+              ))
+            }
+          </div>
+        </div>
+        <div class="slots" id="slots" role="group" aria-label="sample slots">
+          {slots.map((s, i) => <button class:list={["fn", { on: i === 0 }]} aria-pressed={i === 0 ? "true" : "false"}><span><i class="led" />{s.topic}</span></button>)}
+        </div>
+        <div class="til-row">
+          <a class="u more" href={`${BASE}/til`}>open the almanac</a>
+          <button class="btn o" id="til-next"><span>load the next slot</span></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="mod" id="off">
+      <h2 data-n="03">off the clock <span class="tape">press things</span></h2>
+      <div class="toys">
+        <figure class="toy">
+          <div class="bay">
+            <div class="deck">
+              <div class="case">
+                <span class="spine">side a · on loop</span>
+                <span class="art">
+                  <span class="fb" aria-hidden="true">{TRACK}</span>
+                  {art && <img src={art} alt={`cover art of ${TRACK} by ${ARTIST}`} width="600" height="600" loading="lazy" decoding="async" referrerpolicy="no-referrer" />}
+                </span>
+                <div class="also"><b>also on this tape</b><ul>{ALSO.map((a) => <li>{a}</li>)}</ul></div>
+              </div>
+              <button class="cass" id="deck" aria-pressed="true" aria-label={`cassette, ${TRACK} by ${ARTIST}: play or pause`} data-sfx="down">
+                <span class="tlabel"><b>{`${TRACK} · ${ARTIST}`}</b><small>side a ·{" "}</small></span>
+                <span class="twin"><i class="reel" /><i class="reel" /></span>
+              </button>
+            </div>
+          </div>
+          <figcaption><b class="leg">listening</b>{ARTIST}, on loop. j. cole, prabh deep, travis scott, and slowthai fill the gaps.</figcaption>
+        </figure>
+        <figure class="toy">
+          <div class="bay cloth">
+            <div class="wall">
+              <span class="poster">
+                <i class="pin" />
+                <span class="art">
+                  <span class="fb" aria-hidden="true">{FILM}</span>
+                  {bill && <img src={bill} alt={`poster of the film ${FILM}`} loading="lazy" decoding="async" referrerpolicy="no-referrer" />}
+                </span>
+              </span>
+              <button class="stubs" id="stubs" aria-pressed="false" aria-label={`pinned ticket stubs, ${STUBS.map((s) => s.film).reverse().join(", ")}: fan them out`} data-sfx="flip">
+                {
+                  STUBS.map((s) => (
+                    <span class:list={["stub", { r: s.a < 0 }]} style={`--a:${s.a};--c:${s.c}`}>
+                      <small>{s.a ? "admit one" : "admit one · now watching"}</small><small>{s.seat}</small><b>{s.film}</b><em>{s.no}</em>
+                    </span>
+                  ))
+                }
+                <i class="pin" />
+              </button>
+            </div>
+          </div>
+          <figcaption><b class="leg">watching</b>{FILM}, again. i have opinions about the last scene.</figcaption>
+        </figure>
+        <figure class="toy">
+          <div class="bay">
+            <button class="roll" id="roll" aria-label="photo stack: send the top print to the back" data-sfx="pop">
+              {PRINTS.map((p) => <span class="print" style={`--pr:${p.tilt}deg`}><i class={p.ph} /><em>{p.name}</em></span>)}
+            </button>
+          </div>
+          <figcaption><b class="leg">photos</b>one roll a month. most of it is sky.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="mod">
+      <div class="g-head">
+        <div>
+          <h2 data-n="04">the garden <span class="tape">a.k.a. the guestbook</span></h2>
+          <p>everyone who drops by plants one thing. there is room for yours.</p>
+        </div>
+        <a class="btn o" href={`${BASE}/guestbook`}><span>plant yours</span></a>
+      </div>
+      <div class="bed" aria-hidden="true">
+        <svg class="soil" viewBox="0 0 100 34" preserveAspectRatio="none"><path d={soil}></path></svg>
+        {plants.map((p) => <i class="plant" style={p.style} set:html={p.svg} />)}
+        {flies.map((s) => <i class="fly" style={s} />)}
+      </div>
+    </section>
+  </div>
+</Mix>
+
+<style is:global>
+  /* The home page. Every selector holds .home, so nothing leaks into the kit. */
+  /* --card and --dark are paper and plastic: they do not flip with the theme, they only dim. */
+  .home{--card:#fbf7ea;--dark:#1b1a17;--cloth:color-mix(in oklab,var(--red) 56%,#1d0509);--pin:radial-gradient(circle at 35% 30%,#fff 0 14%,var(--sun) 42%,color-mix(in oklab,var(--sun) 44%,#000))}
+  [data-theme=night] .home{--card:#e3dccb;--cloth:color-mix(in oklab,var(--red) 22%,#0c0304)}
+  .home :is(.pad span,.th,.f-side,.also b,.spine){font:700 .72rem/1 var(--f-leg);font-stretch:74%;letter-spacing:.13em;text-transform:uppercase}
+  .home .more{display:inline-grid;place-items:center;min-width:40px;min-height:40px}
+
+  /* ── hero ── */
+  .home .hero{display:grid;grid-template-columns:minmax(0,1.62fr) minmax(300px,1fr);gap:clamp(26px,4vw,56px);align-items:start;padding-top:clamp(28px,3.4vw,40px)}
+  .home .s-top{display:flex;justify-content:space-between;gap:14px;padding:9px 14px 7px;border-bottom:2px solid color-mix(in srgb,currentColor 55%,transparent)}
+  .home .screen{display:grid;grid-template-columns:minmax(0,1fr) auto}
+  .home .screen>.s-top,.home .now{grid-column:1/-1}
+  .home h1{align-self:center;min-height:2.5em;margin:0;padding:.34em 0 .3em 14px;font:900 clamp(2.9rem,6.2vw,5.3rem)/.92 var(--f-dot);white-space:pre-line}
+  .home .me{align-self:end;margin:0;padding:12px 16px 10px 0;font-size:.6875rem;line-height:1.35;text-align:center}
+  .home .me svg{display:block;width:clamp(92px,12vw,150px);margin:0 auto 7px;fill:currentColor}
+  .home .eye{transform-box:fill-box;transform-origin:50% 50%;animation:hm-wink 6s infinite}
+  .home .now{display:flex;gap:12px;padding:8px 14px 9px;border-top:2px solid color-mix(in srgb,currentColor 55%,transparent);white-space:nowrap;text-decoration:none}
+  .home .now:focus-visible{outline-offset:-4px}
+  .home .now b{padding:0 .5em;background:var(--lcd-ink);color:var(--lcd);font-weight:400;text-shadow:none}
+  .home .belt{flex:1;min-width:0;overflow:hidden}
+  .home .track{display:flex;width:max-content;animation:hm-drift 30s linear infinite}
+  .home .now:hover .track{animation-play-state:paused}
+  .home .lede{max-width:35em;margin:1.3em 0;font-size:clamp(1.1rem,1.5vw,1.28rem);line-height:1.5}
+  .home .lede .q{color:var(--soft)}
+  .home .cta{display:flex;flex-wrap:wrap;gap:12px}
+
+  .home .ctl{display:grid;justify-items:center;gap:20px}
+  .home .ctl-top{display:flex;align-items:center;justify-content:space-around;gap:16px;width:100%}
+  .home .knob,.home .out{position:relative;display:grid;justify-items:center;gap:8px}
+  .home .knob{touch-action:none;cursor:grab;user-select:none}
+  .home .dial{position:relative;width:128px;aspect-ratio:1;margin:24px 24px 14px;border-radius:50%;background:radial-gradient(circle closest-side,#55524c,#2b2a27 76%,#0000 77%),repeating-conic-gradient(#191817 0 4deg,#3b3936 4deg 8deg);box-shadow:0 0 0 5px #131211,0 12px 16px -2px #0009,inset 0 2px 1px #fff3}
+  .home .dial::before{content:"";position:absolute;inset:-24px;border-radius:50%;background:repeating-conic-gradient(from -135.8deg,var(--ink) 0 1.6deg,#0000 1.6deg 27deg);
+    mask:radial-gradient(circle closest-side,#0000 84%,#000 85% 97%,#0000 98%),conic-gradient(from -138deg,#000 276deg,#0000 0);mask-composite:intersect}
+  .home .dial i{position:absolute;inset:0;border-radius:50%;rotate:calc((var(--v) - 5)*27deg);transition:rotate .1s}
+  .home .dial i::after{content:"";position:absolute;left:50%;top:6px;width:6px;height:30px;margin-left:-3px;border-radius:3px;background:var(--orange);box-shadow:0 0 10px var(--lcd-glow)}
+  .home .knob input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;pointer-events:none}
+  .home .knob:has(:focus-visible) .dial{outline:3px solid var(--ink);outline-offset:8px}
+  .home .vu{display:block;width:clamp(132px,13vw,168px);color:var(--dark);border-radius:8px;box-shadow:0 0 0 5px #1a1918,0 2px 0 5px var(--lite),0 0 40px var(--lcd-glow)}
+  .home .vu rect{fill:var(--vu)}
+  .home .vu text{font:400 11px var(--f-lcd);fill:currentColor}
+  .home .needle{transform-box:view-box;transform-origin:80px 104px;rotate:-30deg;animation:hm-vu 3.4s ease-in-out infinite alternate}
+  .home .pads{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,1.1vw,13px);width:100%;padding:clamp(10px,1.3vw,15px);border-radius:12px;background:var(--well);box-shadow:inset 0 2px 5px #0006,0 1px 0 var(--lite)}
+  .home .pad{appearance:none;display:grid;align-content:space-between;justify-items:start;aspect-ratio:1;border:0;border-radius:9px;padding:9px 8px;background:radial-gradient(130% 130% at 26% 16%,#fff3,#fff0 56%),var(--pad);color:#f4efe4;box-shadow:0 4px 0 var(--pad-edge),inset 0 1px 0 #fff4;text-align:left;cursor:pointer;touch-action:manipulation;transition:translate .05s,box-shadow .05s}
+  .home .pad b{font:400 .6875rem/1 var(--f-lcd);opacity:.75}
+  .home .pad span{font-size:.66rem;letter-spacing:.09em;line-height:1.15}
+  .home .pad.hit,.home .pad:active{translate:0 4px;box-shadow:0 0 0 var(--pad-edge),inset 0 1px 0 #fff4,inset 0 0 0 3px var(--orange),0 0 24px -2px var(--orange)}
+  [data-theme=night] .home .pad{box-shadow:0 4px 0 var(--pad-edge),inset 0 1px 0 #fff2,inset 0 0 26px -6px var(--orange),0 0 20px -8px var(--orange)}
+  [data-theme=night] .home .pad.hit,[data-theme=night] .home .pad:active{background:var(--orange);color:var(--on-orange);box-shadow:0 0 0 var(--pad-edge),0 0 34px 0 var(--orange)}
+
+  /* ── lately curious about ── */
+  .home .curious{display:flex;align-items:flex-start;flex-wrap:wrap;gap:16px 26px;padding-block:clamp(26px,3vw,36px)}
+  .home .labels{display:flex;flex:1;flex-wrap:wrap;gap:10px 12px;min-width:min(100%,320px);margin:0;padding:0;list-style:none}
+  /* Embossed label tape: white letters pushed up out of coloured plastic. */
+  .home .labels li{padding:.56em .95em .5em;border-radius:2px;background:linear-gradient(#fff3,#fff0 30%,#0002),var(--t,#1f1e1c);color:#fff;font:700 .84rem/1.2 var(--f-leg);letter-spacing:.11em;text-shadow:0 -1px 0 #0009,0 1px 1px #fff5;rotate:var(--r,-.6deg);box-shadow:0 2px 3px #0005}
+  .home .labels li:nth-child(3n+2){--t:#c2271b;--r:.8deg}
+  .home .labels li:nth-child(3n){--t:#1f5a44;--r:-.2deg}
+  .home .labels li:nth-child(4n){--r:1.1deg}
+
+  /* ── writing and til ── */
+  .home .split{display:grid;grid-template-columns:minmax(0,7fr) minmax(300px,5fr);gap:clamp(30px,4.8vw,66px);align-items:start}
+  .home .sheet{position:relative;padding:clamp(24px,3.4vw,42px) clamp(18px,3.4vw,42px);border-radius:2px;background:var(--paper);box-shadow:var(--drop);rotate:-.35deg}
+  .home .sheet::before{content:"";position:absolute;left:50%;top:-12px;width:104px;height:26px;margin-left:-52px;rotate:1.5deg;background:var(--tapec);opacity:.92;clip-path:polygon(0 0,100% 0,calc(100% - 3px) 50%,100% 100%,0 100%,3px 50%)}
+  .home .floppy{position:relative;display:block;padding:100px 22px 30px;border-radius:7px 24px 7px 7px;background:linear-gradient(#fff3,#fff0 30%),var(--orange);color:var(--dark);text-decoration:none;text-transform:lowercase;box-shadow:inset 0 0 0 1.5px #0003,inset 0 2px 0 #fff6,0 5px 0 color-mix(in oklab,var(--orange) 60%,#000),var(--drop);transition:translate .08s,box-shadow .08s}
+  .home .floppy::before{content:"";position:absolute;left:15%;top:0;width:66%;height:82px;border-radius:0 0 4px 4px;background:#00000030}
+  .home .floppy::after{content:"";position:absolute;left:7px;bottom:8px;width:9px;height:9px;border-radius:1px;background:#0006}
+  .home .shutter{position:absolute;left:31%;top:0;width:50%;height:82px;border-radius:0 0 3px 3px;background:linear-gradient(90deg,#aeb2b7,#f1f3f5 22%,#c2c6ca 52%,#e4e6e9 80%,#a2a6ab);box-shadow:0 1px 2px #0007;transition:translate .28s cubic-bezier(.3,.7,.4,1.2)}
+  .home .shutter::after{content:"";position:absolute;left:14%;top:12px;bottom:10px;width:26%;border-radius:2px;background:var(--dark)}
+  .home .floppy:hover .shutter,.home .floppy:focus-visible .shutter{translate:-30% 0}
+  .home .floppy:active{translate:0 4px;box-shadow:inset 0 0 0 1.5px #0003,inset 0 2px 0 #fff6,0 1px 0 color-mix(in oklab,var(--orange) 60%,#000)}
+  .home .f-label{display:block;padding:0 16px 17px;border-radius:3px;background:#f8f2e2;box-shadow:0 1px 0 #fff8,inset 0 0 0 1px #0002}
+  .home .f-side{display:flex;justify-content:space-between;gap:10px;margin:0 -16px 13px;padding:9px 16px 8px;border-radius:3px 3px 0 0;background:var(--dark);color:#f8f2e2}
+  .home .f-label .meta{display:block;font:500 .76rem/1.35 var(--f-code);color:#5d584e}
+  .home .f-label strong{display:block;margin:.34em 0 .36em;font:800 clamp(1.65rem,2.6vw,2.1rem)/1 var(--f-leg);font-stretch:68%;text-wrap:balance}
+  .home .f-label .desc{display:block;font-size:.97rem;line-height:1.42}
+  .home .tracks{margin:30px 0 20px;padding:0;list-style:none;border-top:2px solid var(--ink)}
+  .home .tracks a,.home .th{display:grid;grid-template-columns:2.5em minmax(0,1fr) 5em 3.3em;gap:12px;align-items:baseline;padding:13px 4px;border-bottom:1px solid var(--hair);text-decoration:none}
+  .home .th{padding-block:9px;color:var(--soft)}
+  .home .tracks time,.home .tracks em,.home .th span:nth-child(n+3){text-align:right}
+  .home .tracks i{padding:.34em 0 .3em;border-radius:2px;background:var(--ink);color:var(--paper);font:600 .78rem/1 var(--f-code);text-align:center}
+  .home .tracks b{font:600 1.17rem/1.25 var(--f-body);text-transform:lowercase}
+  .home .tracks time,.home .tracks em{font:500 .8rem/1 var(--f-code);color:var(--soft)}
+  .home .tracks a:hover i,.home .tracks a:focus-visible i{background:var(--orange);color:var(--on-orange)}
+  .home .tracks a:hover b{text-decoration:underline var(--orange) 2px;text-underline-offset:.2em}
+
+  .home .til{position:sticky;top:24px}
+  .home .til-lcd{min-height:12em}
+  /* The voice is lowercase, but code keeps its case. */
+  .home .til-txt{padding:14px 14px 18px;font-size:1.375rem;line-height:1.32;text-transform:lowercase}
+  .home .til-txt code{text-transform:none}
+  .home .slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0 14px}
+  .home .til-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+
+  /* ── off the clock: three bays of the unit. The middle one is a shadow box, lined with cloth. ── */
+  .home .toys{display:grid;grid-template-columns:minmax(0,33fr) minmax(0,48fr) minmax(0,29fr);gap:14px 22px}
+  /* The figures share one caption row, so the three labels start on one line. */
+  .home .toy{display:grid;grid-row:span 2;grid-template-rows:subgrid;margin:0}
+  .home .bay{container-type:inline-size;display:grid;place-items:center;min-height:334px;padding:18px 14px;border-radius:12px;background:var(--well);box-shadow:inset 0 2px 5px #0006,0 1px 0 var(--lite)}
+  .home .toy figcaption{padding:0 4px;font-size:.98rem;line-height:1.4}
+  .home .toy figcaption b{display:block;margin-bottom:.6em;color:var(--soft)}
+  /* :where keeps this reset weaker than the rules of each object. */
+  .home :where(.toy button){appearance:none;border:0;padding:0;background:none;color:var(--dark);font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:translate .07s}
+  .home .toy button:active{translate:0 2px}
+  .home .art{position:relative;display:block;overflow:hidden}
+  .home .art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .home .fb{position:absolute;inset:0;padding:8px}
+  .home .pin{position:absolute;z-index:2;left:50%;width:11px;height:11px;margin-left:-5.5px;border-radius:50%;background:var(--pin);box-shadow:1px 3px 2px #0007}
+
+  .home .deck{display:grid;width:290px;color:var(--dark)}
+  .home .case{position:relative;display:grid;grid-template-columns:18px 130px minmax(0,1fr);width:272px;padding:6px;border-radius:5px;background:var(--card);box-shadow:inset 0 0 0 1.5px #0003,var(--drop);rotate:-3deg;cursor:pointer}
+  /* The clear lid: two streaks of glare over the insert. */
+  .home .case::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(112deg,#fff5 0 13%,#fff0 14% 56%,#fff3 57% 61%,#fff0 62%);box-shadow:inset 0 0 0 3px #fff6}
+  .home .spine{display:grid;place-items:center;background:var(--dark);color:var(--card);font-size:.58rem;writing-mode:vertical-rl;rotate:180deg}
+  .home .case .art{aspect-ratio:1}
+  .home .case .fb{background:radial-gradient(circle at 50% 60%,var(--dark) 0 6%,var(--sun) 7% 21%,#0000 22%),repeating-radial-gradient(circle at 50% 60%,var(--dark) 0 1px,#0000 1px 7px),var(--orange);font:400 1.1rem/1 var(--f-hand)}
+  .home .also{padding:5px 2px 0 11px}
+  .home .also b{display:block;font-size:.6rem;line-height:1.25;color:#5d584e}
+  .home .also ul{margin:.45em 0 0;padding:0;list-style:none;font:400 .98rem/1.2 var(--f-hand)}
+  .home .cass{position:relative;z-index:1;justify-self:end;width:258px;aspect-ratio:1.58;margin-top:-8px;border-radius:9px;background:linear-gradient(#f7f4ea,#dcd8c8);box-shadow:var(--drop),inset 0 0 0 2px #00000026,inset 0 2px 0 #fffa;rotate:2.5deg}
+  .home .cass::before{content:"";position:absolute;left:17%;right:17%;bottom:0;height:19%;background:#cbc6b4;clip-path:polygon(6% 0,94% 0,100% 100%,0 100%)}
+  .home .tlabel{position:absolute;inset:7% 5.5% 26%;padding:6px 10px;border-radius:5px;background:linear-gradient(#0000 68%,var(--orange) 68% 78%,var(--sun) 78% 89%,var(--blue) 89%),#fffdf5;box-shadow:inset 0 0 0 1.5px #0003;text-align:left}
+  .home .tlabel b{display:block;font:400 1rem/1.15 var(--f-hand);white-space:nowrap}
+  .home .tlabel small{display:block;font:700 .58rem/1.5 var(--f-leg);font-stretch:74%;letter-spacing:.13em;text-transform:uppercase}
+  .home .tlabel small::after{content:"paused"}
+  .home .cass[aria-pressed=true] small::after{content:"playing"}
+  .home .twin{position:absolute;left:21%;right:21%;top:36%;display:flex;align-items:center;justify-content:space-between;height:27%;padding:0 4%;border-radius:99px;background:var(--dark);box-shadow:inset 0 2px 5px #000}
+  .home .reel{height:84%;aspect-ratio:1;border-radius:50%;background:radial-gradient(var(--dark) 0 22%,#0000 23%),repeating-conic-gradient(#f4f0df 0 16deg,#565c58 0 60deg);box-shadow:0 0 0 3px #f4f0df;animation:hm-spin 5s linear infinite}
+  .home .cass[aria-pressed=false] .reel{animation-play-state:paused}
+
+  .home .cloth{position:relative;overflow:clip;border:6px solid #1a1918;background:repeating-linear-gradient(0deg,#0000 0 2px,#00000017 2px 3px),repeating-linear-gradient(90deg,#0000 0 2px,#ffffff0b 2px 3px),var(--cloth);box-shadow:inset 0 14px 26px -12px #000c,0 2px 0 var(--lite)}
+  /* The glass of the box catches the light. */
+  .home .cloth::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(112deg,#fff0 30%,#ffffff1c 38%,#fff0 46%,#fff0 56%,#ffffff0f 59%,#fff0 64%)}
+  .home .cloth :focus-visible{outline-color:#fff}
+  .home .wall{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;justify-items:center;width:100%;padding-top:14px}
+  .home .poster{position:relative;width:80px;padding:4px;background:var(--card);box-shadow:0 0 0 1.5px #1a1918,0 7px 10px -2px #000a;rotate:-2deg}
+  .home .poster .pin{top:-5px}
+  .home .poster .art{aspect-ratio:27/40}
+  .home .poster .fb{background:radial-gradient(circle at 66% 50%,var(--sun) 0 10%,#0000 11%),linear-gradient(#1c2a6b,#5a4fb0 50%,#f08a5d 82%,#f9d27a);color:#fff;font:700 1.05rem/.95 var(--f-serif)}
+  /* zoom shrinks the stubs and their type together. The bay sets the size and the width of the fan. */
+  .home .stubs{--fan:34deg;position:relative;display:grid;width:142px;height:236px;zoom:.7;filter:drop-shadow(0 6px 5px #00000073)}
+  /* The title sits at the outer end of a stub, so it still shows when the stubs fan out. */
+  .home .stub{grid-area:1/1;position:relative;display:grid;align-content:start;gap:9px;padding:32px 11px 10px;background:var(--c);text-align:left;transform-origin:50% 11px;rotate:calc(var(--a)*5deg);transition:rotate .5s cubic-bezier(.3,.7,.4,1.4);
+    mask:radial-gradient(circle 7px at 0 60%,#0000 96%,#000) left/51% 100% no-repeat,radial-gradient(circle 7px at 100% 60%,#0000 96%,#000) right/51% 100% no-repeat}
+  .home .stub.r{text-align:right}
+  .home .stub::before{content:"";position:absolute;inset:calc(60% - 30px) 11px auto;height:20px;background:repeating-linear-gradient(90deg,var(--dark) 0 2px,#0000 2px 4px,var(--dark) 4px 5px,#0000 5px 9px,var(--dark) 9px 12px,#0000 12px 14px);opacity:.75}
+  .home .stub::after{content:"";position:absolute;left:10px;right:10px;top:60%;border-top:2px dashed #00000080}
+  .home .stub small{font:700 .74rem/1.2 var(--f-leg);font-stretch:74%;letter-spacing:.08em;text-transform:uppercase}
+  .home .stub b{position:absolute;inset:auto 11px 9px;font:700 1.36rem/.94 var(--f-serif)}
+  .home .stub em{position:absolute;inset:64% 11px auto;font:600 .85rem/1 var(--f-code);font-style:normal}
+  .home .stubs[aria-pressed=true] .stub{rotate:calc(var(--a)*var(--fan))}
+  .home .stubs .pin{top:6px}
+  /* A bay narrower than the cassette (a 320px phone): the two wide objects shrink to stay inside. */
+  @container (max-width:289px){
+    .home .deck{zoom:.86}
+    .home .poster{width:64px}
+    .home .stubs{--fan:30deg;zoom:.6}
+  }
+  @container (min-width:430px){
+    .home .poster{width:134px}
+    .home .poster .fb{font-size:1.5rem}
+    .home .stubs{--fan:35deg;zoom:.85;margin-left:14px}
+  }
+
+  .home .roll{display:grid;padding:0 14px}
+  .home .print{grid-area:1/1;width:196px;padding:10px 10px 0;background:var(--card);box-shadow:var(--drop);rotate:var(--pr);transition:translate .28s ease-out,rotate .28s ease-out}
+  .home .print i{display:block;aspect-ratio:1}
+  .home .print em{display:block;font:400 1rem/2.5 var(--f-hand);font-style:normal;text-align:center}
+  .home .print.away{translate:34% -12%;rotate:15deg}
+  .home .ph1{background:radial-gradient(120% 60% at 30% 122%,#15131f 60%,#0000 61%),linear-gradient(#1c2a6b,#5a4fb0 52%,#f08a5d 76%,#f9d27a)}
+  .home .ph2{background:linear-gradient(115deg,#0000 38%,#fff3c4d9 38% 60%,#0000 60%),linear-gradient(#c98f62,#b3764c)}
+  .home .ph3{background:conic-gradient(from 166deg at 50% 58%,#3b3b40 0 28deg,#0000 0),linear-gradient(#0000 58%,#5c9a5b 58%),linear-gradient(#9fd3e8,#eef5dc 58%)}
+  .home .ph4{background:radial-gradient(circle at 28% 40%,#ffd36b 0,#ffd36b00 13%),radial-gradient(circle at 62% 58%,#ff7a59 0,#ff7a5900 17%),radial-gradient(circle at 78% 28%,#8fd3ff 0,#8fd3ff00 11%),radial-gradient(circle at 44% 76%,#ffd36b99 0,#ffd36b00 9%),#12323a}
+  /* At night the objects dim, and one warm light hangs over the cloth. */
+  [data-theme=night] .home :is(.case,.cass,.poster,.print){filter:brightness(.84)}
+  [data-theme=night] .home .stubs{filter:brightness(.82) drop-shadow(0 6px 5px #000)}
+  [data-theme=night] .home .cloth{box-shadow:inset 0 14px 26px -12px #000c,inset 0 70px 60px -50px var(--lcd-glow),0 2px 0 var(--lite)}
+
+  /* ── the garden strip ── */
+  .home .g-head{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:18px}
+  .home .g-head h2{margin-bottom:.35em}
+  .home .g-head p{max-width:34em;margin:0}
+  .home .bed{position:relative;height:170px;margin-top:26px;overflow:hidden;border-radius:12px;background:linear-gradient(var(--well),color-mix(in srgb,var(--sun) 34%,var(--paper)));box-shadow:inset 0 2px 5px #0006,0 1px 0 var(--lite)}
+  .home .soil{position:absolute;inset:auto 0 0;width:100%;height:34px;fill:var(--leaf)}
+  .home .plant{position:absolute;left:var(--gx);bottom:var(--gb);width:calc(86px*var(--s));margin-left:calc(-43px*var(--s));transform-origin:50% 100%;animation:hm-sway var(--d) ease-in-out var(--dl) infinite alternate}
+  .home .plant svg{display:block;width:100%;height:auto;overflow:visible}
+  .home .fly{position:absolute;display:none;width:5px;height:5px;border-radius:50%;background:#fff1b8;box-shadow:0 0 10px 3px #ffd45e,0 0 24px 9px #ffd45e55;opacity:0;animation:hm-glow var(--d) ease-in-out var(--dl) infinite,hm-wander calc(var(--d)*2.3) ease-in-out var(--dl) infinite alternate}
+  [data-theme=night] .home .bed{background:linear-gradient(#0b0c18,#1d2156)}
+  [data-theme=night] .home .soil{fill:color-mix(in oklab,var(--leaf) 46%,#000)}
+  [data-theme=night] .home .fly{display:block}
+
+  @keyframes hm-wink{0%,95%,100%{scale:1 1}97%{scale:1 .1}}
+  @keyframes hm-drift{to{transform:translateX(-50%)}}
+  @keyframes hm-vu{to{rotate:-21deg}}
+  @keyframes hm-spin{to{rotate:1turn}}
+  @keyframes hm-sway{from{rotate:-2.4deg}to{rotate:2.4deg}}
+  @keyframes hm-glow{0%,100%{opacity:0}40%,60%{opacity:1}}
+  @keyframes hm-wander{to{translate:var(--wx) var(--wy)}}
+
+  @media (prefers-reduced-motion:reduce){
+    .home .now{white-space:normal}
+    .home .track{display:block;width:auto}
+    .home .track [aria-hidden]{display:none}
+    .home .fly{opacity:.8}
+  }
+  @media (max-width:1180px){
+    .home .toys{grid-template-columns:minmax(0,520px);justify-content:center}
+    .home .bay{min-height:0}
+    .home .toy figcaption{padding-bottom:24px}
+  }
+  @media (max-width:900px){
+    .home .hero,.home .split{grid-template-columns:minmax(0,1fr)}
+    .home h1{font-size:clamp(3.1rem,11vw,5.3rem)}
+    .home .til{position:static}
+  }
+  @media (max-width:560px){
+    .home .mod::before,.home .mod::after{display:none}
+    .home .tracks a,.home .th{grid-template-columns:2.5em minmax(0,1fr) 3.3em}
+    .home .tracks time,.home .th span:nth-child(3){display:none}
+    .home h1{grid-column:1/-1;font-size:min(3.1rem,13.4vw)}
+    .home .me{display:flex;align-items:center;gap:12px;grid-column:1/-1;padding:0 14px 12px;text-align:left}
+    .home .me svg{width:64px;margin:0}
+    .home .til-txt{font-size:1.03125rem;line-height:1.45}
+    .home .til-lcd{min-height:11em}
+  }
+</style>
+
+<script>
+  import { $, $$, calm, sfx, setVol, getVol } from "../../../scripts/mix.js";
+
+  const say = (m: string) => ($("#lcd-msg").textContent = m);
+  document.addEventListener("mix:sound", (e) => say((e as CustomEvent<boolean>).detail ? "sound on." : "sound off."));
+
+  const typed = $("#typed"), HI = typed.textContent;
+  if (!calm) { let i = 0; typed.textContent = ""; const t = setInterval(() => { typed.textContent = HI.slice(0, ++i); if (i >= HI.length) clearInterval(t); }, 90); }
+
+  const needle = $(".home .needle");
+  const bump = () => calm || needle.animate({ rotate: ["22deg", "-28deg"] }, { duration: 340, easing: "ease-out" });
+
+  const knob = $("#knob"), volIn = $("#vol");
+  function turnTo(v: number) {
+    if (v === getVol()) return;
+    setVol(v); volIn.value = v; knob.style.setProperty("--v", v); $("#lcd-vol").textContent = "vol " + String(v).padStart(2, "0");
+    sfx("tick");
+  }
+  volIn.oninput = () => turnTo(+volIn.value);
+  const turn = (e: PointerEvent) => {
+    const b = $(".dial", knob).getBoundingClientRect(), deg = Math.atan2(e.clientX - b.left - b.width / 2, b.top + b.height / 2 - e.clientY) * 180 / Math.PI;
+    turnTo(Math.round((Math.max(-135, Math.min(135, deg)) + 135) / 27));
+  };
+  knob.onpointerdown = (e: PointerEvent) => { knob.setPointerCapture(e.pointerId); knob.onpointermove = turn; turn(e); };
+  // Focus moves to the hidden slider after the press, so the arrow keys work next.
+  knob.onpointerup = knob.onpointercancel = () => { knob.onpointermove = null; volIn.focus({ preventScroll: true }); };
+
+  const pads = $$("#pads .pad").map((b, i) => {
+    const hit = () => { sfx(b.dataset.k); bump(); say(`pad ${i + 1}: ${b.lastElementChild.textContent}`); b.classList.add("hit"); setTimeout(() => b.classList.remove("hit"), 120); };
+    b.onpointerdown = hit;
+    b.onclick = (e: MouseEvent) => e.detail || hit(); // a key press arrives as a click that no pointer made
+    return hit;
+  });
+  addEventListener("keydown", (e) => { if (!(e.target as Element).closest?.("input,textarea,dialog") && !e.metaKey && !e.ctrlKey && !e.altKey) pads[+e.key - 1]?.(); });
+
+  $("#writing").addEventListener("pointerdown", (e: PointerEvent) => { if ((e.target as Element).closest(".floppy,.tracks a")) { sfx("load"); say("loading..."); } });
+
+  const tilLcd = $("#til-lcd"), slides = $$(".slot", tilLcd), keys = $$("#slots .fn");
+  let til = 0;
+  function loadTil(i: number) {
+    til = i;
+    slides.forEach((s, j) => (s.hidden = j !== i));
+    keys.forEach((b, j) => { b.classList.toggle("on", j === i); b.setAttribute("aria-pressed", j === i); });
+    sfx("blip", .05); calm || tilLcd.animate({ filter: ["brightness(1.3)", "none"] }, 240);
+  }
+  keys.forEach((b, i) => (b.onclick = () => loadTil(i)));
+  $("#til-next").onclick = () => loadTil((til + 1) % slides.length);
+
+  // The three objects share one press: flip the state when the object has one, then play its voice.
+  const press = (b: HTMLElement) => { if (b.hasAttribute("aria-pressed")) b.setAttribute("aria-pressed", String(b.getAttribute("aria-pressed") !== "true")); sfx(b.dataset.sfx); };
+  const deck = $("#deck"), roll = $("#roll");
+  deck.onclick = $("#stubs").onclick = (e: MouseEvent) => press(e.currentTarget as HTMLElement);
+  $(".home .case").onclick = () => deck.click(); // the case is part of the same object
+  roll.onclick = () => {
+    const top = roll.lastElementChild;
+    if (top.classList.contains("away")) return;
+    press(roll); top.classList.add("away");
+    // Reading the layout makes the print slide back from where it flew to.
+    setTimeout(() => { roll.prepend(top); void top.offsetWidth; top.classList.remove("away"); }, calm ? 0 : 270);
+  };
+  // A picture that fails to load leaves the drawn one under it in view.
+  $$("#off img").forEach((i) => { const drop = () => i.remove(); i.complete && !i.naturalWidth ? drop() : i.addEventListener("error", drop); });
+</script>
