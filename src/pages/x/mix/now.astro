@@ -4,7 +4,7 @@ import { BASE } from "../../../lib/mix";
 // ponytail: now.md names the old Post layout, so a module import of it (Content or compiledContent) loads the CSS of
 // the old site into this page. Read the text instead, and convert the small Markdown subset that the file uses.
 // When now.md leaves src/pages, drop its `layout` line, import { Content, frontmatter } from it, and delete md().
-import raw from "../../../../archive/old-site/src/pages/now.md?raw";
+import raw from "../../../../v0/src/pages/now.md?raw";
 
 const [, head = "", text = ""] = raw.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/) ?? [];
 const unquote = (v: string) => v.replace(/^(["'])(.*)\1$/, "$2");

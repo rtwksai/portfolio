@@ -3,7 +3,7 @@
 //   node scripts/test-guestbook.mjs
 import { chromium } from "playwright";
 
-const BASE = process.env.BASE ?? "http://localhost:4321";
+const BASE = process.env.BASE ?? "http://localhost:4320";
 const browser = await chromium.launch({ channel: "chrome" });
 let failures = 0;
 const check = (label, pass, extra = "") => {

@@ -1,0 +1,3 @@
+# The old site stays out of search. Its posts are also on the main site, which is the one to index.
+/*
+  X-Robots-Tag: noindex

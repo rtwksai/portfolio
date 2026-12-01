@@ -4,12 +4,5 @@
   "compatibility_date": "2026-08-01",
   "compatibility_flags": ["nodejs_compat"],
   "observability": { "enabled": true },
-  "assets": { "not_found_handling": "404-page" },
-  "d1_databases": [
-    {
-      "binding": "DB",
-      "database_name": "rtwksai",
-      "database_id": "00000000-0000-0000-0000-000000000000"
-    }
-  ]
+  "assets": { "not_found_handling": "404-page" }
 }

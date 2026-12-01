@@ -2,7 +2,7 @@
 import { getEntry } from "astro:content";
 
 /** Do nothing for a minute and you get unsolicited advice. Lines live in
- *  src/content/advice/lines.md — add bullets, no code change needed. */
+ *  content/advice/lines.md — add bullets, no code change needed. */
 const advice = await getEntry("advice", "lines");
 const lines = advice?.data.lines ?? [];
 ---

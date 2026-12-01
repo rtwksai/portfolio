@@ -1,13 +1,18 @@
-# rtwksai.com
+# v0.rtwksai.com
+
+This folder is the site before the desk design, complete. It is its own Astro project and its own
+Worker (`rtwksai-v0`). It has only pages, layouts, and styles: the posts, notes, shelf, and projects
+come from `content/` at the repo root, the same folder that the main site reads.
 
 Astro → Cloudflare Workers. Static by default, one on-demand route for the guestbook.
 
 ```sh
-npm run dev            # localhost:4321  (add --background to detach)
-npm run check          # astro check
-npm run build
-npm run shoot /log     # screenshots a route in both themes at 820px and 420px
+npm run dev:v0               # localhost:4320
+npm run build:v0             # to v0/dist/
+npx astro check --root v0
 ```
+
+Run the `npm` commands from any folder. Run the `wrangler` commands below from inside `v0/`.
 
 ## The design language
 
@@ -67,7 +72,7 @@ How it works, and why:
 - **`database_id` keys the local store.** Change it and miniflare silently starts a *new* empty
   database — re-run the schema if the table vanishes.
 - Astro's CSRF origin check rejects POSTs with no `Origin` header, so `curl` needs
-  `-H "Origin: http://localhost:4321"`.
+  `-H "Origin: http://localhost:4320"`.
 
 ## Deploying
 
@@ -79,11 +84,11 @@ npx wrangler login
 npx wrangler d1 create rtwksai              # copy the id into wrangler.jsonc
 npx wrangler d1 execute rtwksai --remote --file=schema.sql
 npx wrangler secret put GUESTBOOK_SALT      # any long random string
-npm run build && npx wrangler deploy        # → rtwksai.<subdomain>.workers.dev
+npm run build:v0 && npx wrangler deploy     # → v0.rtwksai.com
 ```
 
-Check the preview URL, then point `rtwksai.com` at the Worker (Workers Routes, or a custom domain
-on the Worker). The old Next.js site keeps serving until you do.
+`wrangler.jsonc` names `v0.rtwksai.com` as a custom domain, so the deploy also makes the DNS record.
+The zone `rtwksai.com` must be in the same Cloudflare account.
 
 Turnstile is optional and off until you add keys:
 
@@ -100,10 +105,9 @@ need `main` or `assets`.
 ## Verifying
 
 ```sh
-npm run check                     # astro check
+npx astro check                   # from inside v0/
 node scripts/a11y.mjs             # axe over every route, both themes
 node scripts/test-guestbook.mjs   # draws with a real pointer, then repeats with JS off
-npm run shoot /log                # screenshots, both themes, 820px and 420px
 ```
 
 `_redirects` is a Cloudflare static-asset feature, so `/blog/*` 404s under `astro dev` and only

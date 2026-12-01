@@ -6,10 +6,13 @@
     "node": ">=22.12.0"
   },
   "scripts": {
-    "media": "cp -R content/media/. public/",
+    "media": "cp -R content/media/. public/ && cp -R content/media/. v0/public/",
     "dev": "npm run media && wrangler types && astro dev",
     "build": "npm run media && wrangler types && astro build",
     "preview": "astro preview",
+    "dev:v0": "npm run media && wrangler types --cwd v0 && astro dev --root v0 --port 4320",
+    "build:v0": "npm run media && wrangler types --cwd v0 && astro build --root v0",
+    "preview:v0": "astro preview --root v0 --port 4320",
     "check": "astro check",
     "shoot": "node scripts/shoot.mjs",
     "astro": "astro"

@@ -3,7 +3,7 @@
 import { chromium } from "playwright";
 import { AxeBuilder } from "@axe-core/playwright";
 
-const BASE = process.env.BASE ?? "http://localhost:4321";
+const BASE = process.env.BASE ?? "http://localhost:4320";
 const ROUTES = [
   "/",
   "/log",
