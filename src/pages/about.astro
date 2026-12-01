@@ -1,0 +1,124 @@
+---
+import { getCollection, getEntry, render } from "astro:content";
+import Desk from "../layouts/Desk.astro";
+import { BASE } from "../lib/desk";
+
+// Most recent first, as on the old projects page.
+const projects = (await getCollection("projects")).sort((a, b) => b.data.year - a.data.year);
+// The owner writes the letter in src/content/pages/about.md. An empty file hides the letter.
+const about = await getEntry("pages", "about");
+const Letter = about?.body?.trim() ? (await render(about)).Content : null;
+// Each index card sits at its own small angle.
+const TILT = [-1.4, 1.1, 0.8, -1];
+---
+
+<Desk title="about · rtwksai" description="a letter for you, the things rithwik built, and where to write." page="about">
+  <section class="ab-top">
+    <h1 class="ab-h">whose <em>desk</em> is this<b>?</b>{" "}<span class="hand">a.k.a. about</span></h1>
+
+    {Letter ? <div class="ab-letter tape"><Letter /></div> : <p class="hand">the letter is not written yet.</p>}
+  </section>
+
+  <section class="sec">
+    <h2>things i built <span class="hand">most recent first</span></h2>
+    <ul class="ab-cards">
+      {
+        projects.map(({ data }, i) => (
+          <li class="ab-card obj tape" style={`--r:${TILT[i % TILT.length]}deg`}>
+            <h3>{data.title}</h3>
+            <b class="ab-yr">{data.year}</b>
+            <p class="ab-st">{data.stack.join(" · ")}</p>
+            <p class="ab-foot">
+              <span class="ab-ln">
+                {data.url && <a class="w" href={data.url}>site ↗</a>}
+                {data.repo && <a class="w" href={data.repo}>repo ↗</a>}
+              </span>
+              <i class:list={["ab-ink", data.status]}>{data.status}</i>
+            </p>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="hand ab-note">the archived ones are archived honestly, not politely.</p>
+  </section>
+
+  <section class="sec">
+    <h2>where to write <span class="hand">pick one</span></h2>
+    <ul class="ab-keys">
+      <li>
+        <p>something here made you think.</p>
+        <a class="key" href="mailto:hi@rtwksai.com"><span>email</span></a>
+        <small>hi@rtwksai.com</small>
+      </li>
+      <li>
+        <p>you dropped by.</p>
+        <a class="key" style="--c:var(--leaf);--on:var(--on-leaf)" href={`${BASE}/guestbook`}><span>plant a flower</span></a>
+        <small>everyone does.</small>
+      </li>
+      <li>
+        <p>you want the next post.</p>
+        <a class="key" style="--c:var(--sun);--on:var(--on-sun)" href="/rss.xml"><span>rss</span></a>
+        <small>/rss.xml</small>
+      </li>
+    </ul>
+  </section>
+</Desk>
+
+<style is:global>
+  .ab-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:30px clamp(24px,5vw,70px);align-items:start;padding-top:clamp(6px,2vw,26px)}
+  .ab-h{isolation:isolate;margin:0 0 .45em;font:var(--w-display) clamp(3rem,6.4vw,5rem)/.9 var(--f-display);font-stretch:var(--stretch);letter-spacing:var(--track)}
+  .ab-h em{position:relative;font-style:normal;white-space:nowrap}
+  /* The highlighter stroke of the desk mock. */
+  .ab-h em::after{content:"";position:absolute;z-index:-1;left:-3%;right:-3%;bottom:.04em;height:.3em;background:var(--sun);border-radius:40% 60% 50% 40%/60% 50% 60% 50%;rotate:-1.2deg;filter:url(#rough)}
+  .ab-h b{color:var(--red)}
+  .ab-h .hand{margin-left:.3em;font-size:1.3rem;vertical-align:.4em}
+
+  /* ── the letter: a hand-written sheet, taped next to the title ── */
+  .ab-letter{position:relative;justify-self:end;width:100%;max-width:560px;margin-top:20px;padding:34px 30px 26px;background:var(--raise);border-radius:6px;box-shadow:var(--shadow);font:400 1.14rem/1.6 var(--f-hand);rotate:-1.2deg}
+  .ab-letter p{margin:0 0 .8em}
+  .ab-letter a{text-decoration:underline wavy var(--red) 1.5px;text-underline-offset:.24em}
+
+  /* ── projects: ruled index cards, taped to the sheet ── */
+  .ab-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:46px clamp(24px,4vw,50px);margin:36px 0 0;padding:0;list-style:none}
+  /* From the top: grain, the red rule under the title, a clear strip for the title, the blue rules. */
+  .ab-card{--lh:30px;--top:68px;--rule:color-mix(in srgb,var(--blue) 26%,transparent);position:relative;display:grid;grid-template:"t y" var(--top) "s s" auto "f f" 1fr/minmax(0,1fr) auto;column-gap:14px;aspect-ratio:2/1;padding:0 22px 14px;border-radius:4px;box-shadow:var(--shadow);
+    background:var(--grain),
+      linear-gradient(color-mix(in srgb,var(--red) 70%,transparent) 0 0) 0 var(--top)/100% 2px no-repeat,
+      linear-gradient(var(--raise) 0 0) 0 0/100% var(--top) no-repeat,
+      linear-gradient(#0000 calc(var(--lh) - 1px),var(--rule) 0) 0 calc(var(--top) + 2px)/100% var(--lh),
+      var(--raise)}
+  .ab-card h3{grid-area:t;align-self:end;margin:0 0 8px}
+  .ab-yr{grid-area:y;align-self:end;margin-bottom:7px;font:var(--w-display) 2.1rem/1 var(--f-display);font-stretch:var(--stretch);letter-spacing:var(--track);color:var(--red)}
+  .ab-st{grid-area:s;margin:0;font:500 .86rem/var(--lh) var(--f-mono);color:var(--soft);text-transform:lowercase}
+  .ab-foot{grid-area:f;align-self:end;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:40px;margin:0}
+  .ab-ln{display:flex;gap:18px}
+  .ab-ln a{display:inline-grid;place-items:center;min-height:40px}
+  /* The status is a rubber stamp mark. */
+  .ab-ink{margin-right:4px;padding:6px 9px 5px 11px;border:2px solid;border-radius:5px;outline:1px solid;outline-offset:2px;color:var(--soft);font:700 .68rem/1 var(--f-mono);letter-spacing:.2em;text-transform:uppercase;rotate:-4deg}
+  .ab-ink.live{color:color-mix(in srgb,var(--leaf) 74%,var(--ink));rotate:3deg}
+  .ab-ink.shelved{color:var(--blue)}
+  .ab-note{margin:34px 0 0 8px}
+
+  /* ── where to write: one keycap for each reason ── */
+  .ab-keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px clamp(20px,3vw,40px);margin:30px 0 0;padding:0;list-style:none}
+  .ab-keys li{display:grid;justify-items:start;align-content:start;gap:16px}
+  .ab-keys p{margin:0;font-size:1.14rem;line-height:1.4}
+  .ab-keys small{font:400 .8rem/1.2 var(--f-mono);color:var(--soft)}
+
+  html[data-theme=night] .ab-card{--rule:color-mix(in srgb,var(--blue) 30%,transparent)}
+
+  @media (max-width:900px){
+    .ab-top{grid-template-columns:minmax(0,1fr)}
+    .ab-letter{justify-self:center}
+    /* A long title takes two lines here. The smaller size keeps it clear of the tape. */
+    .ab-card h3{font-size:1.3rem}
+  }
+  @media (max-width:640px){
+    .ab-h .hand{display:block;margin:.5em 0 0;vertical-align:0}
+    .ab-cards,.ab-keys{grid-template-columns:minmax(0,1fr)}
+    .ab-card{aspect-ratio:5/3;padding-inline:18px}
+    /* Padding on an inline link makes the touch target taller and moves nothing. */
+    .ab-letter a{padding-block:.6em}
+  }
+</style>
+

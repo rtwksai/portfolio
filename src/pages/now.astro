@@ -1,0 +1,131 @@
+---
+import { getEntry, render } from "astro:content";
+import Desk from "../layouts/Desk.astro";
+
+// The owner writes this page in src/content/pages/now.md. An empty file gives an empty sheet.
+const now = await getEntry("pages", "now");
+const Body = now?.body?.trim() ? (await render(now)).Content : null;
+const { updated, status = "" } = now?.data ?? {};
+const LEDE = "what i am working on, reading, and thinking about lately.";
+
+const iso = updated?.toISOString().slice(0, 10);
+const days = updated ? Math.floor((Date.now() - +updated) / 864e5) : 0;
+const date = updated?.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric", timeZone: "UTC" }).toLowerCase();
+// ISO week: the week that holds the Thursday next to this date.
+const thu = new Date(updated ?? 0);
+thu.setUTCDate(thu.getUTCDate() + 4 - (thu.getUTCDay() || 7));
+const week = Math.ceil(((+thu - Date.UTC(thu.getUTCFullYear(), 0, 1)) / 864e5 + 1) / 7);
+---
+
+<Desk title="now · rtwksai" description={LEDE} page="now">
+  <section class="nw-top">
+    <div>
+      <h1 class="nw-h">field <em>notes</em><b>.</b>{" "}<span class="hand">a.k.a. now</span></h1>
+      <p class="nw-lede">{LEDE}</p>
+    </div>
+    {
+      (status || updated) && (
+        <div class="nw-hang">
+          <p class="nw-tag">
+            <i class="dot"></i><b>now</b>{" "}{status}{" "}
+            {updated && <small>changed <span id="nw-n">{days}</span>{" "}<span id="nw-u">{days === 1 ? "day" : "days"}</span>{" "}ago</small>}
+          </p>
+        </div>
+      )
+    }
+  </section>
+
+  <section class="sec nw-book">
+    <article class="nw-sheet">
+      {updated && <p class="hand nw-wk">wk {week}</p>}
+      {updated && <p class="nw-ink nw-upd">updated <time datetime={iso}>{date}</time></p>}
+      {Body ? <div class="nw-body"><Body /></div> : <p class="hand nw-none">nothing on this page yet.</p>}
+    </article>
+  </section>
+</Desk>
+
+<style is:global>
+  /* The tag hangs in the right column, next to the title. */
+  .nw-top{display:grid;grid-template-columns:minmax(0,1fr) 270px;align-items:start;gap:30px clamp(24px,4vw,56px);padding-top:clamp(6px,2vw,26px)}
+  .nw-h{isolation:isolate;margin:0 0 .28em;font:var(--w-display) clamp(3.2rem,8.6vw,6.6rem)/.88 var(--f-display);font-stretch:var(--stretch);letter-spacing:var(--track)}
+  .nw-h em{position:relative;font-style:normal;white-space:nowrap}
+  /* The highlighter stroke of the desk mock. */
+  .nw-h em::after{content:"";position:absolute;z-index:-1;left:-3%;right:-3%;bottom:.04em;height:.3em;background:var(--sun);border-radius:40% 60% 50% 40%/60% 50% 60% 50%;rotate:-1.2deg;filter:url(#rough)}
+  .nw-h b{color:var(--red)}
+  .nw-h .hand{margin-left:.4em;font-size:1.3rem;vertical-align:.5em}
+  .nw-lede{max-width:30em;margin:0;font-size:clamp(1.12rem,1.65vw,1.36rem);line-height:1.48}
+
+  /* The tag hangs from a push pin and turns about it. */
+  .nw-hang{position:relative;justify-self:center;padding-top:64px}
+  .nw-hang::before{content:"";position:absolute;left:50%;top:0;z-index:1;width:17px;height:17px;margin-left:-8.5px;border-radius:50%;background:radial-gradient(circle at 36% 30%,#fff9 0 13%,#fff0 15%),var(--red);box-shadow:1px 4px 4px #0000004d}
+  .nw-tag{position:relative;max-width:270px;margin:0;padding:28px 20px 16px;background:var(--raise);border-radius:12px;box-shadow:var(--shadow);font-size:1.06rem;line-height:1.36;transform-origin:50% -56px;animation:sway 4.6s ease-in-out infinite alternate}
+  .nw-tag::before{content:"";position:absolute;left:50%;top:-56px;height:68px;border-left:1.5px dashed var(--soft)}
+  .nw-tag::after{content:"";position:absolute;left:50%;top:8px;width:9px;height:9px;margin-left:-4.5px;border-radius:50%;background:var(--sheet);box-shadow:inset 0 1px 2px #0005}
+  .nw-tag b{margin:0 .3em 0 .5em;font:700 .74rem/1 var(--f-mono);letter-spacing:.16em;text-transform:uppercase}
+  .nw-tag small{display:block;margin-top:.7em;font:400 .76rem/1 var(--f-mono);color:var(--soft)}
+
+  /* ── the notebook page ── */
+  /* Every block in the sheet is a multiple of --lh tall, so the text sits on the rules. */
+  .nw-sheet{--lh:28px;--gx:clamp(18px,3.4vw,44px);--m:7.2em;--mx:calc(var(--gx) + var(--m) + 15px);
+    --rule:color-mix(in srgb,var(--blue) 26%,transparent);--red-ink:color-mix(in srgb,var(--red) 76%,var(--ink));
+    position:relative;max-width:900px;padding:calc(var(--lh)*3) var(--gx) calc(var(--lh)*2);border-radius:3px 3px 12px 12px;rotate:-.4deg;
+    /* From the top: grain, the red margin line, a clear strip under the binding, the blue rules. */
+    background:var(--grain),
+      linear-gradient(color-mix(in srgb,var(--red) 60%,transparent) 0 0) var(--mx) 0/1.5px 100% no-repeat,
+      linear-gradient(var(--raise) 0 0) 0 0/100% calc(var(--lh)*2 + 8px) no-repeat,
+      linear-gradient(#0000 calc(var(--lh) - 1px),var(--rule) 0) 0 -6px/100% var(--lh),
+      var(--raise);
+    /* The pages under this one. */
+    box-shadow:0 5px 0 -2px var(--raise),0 6px 0 -2px var(--hair),0 10px 0 -4px var(--raise),0 11px 0 -4px var(--hair),var(--shadow)}
+  /* Wire binding: each loop comes over the top edge and goes into a hole. The sheet of the desk shows through the hole. */
+  .nw-sheet::before{content:"";position:absolute;inset:-10px 18px auto;height:32px;background-repeat:round no-repeat;background-size:24px 32px;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='32'%3E%3Crect x='9.5' y='1' width='5' height='23' rx='2.5' fill='%238f887d'/%3E%3Crect x='10.6' y='2.5' width='1.4' height='20' rx='.7' fill='%23fff' opacity='.5'/%3E%3C/svg%3E"),
+      radial-gradient(circle at 50% 22px,var(--sheet) 0 4.2px,var(--hair) 4.6px 5.4px,#0000 5.8px)}
+  .nw-wk{position:absolute;left:var(--gx);top:30px;margin:0}
+
+  /* The date of the last change, as the mark of a rubber stamp. */
+  .nw-ink{display:grid;justify-items:center;gap:5px;width:max-content;margin:0;padding:8px 12px 7px;border:2px solid;border-radius:5px;outline:1px solid;outline-offset:2px;font:700 .66rem/1 var(--f-mono);letter-spacing:.2em;text-transform:uppercase}
+  .nw-ink time{font:700 .98rem/1 var(--f-mono);letter-spacing:.06em}
+  .nw-upd{position:absolute;right:var(--gx);top:24px;color:var(--red-ink);rotate:3deg}
+
+  /* The headings of the file are pencil notes in the margin. The first paragraph is a note to self. */
+  .nw-body{display:grid;grid-template-columns:var(--m) minmax(0,1fr);column-gap:30px;align-items:start;font-size:1.0625rem;line-height:var(--lh)}
+  .nw-body>*{grid-column:2;max-width:36em;margin:0 0 var(--lh)}
+  .nw-body>h2,.nw-body:has(>p:first-child)::before{grid-column:1;display:block;margin:0;font:500 1.32rem/var(--lh) var(--f-hand);letter-spacing:0;text-align:right;text-transform:lowercase;color:var(--soft);rotate:-2deg}
+  .nw-body:has(>p:first-child)::before{content:"n.b.";color:var(--red-ink)}
+  .nw-body>p:first-child{font:400 1.16rem/var(--lh) var(--f-hand);color:var(--red-ink)}
+  .nw-body>p:first-child em{font-style:normal}
+  .nw-body ul{padding-left:1.15em}
+  /* The words are Markdown, so a link has no class. It gets the wavy line of the kit. */
+  .nw-body a{text-decoration:underline wavy var(--red) 1.5px;text-underline-offset:.24em}
+  .nw-none{display:block;padding:1.2em 0 2.4em;text-align:center}
+  .nw-body li::marker{color:var(--red)}
+
+  /* Night: the page sits under a lamp. */
+  html[data-theme=night] .nw-sheet{--rule:color-mix(in srgb,var(--blue) 30%,transparent);box-shadow:0 5px 0 -2px var(--raise),0 6px 0 -2px var(--hair),0 10px 0 -4px var(--raise),0 11px 0 -4px var(--hair),var(--shadow),0 0 90px -24px color-mix(in srgb,var(--sun) 55%,transparent)}
+
+  @media (max-width:900px){
+    .nw-top{grid-template-columns:minmax(0,1fr)}
+    .nw-hang{justify-self:start;margin-left:26px}
+  }
+  @media (max-width:640px){
+    .nw-h .hand{display:block;margin:.5em 0 0;vertical-align:0}
+    /* No margin column: each pencil note sits on the line above its text. */
+    .nw-sheet{--mx:11px;padding-left:26px;padding-right:16px}
+    .nw-body{grid-template-columns:minmax(0,1fr)}
+    .nw-body>*,.nw-body>h2,.nw-body:has(>p:first-child)::before{grid-column:1;text-align:left}
+    /* Padding on an inline link makes the touch target taller and moves nothing. The margin takes the side padding back. */
+    .nw-body a{margin-inline:-3px;padding:.6em 3px}
+  }
+</style>
+
+<script>
+  // A static build cannot know the day of the visit, so count the days again here.
+  const id = (s: string) => document.getElementById(s)!;
+  const updated = document.querySelector<HTMLTimeElement>(".nw-upd time")?.dateTime;
+  if (updated) {
+    const n = Math.floor((Date.now() - Date.parse(updated)) / 864e5);
+    id("nw-n").textContent = String(n);
+    id("nw-u").textContent = n === 1 ? "day" : "days";
+  }
+</script>
