@@ -1,0 +1,104 @@
+---
+import Page from "./Page.astro";
+import Meta from "../components/Meta.astro";
+import Rule from "../components/Rule.astro";
+
+interface Props {
+  title: string;
+  description: string;
+  date?: Date;
+  updated?: Date;
+  tags?: string[];
+  growth?: string;
+  words?: number;
+  backHref: string;
+  backLabel: string;
+}
+const { title, description, date, updated, tags = [], growth, words, backHref, backLabel } =
+  Astro.props;
+
+const fmt = (d: Date) =>
+  d.toLocaleDateString("en-GB", { year: "numeric", month: "long", day: "numeric" });
+---
+
+<Page title={title} description={description}>
+  <p class="chrome"><a href={backHref}>← {backLabel}</a></p>
+
+  {/* h-entry so other indie sites can parse this; the webmention endpoint is in Page.astro */}
+  <article class="h-entry">
+    <h1 class="p-name">{title}</h1>
+    <Meta
+      items={[
+        date && fmt(date),
+        updated && `updated ${fmt(updated)}`,
+        growth,
+        words ? `${Math.max(1, Math.round(words / 200))} min` : undefined,
+        ...tags,
+      ]}
+    />
+    {date && <time class="dt-published" datetime={date.toISOString()} hidden>{fmt(date)}</time>}
+    <Rule />
+    <div class="prose e-content"><slot /></div>
+  </article>
+</Page>
+
+<style>
+  .chrome a {
+    color: var(--ink-muted);
+    text-decoration: none;
+  }
+  .chrome a:hover {
+    color: var(--accent);
+  }
+
+  h1 {
+    margin-bottom: var(--line);
+  }
+
+  /* Long-form rhythm. Everything lands on a multiple of --unit so the page keeps
+     the same vertical grid the frames are drawn on. */
+  .e-content :global(h2) {
+    margin: calc(2 * var(--line)) 0 var(--unit);
+  }
+  .e-content :global(h3) {
+    margin: var(--line) 0 var(--unit);
+  }
+  .e-content :global(p),
+  .e-content :global(ul),
+  .e-content :global(ol),
+  .e-content :global(figure),
+  .e-content :global(blockquote) {
+    margin: var(--line) 0;
+  }
+  .e-content :global(li + li) {
+    margin-top: var(--unit);
+  }
+  .e-content :global(img) {
+    max-width: 100%;
+    height: auto;
+    display: block;
+    border: 1px solid var(--rule);
+  }
+  .e-content :global(blockquote) {
+    padding-left: calc(2 * var(--col));
+    border-left: 2px solid var(--rule);
+    color: var(--ink-muted);
+  }
+  .e-content :global(pre) {
+    /* code scrolls itself; the page never scrolls sideways */
+    overflow-x: auto;
+    padding: var(--unit) calc(2 * var(--col));
+    background: var(--ground-raised);
+    border: 1px solid var(--rule);
+    line-height: var(--unit);
+  }
+  .e-content :global(:not(pre) > code) {
+    background: var(--ground-raised);
+    padding: 0 3px;
+  }
+  .e-content :global(hr) {
+    border: 0;
+    border-top: 1px solid var(--rule);
+    margin: calc(2 * var(--line)) 0;
+  }
+</style>

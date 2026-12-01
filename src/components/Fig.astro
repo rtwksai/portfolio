@@ -1,0 +1,33 @@
+---
+/* An ASCII figure: box-drawing diagram or bar chart, set in jgs7 so the lines join.
+   `alt` is required — a diagram nobody can read aloud is a broken diagram. */
+interface Props {
+  alt: string;
+  caption?: string;
+}
+const { alt, caption } = Astro.props;
+---
+
+<figure class="fig">
+  <pre role="img" aria-label={alt}><slot /></pre>
+  {caption && <figcaption class="chrome">{caption}</figcaption>}
+</figure>
+
+<style>
+  .fig {
+    margin: var(--line) 0;
+  }
+  .fig pre {
+    /* jgs7 rule: size == leading, multiple of 14 */
+    font: var(--size-frame) / var(--size-frame) var(--font-frame);
+    color: var(--ink);
+    margin: 0;
+    padding: 0;
+    overflow-x: auto; /* wide diagrams scroll themselves, never the page */
+    tab-size: 2;
+  }
+  .fig figcaption {
+    margin-top: var(--unit);
+    color: var(--ink-muted);
+  }
+</style>

@@ -1,0 +1,171 @@
+/* ─────────────────────────────────────────────────────────────────────────
+   Elements and layout primitives. The design language lives in tokens.css.
+   ───────────────────────────────────────────────────────────────────────── */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--ground);
+  color: var(--ink);
+  /* ponytail: no smooth-scroll, no scroll-behaviour tricks */
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-prose);
+  font-weight: var(--w-regular);
+  font-size: var(--size-prose);
+  line-height: var(--line);
+  font-variant-ligatures: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── Layout ─────────────────────────────────────────────────────────────── */
+
+.page {
+  /* Width in columns, so the page steps in whole characters rather than
+     resizing fluidly. 100 cols = 700px, close to the 68ch prose measure. */
+  max-width: calc(100 * var(--col));
+  margin: 0 auto;
+  padding: var(--line) calc(3 * var(--col)) calc(3 * var(--line));
+}
+
+.stack > * + * {
+  margin-top: var(--line);
+}
+.stack-tight > * + * {
+  margin-top: var(--unit);
+}
+
+.prose {
+  max-width: var(--measure);
+}
+
+/* ── Type ───────────────────────────────────────────────────────────────── */
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  margin: 0;
+  text-wrap: balance;
+}
+h1 {
+  font-size: var(--size-h1);
+  line-height: calc(4 * var(--unit)); /* 56px */
+  letter-spacing: -0.01em;
+}
+h2 {
+  font-size: var(--size-h2);
+  line-height: calc(3 * var(--unit)); /* 42px */
+}
+h3 {
+  font-size: var(--size-h3);
+  line-height: var(--line);
+}
+
+p,
+ul,
+ol,
+blockquote {
+  margin: 0;
+}
+p + p {
+  margin-top: var(--line);
+}
+
+strong,
+b {
+  font-weight: var(--w-bold); /* not 700 — see fonts.css */
+}
+em,
+i {
+  font-style: italic;
+}
+
+a {
+  color: var(--accent);
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  transition: text-decoration-color 120ms ease;
+}
+a:hover {
+  text-decoration-thickness: 2px;
+}
+a:visited {
+  color: var(--accent-alt);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+code,
+pre {
+  font-family: var(--font-chrome);
+  font-size: var(--size-chrome);
+}
+
+/* Shiki's `css-variables` theme, mapped onto the palette so code obeys the rule
+   that vermilion is the only saturated colour. Both themes inherit for free. */
+:root {
+  --astro-code-background: transparent;
+  --astro-code-foreground: var(--ink);
+  --astro-code-token-comment: var(--ink-muted);
+  --astro-code-token-keyword: var(--accent);
+  --astro-code-token-string: var(--accent-alt);
+  --astro-code-token-string-expression: var(--accent-alt);
+  --astro-code-token-function: var(--ink);
+  --astro-code-token-constant: var(--ink);
+  --astro-code-token-parameter: var(--ink);
+  --astro-code-token-punctuation: var(--ink-muted);
+  --astro-code-token-link: var(--accent);
+}
+
+/* ── Chrome: nav, labels, status, metadata, captions ────────────────────── */
+
+.chrome {
+  font-family: var(--font-chrome);
+  font-size: var(--size-chrome);
+  line-height: var(--unit);
+  letter-spacing: var(--track-chrome);
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+.chrome-lg {
+  font-size: var(--size-chrome-lg);
+  line-height: var(--line);
+}
+
+/* ── Skip link ──────────────────────────────────────────────────────────── */
+
+.skip {
+  position: absolute;
+  left: -9999px;
+}
+.skip:focus {
+  left: var(--col);
+  top: var(--col);
+  z-index: 10;
+  padding: var(--col);
+  background: var(--ground-raised);
+  color: var(--ink);
+}
+
+/* ── Motion ─────────────────────────────────────────────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

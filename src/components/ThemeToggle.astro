@@ -1,0 +1,53 @@
+---
+/* Real button, real aria-pressed. The no-flash script that reads the stored
+   preference before first paint lives in Page.astro's <head>. */
+---
+
+<button id="theme-toggle" class="tt chrome" type="button" aria-pressed="false">
+  <span class="tt__box" aria-hidden="true"></span>
+  <span>night</span>
+</button>
+
+<style>
+  .tt {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--col);
+    background: none;
+    border: 0;
+    padding: 0;
+    margin: 0;
+    color: var(--ink-muted);
+    font: inherit;
+    letter-spacing: var(--track-chrome);
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+  .tt:hover {
+    color: var(--accent);
+  }
+  .tt__box {
+    font: var(--size-frame) / var(--size-frame) var(--font-frame);
+  }
+  .tt__box::before {
+    content: "░";
+  }
+  .tt[aria-pressed="true"] .tt__box::before {
+    content: "█";
+  }
+</style>
+
+<script>
+  const btn = document.getElementById("theme-toggle")!;
+  const isNight = () =>
+    (document.documentElement.dataset.theme ??
+      (matchMedia("(prefers-color-scheme: dark)").matches ? "night" : "paper")) === "night";
+
+  btn.setAttribute("aria-pressed", String(isNight()));
+  btn.addEventListener("click", () => {
+    const next = isNight() ? "paper" : "night";
+    document.documentElement.dataset.theme = next;
+    localStorage.setItem("theme", next);
+    btn.setAttribute("aria-pressed", String(next === "night"));
+  });
+</script>

@@ -1,0 +1,36 @@
+/* All four faces are SIL OFL 1.1, self-hosted. See /colophon.
+   jgs7      Adel Faure          — Velvetyne — frames, rules, ASCII figures
+   Departure Mono  Helena Zhang  — chrome: nav, labels, status, metadata
+   Sligoil   Ariel Martín Pérez  — Velvetyne — prose
+   Basteleur Keussel             — Velvetyne — display headings */
+
+@font-face {
+  font-family: "jgs7";
+  src: url("/fonts/jgs7.woff2") format("woff2");
+  font-weight: 400;
+  font-display: block; /* frames must not render in a fallback face — they'd break the grid */
+}
+
+@font-face {
+  font-family: "Departure Mono";
+  src: url("/fonts/DepartureMono-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+/* Sligoil's wght axis is 90–120, NOT the usual 400–700. A default `font-weight: 400`
+   request clamps to the top of the range and renders everything bold, so every rule
+   that sets a Sligoil weight must use --w-* from tokens.css. */
+@font-face {
+  font-family: "Sligoil";
+  src: url("/fonts/SligoilVF.woff2") format("woff2-variations");
+  font-weight: 90 120;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Basteleur";
+  src: url("/fonts/Basteleur-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}

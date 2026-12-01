@@ -1,0 +1,73 @@
+---
+import { getCollection } from "astro:content";
+import Page from "../../layouts/Page.astro";
+import Rule from "../../components/Rule.astro";
+
+const posts = (await getCollection("log", (p) => !p.data.draft)).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+);
+
+// Grouped by year, most recent first — a timeline, not a card grid.
+const years = [...new Set(posts.map((p) => p.data.date.getFullYear()))].sort((a, b) => b - a);
+---
+
+<Page title="Log — Rithwik" description="Posts on distributed systems, payments and taking things apart.">
+  <h1>Log</h1>
+  <p class="prose">
+    Longer pieces, finished and dated. Rougher thinking lives in <a href="/notes">notes</a>.
+  </p>
+  <Rule />
+
+  {
+    years.map((year) => (
+      <section class="year">
+        <h2 class="chrome year__label">{year}</h2>
+        <ul class="entries">
+          {posts
+            .filter((p) => p.data.date.getFullYear() === year)
+            .map((p) => (
+              <li>
+                <a href={`/log/${p.id}`}>{p.data.title}</a>
+                <p class="entries__desc">{p.data.description}</p>
+              </li>
+            ))}
+        </ul>
+      </section>
+    ))
+  }
+</Page>
+
+<style>
+  .year {
+    display: grid;
+    grid-template-columns: calc(8 * var(--col)) 1fr;
+    gap: 0 calc(2 * var(--col));
+  }
+  .year__label {
+    font-family: var(--font-chrome);
+    font-size: var(--size-chrome);
+    line-height: var(--line);
+    letter-spacing: var(--track-chrome);
+    color: var(--ink-muted);
+    margin: 0;
+  }
+  @media (max-width: 32rem) {
+    .year {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .entries {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .entries li + li {
+    margin-top: var(--line);
+  }
+  .entries__desc {
+    color: var(--ink-muted);
+    max-width: var(--measure);
+    margin: 0;
+  }
+</style>

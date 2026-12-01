@@ -1,0 +1,71 @@
+/* ─────────────────────────────────────────────────────────────────────────
+   The design language. Edit here, not in component files.
+   ───────────────────────────────────────────────────────────────────────── */
+
+:root {
+  /* ── The grid ───────────────────────────────────────────────────────────
+     jgs7 at 14px has a 7px advance. Departure Mono at 11px has a 7px
+     advance too — the two faces share one column natively, no correction.
+     Vertical unit is 14px (one jgs7 line); prose is two units, 28px.
+     jgs7 REQUIRES font-size == line-height at multiples of 14, so every
+     vertical measure here is a multiple of 14 and frames stay interlocked. */
+  --col: 7px;                /* horizontal column */
+  --unit: 14px;              /* vertical half-unit — one jgs7 line */
+  --line: 28px;              /* vertical unit — one prose line */
+  --measure: 68ch;           /* prose measure cap */
+
+  /* ── Type ─────────────────────────────────────────────────────────────── */
+  --font-frame: "jgs7", monospace;
+  --font-chrome: "Departure Mono", ui-monospace, monospace;
+  --font-prose: "Sligoil", ui-monospace, monospace;  /* swap here if long-form reads noisy */
+  --font-display: "Basteleur", Georgia, serif;
+
+  /* Sligoil's axis is 90–120. Never use 400/700 on --font-prose. */
+  --w-regular: 90;
+  --w-medium: 105;
+  --w-bold: 120;
+
+  --size-prose: 1.0625rem;   /* 17px at default root */
+  --size-chrome: 11px;       /* Departure Mono is pixel-perfect at 11px multiples */
+  --size-chrome-lg: 22px;
+  --size-frame: 14px;        /* jgs7: multiples of 14 only */
+  --size-h1: 2.75rem;        /* 44px */
+  --size-h2: 2.0625rem;      /* 33px */
+  --size-h3: 1.375rem;       /* 22px */
+  --track-chrome: 0.08em;
+
+  /* ── Paper (light) ────────────────────────────────────────────────────── */
+  --ground: #f2ece1;
+  --ground-raised: #e9e0d1;
+  --ink: #191512;
+  --ink-muted: #6b6157;
+  --rule: #c9bca6;
+  --accent: #c1502e;         /* vermilion — the only saturated colour */
+  --accent-alt: #2e4a6b;     /* indigo — visited links, secondary marks */
+  --wash: 0.07;              /* engraving opacity */
+}
+
+:root[data-theme="night"] {
+  /* Ink on dark paper, not a terminal. No pure black, no pure white. */
+  --ground: #14110e;
+  --ground-raised: #1e1a16;
+  --ink: #e8dfcf;
+  --ink-muted: #9a8e7d;
+  --rule: #3a332b;
+  --accent: #e2764f;
+  --accent-alt: #7fa3c9;
+  --wash: 0.05;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="paper"]) {
+    --ground: #14110e;
+    --ground-raised: #1e1a16;
+    --ink: #e8dfcf;
+    --ink-muted: #9a8e7d;
+    --rule: #3a332b;
+    --accent: #e2764f;
+    --accent-alt: #7fa3c9;
+    --wash: 0.05;
+  }
+}

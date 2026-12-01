@@ -1,0 +1,46 @@
+---
+/* label ································ [ OK ] */
+interface Props {
+  label: string;
+  value: string;
+  href?: string;
+  state?: "ok" | "warn" | "idle";
+}
+const { label, value, href, state = "ok" } = Astro.props;
+---
+
+<div class="status chrome">
+  <span class="status__label">
+    {href ? <a href={href}>{label}</a> : label}
+  </span>
+  <span class="status__leader" aria-hidden="true"></span>
+  <span class:list={["status__value", `status__value--${state}`]}>[ {value} ]</span>
+</div>
+
+<style>
+  .status {
+    display: flex;
+    align-items: baseline;
+    gap: var(--col);
+  }
+  .status__leader {
+    flex: 1;
+    border-bottom: 1px dotted var(--rule);
+    transform: translateY(-3px);
+  }
+  .status__value--ok {
+    color: var(--accent);
+  }
+  .status__value--warn {
+    color: var(--accent-alt);
+  }
+  .status__value--idle {
+    color: var(--ink-muted);
+  }
+  .status a {
+    color: var(--ink-muted);
+  }
+  .status a:hover {
+    color: var(--accent);
+  }
+</style>
