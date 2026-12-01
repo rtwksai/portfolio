@@ -1,12 +1,14 @@
 ## Development
 
+Each version of the site is an Astro project in its own folder: `v0/`, `v1/`, and so on. The data of every version is in `content/`. Pass `--root <folder>` to each `astro` command.
+
 When starting the dev server, use background mode:
 
 ```
-astro dev --background
+astro dev --root v1 --background
 ```
 
-Manage the background server with `astro dev stop`, `astro dev status`, and `astro dev logs`.
+Manage the background server with `astro dev stop`, `astro dev status`, and `astro dev logs`, each with the same `--root`.
 
 ## Documentation
 

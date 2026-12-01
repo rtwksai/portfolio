@@ -6,14 +6,17 @@
     "node": ">=22.12.0"
   },
   "scripts": {
-    "media": "cp -R content/media/. public/ && cp -R content/media/. v0/public/",
-    "dev": "npm run media && wrangler types && astro dev",
-    "build": "npm run media && wrangler types && astro build",
-    "preview": "astro preview",
+    "media": "for v in v*/; do cp -R content/media/. \"${v}public/\"; done",
+    "dev": "npm run dev:v1",
+    "build": "npm run build:v1",
     "dev:v0": "npm run media && wrangler types --cwd v0 && astro dev --root v0 --port 4320",
     "build:v0": "npm run media && wrangler types --cwd v0 && astro build --root v0",
     "preview:v0": "astro preview --root v0 --port 4320",
-    "check": "astro check",
+    "check:v0": "astro check --root v0",
+    "dev:v1": "npm run media && wrangler types --cwd v1 && astro dev --root v1 --port 4321",
+    "build:v1": "npm run media && wrangler types --cwd v1 && astro build --root v1",
+    "preview:v1": "astro preview --root v1 --port 4321",
+    "check:v1": "astro check --root v1",
     "shoot": "node scripts/shoot.mjs",
     "astro": "astro"
   },

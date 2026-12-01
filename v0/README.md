@@ -1,15 +1,15 @@
-# v0.rtwksai.com
+# rtwksai.com, version 0
 
-This folder is the site before the desk design, complete. It is its own Astro project and its own
+This folder is the site before the desk design, complete. Its address is `v0.rtwksai.com`. It is its own Astro project and its own
 Worker (`rtwksai-v0`). It has only pages, layouts, and styles: the posts, notes, shelf, and projects
-come from `content/` at the repo root, the same folder that the main site reads.
+come from `content/` at the repo root, the same folder that every version reads.
 
 Astro → Cloudflare Workers. Static by default, one on-demand route for the guestbook.
 
 ```sh
 npm run dev:v0               # localhost:4320
 npm run build:v0             # to v0/dist/
-npx astro check --root v0
+npm run check:v0             # astro check
 ```
 
 Run the `npm` commands from any folder. Run the `wrangler` commands below from inside `v0/`.

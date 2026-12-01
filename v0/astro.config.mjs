@@ -13,7 +13,7 @@ export default defineConfig({
   // Old-URL redirects live in public/_redirects, not here: Astro's generated
   // rule appends /index.html to the destination. See that file.
   vite: {
-    // Same fix as the main site: without it, a re-optimization under the running worker gives a 500 on every route.
+    // Same fix as in v1/: without it, a re-optimization under the running worker gives a 500 on every route.
     optimizeDeps: { exclude: ["astro/compiler-runtime"] },
   },
   markdown: {

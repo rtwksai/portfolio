@@ -31,9 +31,6 @@ shots/
 worker-configuration.d.ts
 
 # copies of content/media/, made by `npm run media`
-/public/blogs/
-/public/til/
-/public/photos/
-/v0/public/blogs/
-/v0/public/til/
-/v0/public/photos/
+/v*/public/blogs/
+/v*/public/til/
+/v*/public/photos/

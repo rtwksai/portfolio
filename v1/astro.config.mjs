@@ -2,6 +2,8 @@
 import { defineConfig } from "astro/config";
 import cloudflare from "@astrojs/cloudflare";
 
+// The desk site. Its root is this folder: run it with `--root v1` from the repo root.
+// It has its own pages, layouts, and styles, and it reads the shared content/ folder.
 export default defineConfig({
   site: "https://rtwksai.com",
   adapter: cloudflare(),

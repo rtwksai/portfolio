@@ -4,9 +4,9 @@ import { glob } from "astro/loaders";
 import { z } from "zod";
 
 /**
- * The shape of the site's data. Each UI imports this file (the main site in src/, the old site in v0/),
- * so every UI reads the same files with the same fields.
- * `dir` is the path from the root of that UI to this folder.
+ * The shape of the site's data. Each site imports this file (v0/, v1/, and so on),
+ * so every site reads the same files with the same fields.
+ * `dir` is the path from the root of that site to this folder.
  */
 export function collectionsAt(dir: string) {
   const md = (name: string, pattern = "**/*.md") => glob({ pattern, base: `${dir}/${name}` });
