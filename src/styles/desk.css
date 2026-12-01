@@ -1,0 +1,149 @@
+/* Shared kit for the desk pages: a dotted desk, folder tabs, and one sheet of paper that holds the page.
+   Page files add their own objects. They do not redefine anything here. */
+/* While the real font loads, text shows in a system font. These three give that font the measured width of the real one, so the lines do not move when the real font arrives. */
+@font-face{font-family:"Bricolage text fallback";src:local("Arial"),local("Helvetica Neue"),local("Roboto");size-adjust:106%}
+@font-face{font-family:"Iosevka fallback";src:local("Menlo"),local("Courier New"),local("Roboto Mono"),local("DejaVu Sans Mono");font-weight:100 900;size-adjust:83%}
+@font-face{font-family:"Bricolage display fallback";src:local("Arial Bold"),local("Helvetica Neue Bold"),local("Roboto Bold");font-weight:100 900;size-adjust:78.5%}
+@font-face{font-family:"Departure Mono";src:url(/fonts/DepartureMono-Regular.woff2) format("woff2");font-display:swap}
+/* The three families of the desk, from Google Fonts, hosted here so that no page asks another site for a font. Each file holds one range of characters, and a browser loads only the ranges that a page uses.
+   The three symbol files of the mono font are cut down to the seven symbols that the pages use: ← → ↗ ▸ ★ ♪ ⚬. Another symbol shows in a system font. */
+@font-face{font-family:'Bricolage Grotesque';font-style:normal;font-weight:200 800;font-stretch:75% 100%;font-display:swap;src:url(/fonts/bricolage-grotesque-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Bricolage Grotesque';font-style:normal;font-weight:200 800;font-stretch:75% 100%;font-display:swap;src:url(/fonts/bricolage-grotesque-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Iosevka Charon Mono';font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/iosevka-charon-mono-400-symbols.woff2) format("woff2");unicode-range:U+2190,U+2192,U+2197,U+25B8,U+2605,U+266A,U+26AC}
+@font-face{font-family:'Iosevka Charon Mono';font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/iosevka-charon-mono-400-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Iosevka Charon Mono';font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/iosevka-charon-mono-400-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Iosevka Charon Mono';font-style:normal;font-weight:500;font-display:swap;src:url(/fonts/iosevka-charon-mono-500-symbols.woff2) format("woff2");unicode-range:U+2190,U+2192,U+2197,U+25B8,U+2605,U+266A,U+26AC}
+@font-face{font-family:'Iosevka Charon Mono';font-style:normal;font-weight:500;font-display:swap;src:url(/fonts/iosevka-charon-mono-500-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Iosevka Charon Mono';font-style:normal;font-weight:500;font-display:swap;src:url(/fonts/iosevka-charon-mono-500-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Iosevka Charon Mono';font-style:normal;font-weight:700;font-display:swap;src:url(/fonts/iosevka-charon-mono-700-symbols.woff2) format("woff2");unicode-range:U+2190,U+2192,U+2197,U+25B8,U+2605,U+266A,U+26AC}
+@font-face{font-family:'Iosevka Charon Mono';font-style:normal;font-weight:700;font-display:swap;src:url(/fonts/iosevka-charon-mono-700-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Iosevka Charon Mono';font-style:normal;font-weight:700;font-display:swap;src:url(/fonts/iosevka-charon-mono-700-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Shantell Sans';font-style:normal;font-weight:300 800;font-display:swap;src:url(/fonts/shantell-sans-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Shantell Sans';font-style:normal;font-weight:300 800;font-display:swap;src:url(/fonts/shantell-sans-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+
+:root{
+  color-scheme:light;
+  --desk:#e9dec6; --sheet:#fbf5e6; --raise:#fffdf6; --ink:#211c18; --soft:#75695b; --hair:#211c1826;
+  --red:#e4472c; --blue:#2f45d9; --sun:#f6b31f; --leaf:#2c8f5e; --pink:#f4a6ba;
+  --on-red:#fff; --on-blue:#fff; --on-sun:#211c18; --on-leaf:#fff; --on-pink:#211c18;
+  --kraft:#d9bb8e; --kraft2:#c8a674; --print:#fdfbf4;
+  --shadow:0 1px 1px #4a321414,0 6px 14px -6px #4a321440,0 18px 36px -18px #4a321455;
+  --lift:0 2px 2px #4a321414,0 14px 22px -8px #4a321450,0 30px 50px -20px #4a321466;
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .29 0 0 0 0 .2 0 0 0 0 .08 0 0 0 .3 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  --pad:clamp(20px,4.4vw,62px);
+  --f-display:"Bricolage Grotesque","Bricolage display fallback",system-ui,sans-serif; --f-body:"Bricolage Grotesque","Bricolage text fallback",system-ui,sans-serif;
+  --f-mono:"Iosevka Charon Mono","Iosevka fallback",ui-monospace,Menlo,monospace; --f-hand:"Shantell Sans","Comic Sans MS",cursive;
+  --f-lcd:"Departure Mono",ui-monospace,Menlo,monospace;
+  --w-display:800; --stretch:78%; --stretch-s:90%; --track:-.012em;
+}
+html[data-theme=night]{
+  color-scheme:dark;
+  --desk:#0d0b13; --sheet:#181522; --raise:#231f31; --ink:#f1e8d9; --soft:#a89d94; --hair:#f1e8d926;
+  --red:#ff6b4e; --blue:#8f9bff; --sun:#ffc84a; --leaf:#5fd19a; --pink:#ff9cbd;
+  --on-red:#1a0b06; --on-blue:#0b0d2a; --on-sun:#201503; --on-leaf:#04180e; --on-pink:#2a0713;
+  --kraft:#b3966c; --kraft2:#9c7f57; --print:#e9e2d3;
+  --shadow:0 0 0 1px #ffffff12,0 16px 34px -14px #000;
+  --lift:0 0 0 1px #ffffff26,0 24px 44px -14px #000;
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .95 0 0 0 0 .85 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:18px}
+body{margin:0;overflow-x:hidden;background:var(--desk);color:var(--ink);font:400 1.0625rem/1.55 var(--f-body);-webkit-font-smoothing:antialiased;
+  background-image:radial-gradient(var(--hair) 1.2px,transparent 1.7px);background-size:24px 24px}
+html[data-theme=night] body{background-image:radial-gradient(60vw 60vh at 88% -8%,#4a34a04d,transparent 70%),radial-gradient(var(--hair) 1.2px,transparent 1.7px);background-size:auto,24px 24px;background-attachment:fixed,scroll}
+a{color:inherit}
+h1,h2,h3{text-wrap:balance}
+.w{text-decoration:underline wavy var(--red) 1.5px;text-underline-offset:.24em}
+.w:hover{text-decoration-color:var(--blue)}
+.fine{margin:0;font-size:.86rem;color:var(--soft)}
+/* A pencil note next to an object. The letters wobble a little, like a hand that redrew them. */
+.hand{display:inline-block;font:500 1.05rem/1.2 var(--f-hand);color:var(--soft);letter-spacing:0;rotate:-2.5deg;animation:boil .9s steps(2) infinite}
+.hand svg{vertical-align:middle;margin-left:4px}
+:focus-visible{outline:3px solid var(--blue);outline-offset:4px;border-radius:6px}
+code{font:500 .86em var(--f-mono);background:color-mix(in srgb,var(--sun) 32%,transparent);padding:.1em .35em;border-radius:5px}
+.skip{position:absolute;left:-999px}
+.skip:focus{left:12px;top:12px;z-index:99;padding:.6em 1em;background:var(--ink);color:var(--sheet)}
+
+/* An object on the sheet sits a little crooked: set --r, --x, --y. With .up it straightens under the pointer. */
+.obj{rotate:var(--r,0deg);translate:var(--x,0px) var(--y,0px);transition:rotate .4s cubic-bezier(.3,.7,.4,1.5),translate .4s cubic-bezier(.3,.7,.4,1.5),box-shadow .3s}
+.obj.up:hover,.obj.up:focus-visible{rotate:0deg;translate:0 -5px;box-shadow:var(--lift)}
+/* A strip of masking tape over the top edge. The element must be positioned. */
+.tape::before{content:"";position:absolute;top:-13px;left:50%;width:92px;height:27px;translate:-50% 0;rotate:-3deg;
+  background:color-mix(in srgb,var(--sun) 62%,transparent);clip-path:polygon(0 0,3% 20%,0 40%,3% 60%,0 80%,3% 100%,97% 100%,100% 80%,97% 60%,100% 40%,97% 20%,100% 0)}
+
+/* A keycap: the face rides 6px above its edge and drops on press. Set --c and --on for another colour. */
+.key{--c:var(--red);--on:var(--on-red);appearance:none;display:inline-block;border:0;padding:0;border-radius:14px;background:color-mix(in oklab,var(--c) 66%,#000);
+  font:650 1rem/1 var(--f-body);text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none}
+.key>span{display:block;padding:.8em 1.15em;border-radius:14px;background:var(--c);color:var(--on);translate:0 -6px;transition:translate .3s cubic-bezier(.3,.7,.4,1.6)}
+.key:hover>span{translate:0 -8px}
+.key:active>span{translate:0 -1px;transition-duration:.04s}
+.plain{appearance:none;min-height:40px;border:0;padding:0 .3em;background:none;color:var(--soft);font:500 .82rem/1 var(--f-mono);text-decoration:underline;cursor:pointer}
+.chip{padding:.34em .75em;border:1.5px solid;border-radius:99px;color:var(--blue);font:500 .78rem/1 var(--f-mono)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--leaf);animation:pulse 2s infinite}
+.stamp{position:absolute;right:20px;top:-22px;display:grid;place-items:center;width:70px;height:70px;background:var(--sun);color:var(--on-sun);font:700 1rem/1 var(--f-hand);rotate:13deg;
+  clip-path:polygon(100% 50%,90.6% 60.9%,93.3% 75%,79.7% 79.7%,75% 93.3%,60.9% 90.6%,50% 100%,39.1% 90.6%,25% 93.3%,20.3% 79.7%,6.7% 75%,9.4% 60.9%,0 50%,9.4% 39.1%,6.7% 25%,20.3% 20.3%,25% 6.7%,39.1% 9.4%,50% 0,60.9% 9.4%,75% 6.7%,79.7% 20.3%,93.3% 25%,90.6% 39.1%)}
+
+/* ── frame: desk, tabs, sheet ── */
+.wrap{max-width:1200px;margin:0 auto;padding:22px clamp(12px,3vw,40px) 30px}
+.top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 14px;padding:4px 8px 14px}
+.mark{display:inline-flex;align-items:flex-end;gap:1px;font:var(--w-display) 2rem/1 var(--f-display);font-stretch:var(--stretch);letter-spacing:var(--track);text-decoration:none}
+.switches{display:flex;gap:10px}
+.sw{appearance:none;display:inline-flex;align-items:center;gap:9px;height:42px;padding:0 16px;border:0;border-radius:99px;background:var(--sheet);color:var(--ink);box-shadow:var(--shadow);font:500 .8rem/1 var(--f-mono);cursor:pointer}
+.sw:active{scale:.96}
+.orb{width:17px;height:17px;border-radius:50%;background:var(--sun);box-shadow:0 0 0 4px color-mix(in srgb,var(--sun) 35%,transparent);transition:.4s}
+html[data-theme=night] .orb{background:transparent;box-shadow:inset -6px -3px 0 0 var(--sun);rotate:-20deg}
+html[data-theme=night] .t-day,html:not([data-theme=night]) .t-night{display:none}
+.note-i{width:10px;height:10px;border-radius:50%;background:var(--leaf)}
+.sw[aria-pressed=false] .note-i{background:var(--soft);opacity:.5}
+
+/* The nav clips its tabs, so a tab that sits lower looks tucked behind the sheet. */
+.tabs{display:flex;gap:5px;padding:10px 38px 0;overflow-x:auto;scrollbar-width:none}
+.tab{--c:var(--blue);--on:var(--on-blue);flex:none;padding:10px 18px 15px;border-radius:13px 16px 0 0;background:var(--c);color:var(--on);font:650 .98rem/1 var(--f-body);text-decoration:none;translate:0 7px;transition:translate .28s cubic-bezier(.3,.7,.4,1.7)}
+.tab:hover,.tab:focus-visible{translate:0 1px}
+.tab.on{background:var(--sheet);color:var(--ink);translate:0 2px}
+.sheet{position:relative;padding:var(--pad);background:var(--sheet) var(--grain);border-radius:26px 34px 30px 38px/34px 28px 36px 30px;box-shadow:var(--shadow)}
+.sec{margin-top:clamp(60px,8.5vw,116px)}
+h2{display:flex;align-items:baseline;flex-wrap:wrap;gap:.2em .55em;margin:0 0 .75em;font:var(--w-display) clamp(2.1rem,3.8vw,3rem)/1 var(--f-display);font-stretch:var(--stretch);letter-spacing:var(--track)}
+h3{margin:0 0 .6em;font:var(--w-display) 1.5rem/1.05 var(--f-display);font-stretch:var(--stretch-s);letter-spacing:var(--track)}
+
+/* ── writing: the home page and the blog index share the card and the rows ── */
+.feat{position:relative;display:block;padding:28px 30px 30px;background:var(--blue);color:var(--on-blue);border-radius:22px 28px 24px 30px/28px 22px 30px 24px;box-shadow:var(--shadow);text-decoration:none}
+.feat .meta{font:500 .8rem/1 var(--f-mono);letter-spacing:.03em;opacity:.86}
+.feat strong{display:block;margin:.5em 0 .42em;font:var(--w-display) clamp(1.75rem,3.1vw,2.6rem)/1 var(--f-display);font-stretch:var(--stretch);letter-spacing:var(--track);text-wrap:balance}
+.feat .desc{display:block;max-width:33em;opacity:.93}
+.posts{margin:24px 0 16px;padding:0;list-style:none}
+.posts a{display:grid;grid-template-columns:4.6em 1fr auto;gap:14px;align-items:baseline;padding:14px 4px;border-bottom:1.5px dashed var(--hair);text-decoration:none}
+.posts time,.posts i{font:400 .8rem/1 var(--f-mono);color:var(--soft)}
+.posts span{font:600 1.26rem/1.2 var(--f-display);font-stretch:var(--stretch-s);letter-spacing:-.01em}
+.posts b{font-weight:inherit;background:linear-gradient(var(--sun),var(--sun)) no-repeat 0 92%/0% .42em;transition:background-size .35s}
+.posts a:hover b,.posts a:focus-visible b{background-size:100% .42em}
+.posts i::after{content:" →";display:inline-block;transition:translate .2s}
+.posts a:hover i::after{translate:5px 0}
+
+footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 24px;padding:28px 12px 60px;font-size:.9rem;color:var(--soft)}
+footer nav{display:flex;gap:18px}
+footer nav a{display:inline-grid;place-items:center;min-width:40px;min-height:40px}
+
+dialog{width:min(400px,94vw);padding:26px;border:0;border-radius:24px;background:var(--sheet);color:var(--ink);box-shadow:var(--lift)}
+dialog::backdrop{background:#120c06b3;backdrop-filter:blur(3px)}
+
+/* Idle advice: a sticky note that slides in from the corner. */
+.advice{position:fixed;right:22px;bottom:22px;z-index:40;width:min(300px,84vw);padding:18px 18px 20px;background:var(--sun);color:var(--on-sun);border-radius:3px 3px 26px 3px;box-shadow:var(--lift);rotate:2.5deg;translate:0 160%;visibility:hidden;transition:translate .65s cubic-bezier(.2,.9,.3,1.25),visibility 0s .65s}
+.advice.in{translate:0 0;visibility:visible;transition-delay:0s}
+.advice b{font:700 .7rem/1 var(--f-mono);letter-spacing:.16em;text-transform:uppercase}
+.advice p{margin:.5em 0 .9em;font:500 1.3rem/1.25 var(--f-hand)}
+
+
+@keyframes sway{from{rotate:-2.4deg}to{rotate:2.4deg}}
+@keyframes boil{from{font-variation-settings:"BNCE" -18}to{font-variation-settings:"BNCE" 22}}
+@keyframes pulse{from{box-shadow:0 0 0 0 color-mix(in srgb,var(--leaf) 70%,transparent)}to{box-shadow:0 0 0 10px #0000}}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+@media (max-width:560px){
+  .tabs{gap:3px;padding-inline:10px}
+  .tab{padding:13px 8px 15px;font-size:.82rem}
+  .sw{padding:0 13px}
+  .posts a{grid-template-columns:4.2em 1fr}
+  .posts i{display:none}
+}

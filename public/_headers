@@ -1,0 +1,3 @@
+# A font file never changes under the same name, so a browser can keep it for a year.
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable

@@ -1,0 +1,114 @@
+---
+import "../styles/desk.css";
+import { getEntry } from "astro:content";
+import { BASE } from "../lib/desk";
+
+interface Props {
+  title: string;
+  description?: string;
+  /** Which tab is in front. A page with no tab, such as the 404 page, leaves it out. */
+  page?: "home" | "blog" | "til" | "now" | "about" | "guestbook";
+  /** The day a post went out. It marks the page as an article for search engines and link previews. */
+  published?: Date;
+}
+const { title, description = "rithwik's corner of the internet: writing, small things learned, and a garden.", page, published } = Astro.props;
+
+// Search engines get one address for each page. The mock pages under /x/ and the 404 page stay out of search.
+const url = new URL(Astro.url.pathname, Astro.site).href;
+const hidden = /^\/(x\/|404)/.test(Astro.url.pathname);
+const ld = published
+  ? { "@context": "https://schema.org", "@type": "BlogPosting", headline: title.replace(/ · rtwksai$/, ""), description, datePublished: published.toISOString(), url, author: { "@type": "Person", name: "Sai Rithwik M", url: Astro.site?.href } }
+  : page === "home" && !hidden
+    ? { "@context": "https://schema.org", "@type": "WebSite", name: "rtwksai", url: Astro.site?.href }
+    : null;
+
+// Each tab has its own ink, like a set of folder dividers.
+const NAV = [["home", "blue"], ["blog", "red"], ["til", "sun"], ["now", "leaf"], ["about", "blue"], ["guestbook", "pink"]] as const;
+const href = (p: string) => (p === "home" ? `${BASE}/` : `${BASE}/${p}`);
+const lines = (await getEntry("advice", "lines"))?.data.lines ?? ["drink some water."];
+---
+
+<!doctype html>
+<html lang="en" data-theme="day">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {hidden ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={url} />}
+    <meta property="og:site_name" content="rtwksai" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={published ? "article" : "website"} />
+    <meta property="og:url" content={url} />
+    {published && <meta property="article:published_time" content={published.toISOString()} />}
+    <meta name="twitter:card" content="summary" />
+    <link rel="alternate" type="application/rss+xml" title="rtwksai — blog" href="/rss.xml" />
+    {/* The escape keeps a "<" in a title from closing the script. */}
+    {ld && <script type="application/ld+json" set:html={JSON.stringify(ld).replace(/</g, "\\u003c")} />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {/* The text and the headings of every page use this file, so the browser gets it before it lays the page out. */}
+    <link rel="preload" href="/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin />
+    {/* Set the theme before first paint, or a night visit flashes the day colours. ?theme= forces one for a preview. */}
+    <script is:inline>
+      (() => {
+        let t;
+        try { t = JSON.parse(localStorage.getItem("mock-theme")); } catch {}
+        const forced = ["day", "night"].find((x) => location.search.includes("theme=" + x));
+        document.documentElement.dataset.theme = forced || t || (matchMedia("(prefers-color-scheme: dark)").matches ? "night" : "day");
+      })();
+    </script>
+  </head>
+
+  <body>
+    <a class="skip" href="#main">skip to content</a>
+    {/* #rough makes a highlighter stroke uneven. #arr is the pencil arrow next to a .hand note. */}
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <filter id="rough"><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="2" seed="4"></feTurbulence><feDisplacementMap in="SourceGraphic" scale="6"></feDisplacementMap></filter>
+      <symbol id="arr" viewBox="0 0 60 40"><path d="M4 8C20 1 42 6 51 29M40 25l11 5 3-12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></symbol>
+    </svg>
+
+    <div class="wrap">
+      <header class="top">
+        <a class="mark" href={href("home")}>rtwksai</a>
+        <div class="switches">
+          <button class="sw" id="snd" aria-pressed="true"><i class="note-i"></i><span>sound on</span></button>
+          <button class="sw" id="theme" aria-pressed="false" aria-label="switch day and night"><i class="orb"></i><span class="t-day">day</span><span class="t-night">night</span></button>
+        </div>
+      </header>
+
+      <nav class="tabs" aria-label="main">
+        {
+          NAV.map(([p, c]) => (
+            <a class:list={["tab", { on: p === page }]} style={`--c:var(--${c});--on:var(--on-${c})`} href={href(p)} aria-current={p === page ? "page" : undefined}>
+              {p}
+            </a>
+          ))
+        }
+      </nav>
+
+      <main class="sheet" id="main"><slot /></main>
+
+      <footer>
+        <span>made by hand in astro. no trackers, one garden.</span>
+        <nav aria-label="footer"><a class="w" href="/rss.xml">rss</a><a class="w" href="mailto:hi@rtwksai.com">email</a></nav>
+      </footer>
+    </div>
+
+    <aside class="advice" id="advice" role="status" data-lines={JSON.stringify(lines)}>
+      <b>unsolicited advice</b>
+      <p></p>
+      <button class="key" id="advice-ok" style="--c:var(--ink);--on:var(--sheet)"><span>ok, ok</span></button>
+    </aside>
+
+    <script>
+      // ponytail: the desk reuses the mix script for storage, sound, the two switches, and the idle advice.
+      import { $, sfx } from "../scripts/mix.js";
+
+      // The mix script plays the press sound for its own controls. The desk adds keys and tabs.
+      const pressable = (e) => e.target.closest?.(".key,.tab");
+      addEventListener("pointerdown", (e) => { if (pressable(e)) sfx("down"); });
+      addEventListener("pointerup", (e) => { if (pressable(e)) sfx("up"); });
+    </script>
+  </body>
+</html>
