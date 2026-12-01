@@ -58,4 +58,28 @@ const advice = defineCollection({
   schema: z.object({ lines: z.array(z.string()) }),
 });
 
-export const collections = { log, notes, shelf, projects, advice };
+/** Today-I-learned entries. One small fact in each file: a date, a topic, and a line or two. */
+const til = defineCollection({
+  loader: glob({ pattern: "**/*.md", base: "./src/content/til" }),
+  schema: z.object({
+    date: z.coerce.date(),
+    topic: z.string(),
+    // Files live in public/til/. The page picks <img>, <video>, or <audio> from the file extension.
+    media: z.array(z.object({ src: z.string(), alt: z.string().default("") })).default([]),
+  }),
+});
+
+/** The words of the home page (home.md), the letter of the about page (about.md), and the now page (now.md). An empty field hides its part of the page. */
+const pages = defineCollection({
+  loader: glob({ pattern: "*.md", base: "./src/content/pages" }),
+  schema: z.object({
+    hello: z.string().nullish().transform((v) => v ?? ""),
+    now: z.string().nullish().transform((v) => v ?? ""),
+    curious: z.array(z.string()).nullish().transform((v) => v ?? []),
+    photos: z.array(z.object({ src: z.string(), name: z.string().default("") })).nullish().transform((v) => v ?? []),
+    status: z.string().nullish().transform((v) => v ?? ""),
+    updated: z.coerce.date().optional(),
+  }),
+});
+
+export const collections = { log, notes, shelf, projects, advice, til, pages };
