@@ -9,6 +9,7 @@
     "media": "cp -R ../content/media/. public/",
     "dev": "npm run media && wrangler types && astro dev --port 4321",
     "build": "npm run media && wrangler types && astro build",
+    "build:vercel": "npm run media && astro build",
     "preview": "astro preview --port 4321",
     "check": "astro check"
   },

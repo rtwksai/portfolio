@@ -2,11 +2,13 @@
 import { defineConfig } from "astro/config";
 import cloudflare from "@astrojs/cloudflare";
 
+const isVercel = Boolean(process.env.VERCEL);
+
 // The desk site. Its root is this folder: run it with `--root v1` from the repo root.
 // It has its own pages, layouts, and styles, and it reads the shared content/ folder.
 export default defineConfig({
-  site: "https://rtwksai.com",
-  adapter: cloudflare(),
+  site: process.env.SITE_URL ?? (isVercel ? "https://v1.rtwksai.com" : "https://rtwksai.com"),
+  ...(isVercel ? {} : { adapter: cloudflare() }),
   // Static. No route renders on demand now. A server route opts out with
   // `export const prerender = false` in its file.
   output: "static",

@@ -15,6 +15,7 @@
     "build:v0": "npm --prefix v0 run build",
     "dev:v1": "npm run dev -w v1",
     "build:v1": "npm run build -w v1",
+    "build:v1:vercel": "npm run build:vercel -w v1",
     "preview:v1": "npm run preview -w v1",
     "check:v1": "npm run check -w v1",
     "shoot": "node scripts/shoot.mjs"
