@@ -13,10 +13,10 @@
     "check": "astro check"
   },
   "dependencies": {
-    "@astrojs/cloudflare": "^14.1.7",
+    "@astrojs/cloudflare": "^14.4.10",
     "@astrojs/rss": "^4.0.19",
     "astro": "^7.1.6",
-    "wrangler": "^4.119.0"
+    "wrangler": "^4.170.0"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.10",
