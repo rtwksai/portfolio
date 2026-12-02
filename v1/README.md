@@ -10,7 +10,7 @@ node v1/src/lib/feeds.ts     # a check of the run numbers and the graph scale
 node v1/scripts/taste-check.mjs   # a check of the taste chooser under /x/taste
 ```
 
-Run the commands from the repo root.
+Run the commands from the repo root. Inside `v1/`, `npm run dev`, `npm run build`, and `npm run check` do the same.
 
 ## Pages
 
@@ -44,11 +44,11 @@ The font files are in `public/fonts/`, and `src/styles/desk.css` names them. No 
 | Shantell Sans | Handwritten notes | SIL Open Font License 1.1 |
 | Departure Mono | The two displays | SIL Open Font License 1.1 |
 
-The first three come from Google Fonts, as the Latin, extended Latin, and symbol ranges. The four fonts of v0 are here too, because the static mocks under `public/x/` use them.
+The first three come from Google Fonts, as the Latin, extended Latin, and symbol ranges. Four fonts of an earlier Astro design are here too, because the static mocks under `public/x/` use them.
 
 ## Not built yet
 
-- The guestbook keeps each entry in the browser of the visitor. Only v0 has a database.
+- The guestbook keeps each entry in the browser of the visitor. It has no database.
 - No page publishes a TIL entry from a phone.
 
 ## Other folders

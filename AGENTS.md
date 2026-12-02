@@ -1,6 +1,6 @@
 ## Development
 
-Each version of the site is an Astro project in its own folder: `v0/`, `v1/`, and so on. The data of every version is in `content/`. Pass `--root <folder>` to each `astro` command.
+Each version of the site is a project in its own folder: `v0/` is the Next.js portfolio, and `v1/` is the Astro desk site. The data of the Astro versions is in `content/`. Pass `--root <folder>` to each `astro` command.
 
 When starting the dev server, use background mode:
 

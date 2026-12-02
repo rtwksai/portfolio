@@ -1,34 +1,26 @@
 {
   "name": "rtwksai.com",
+  "private": true,
   "type": "module",
-  "version": "0.0.1",
   "engines": {
     "node": ">=22.12.0"
   },
+  "workspaces": [
+    "v1"
+  ],
   "scripts": {
-    "media": "for v in v*/; do cp -R content/media/. \"${v}public/\"; done",
     "dev": "npm run dev:v1",
     "build": "npm run build:v1",
-    "dev:v1": "npm run media && wrangler types --cwd v1 && astro dev --root v1 --port 4321",
-    "build:v1": "npm run media && wrangler types --cwd v1 && astro build --root v1",
-    "preview:v1": "astro preview --root v1 --port 4321",
-    "check:v1": "astro check --root v1",
-    "shoot": "node scripts/shoot.mjs",
-    "astro": "astro"
-  },
-  "dependencies": {
-    "@astrojs/cloudflare": "^14.1.7",
-    "@astrojs/rss": "^4.0.19",
-    "astro": "^7.1.6",
-    "wrangler": "^4.119.0"
+    "dev:v0": "npm --prefix v0 run dev -- -p 4320",
+    "build:v0": "npm --prefix v0 run build",
+    "dev:v1": "npm run dev -w v1",
+    "build:v1": "npm run build -w v1",
+    "preview:v1": "npm run preview -w v1",
+    "check:v1": "npm run check -w v1",
+    "shoot": "node scripts/shoot.mjs"
   },
   "devDependencies": {
-    "@astrojs/check": "^0.9.10",
-    "@axe-core/playwright": "^4.12.1",
-    "@types/node": "^26.1.2",
-    "axe-core": "^4.13.0",
     "playwright": "^1.62.1",
-    "turndown": "^7.2.4",
-    "typescript": "^6.0.3"
+    "turndown": "^7.2.4"
   }
 }

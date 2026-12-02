@@ -9,6 +9,15 @@
         "dev"
       ],
       "port": 4321
+    },
+    {
+      "name": "v0",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev:v0"
+      ],
+      "port": 4320
     }
   ]
 }

@@ -30,7 +30,7 @@ shots/
 .wrangler/
 worker-configuration.d.ts
 
-# copies of content/media/, made by `npm run media`
-/v*/public/blogs/
-/v*/public/til/
-/v*/public/photos/
+# copies of content/media/, made by the scripts of v1
+/v1/public/blogs/
+/v1/public/til/
+/v1/public/photos/

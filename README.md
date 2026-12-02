@@ -1,28 +1,34 @@
 # rtwksai.com
 
-This repo holds the data and every version of the site. Each version is an Astro project in its own folder, and every version reads the same data. Cloudflare Workers serves each one.
+This repo holds the data and every version of the site. Each version is a project in its own folder.
 
-| Part | Folder | Address |
-|---|---|---|
-| The data | `content/` | |
-| Version 0, the first Astro site | `v0/` | `v0.rtwksai.com` |
-| Version 1, the desk site | `v1/` | `rtwksai.com` |
-
-A version holds only pages, layouts, styles, and its own static files. A post in `content/` shows on every version.
+| Part | Folder | Framework | Address |
+|---|---|---|---|
+| The data | `content/` | | |
+| Version 0, the first portfolio | `v0/` | Next.js 11, React 17 | `v0.rtwksai.com` |
+| Version 1, the desk site | `v1/` | Astro 7 | `rtwksai.com` |
 
 ```sh
-npm run dev            # the newest version (v1), localhost:4321  (add --background to detach)
-npm run dev:v0         # localhost:4320
-npm run build          # the newest version, to v1/dist/
-npm run build:v0       # to v0/dist/
-npm run check:v1       # astro check; check:v0 for the old site
+npm install                       # the packages of v1 and of the root scripts
+npm install --prefix v0           # the packages of v0
+npm run dev                       # the newest version (v1), localhost:4321
+npm run dev:v0                    # localhost:4320
+npm run build                     # the newest version, to v1/dist/
+npm run build:v0                  # to v0/.next/
+npm run check:v1                  # astro check
 ```
 
 A direct `astro` command needs the folder: `npx astro dev --root v1`.
 
+## Packages
+
+- `v1` is an npm workspace of the root, so the root lock file holds its packages.
+- `v0` is not a workspace. Next.js 11 and React 17 conflict with the packages of `v1`, so `v0` keeps its own `package.json`, lock file, and `node_modules/`.
+- The `dev` and `build` scripts of `v0` set `--openssl-legacy-provider`. Webpack in Next.js 11 uses a hash that Node.js 17 and later block without it.
+
 ## The data
 
-`content/collections.ts` sets the fields of each collection. Each version imports it, so a version cannot change the shape of the data.
+`content/collections.ts` sets the fields of each collection. Each Astro version imports it, so a version cannot change the shape of the data.
 
 | To change | Edit |
 |---|---|
@@ -33,40 +39,31 @@ A direct `astro` command needs the folder: `npx astro dev --root v1`.
 | The letter of the about page | `content/pages/about.md` |
 | The now page | `content/pages/now.md` |
 | The project cards | `content/projects/` |
-| The notes and the shelf (v0 only) | `content/notes/`, `content/shelf/` |
 
 An empty field hides its part of the page.
 
-`npm run media` copies `content/media/` into the `public/` folder of every version. The `dev` and `build` scripts run it first. After you add a media file, start the dev server again.
+The `dev` and `build` scripts of `v1` copy `content/media/` into `v1/public/` first. After you add a media file, start the dev server again.
 
 ## The versions
 
 | Folder | What it is | Its README |
 |---|---|---|
-| `v0/` | The site before the desk design, complete, with the guestbook and its database | `v0/README.md` |
+| `v0/` | The Next.js portfolio, imported from `github.com/rtwksai/portfolio` with its history. Its posts are in `v0/data/blog/`, and it does not read `content/`. | `v0/README.md` |
 | `v1/` | The desk design | `v1/README.md` |
 
-- v1 sends `/colophon`, `/shelf`, and `/notes` to v0. See `v1/public/_redirects`.
-- v0 stays out of search: `v0/public/_headers` sets `noindex` on every page.
-
-To add a version:
-
-1. Copy the newest folder to `v2/`, without `dist/`, `.astro/`, `.wrangler/`, and `node_modules/`.
-2. Set `site` in `v2/astro.config.mjs`. Set `name` and the address in `v2/wrangler.jsonc`.
-3. Add `dev:v2`, `build:v2`, `preview:v2`, and `check:v2` to `package.json`. Point `dev` and `build` at them.
+To add a version, put the project in `v2/`. Then add `dev:v2` and `build:v2` to the root `package.json`, and point `dev` and `build` at them. An Astro version can import `content/collections.ts`. A version in another framework reads the Markdown in `content/` with a front-matter parser.
 
 ## Deploy
 
-Each version is one Worker.
+Today `v1` deploys to Cloudflare Workers:
 
 ```sh
-npm run build:v1 && npx wrangler deploy --cwd v1
-npm run build:v0 && npx wrangler deploy --cwd v0
+npm run build && npx wrangler deploy --cwd v1
 ```
 
-Before the first deploy of v0, create its database. See "Deploying" in `v0/README.md`.
+`v0` has no deploy setup in this repo yet.
 
 ## Other folders
 
 - `scripts/shoot.mjs`: screenshots of one route in both themes. Set `BASE` for a version that is not on port 4321.
-- `scripts/migrate-old-posts.mjs`: the script that moved the two posts from the Next.js site.
+- `scripts/migrate-old-posts.mjs`: the script that moved two posts from the Next.js site to `content/log/`.
