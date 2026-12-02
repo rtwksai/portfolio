@@ -1,5 +1,0 @@
-# Copy to .dev.vars for local dev. Never commit .dev.vars.
-# In production these are set with: npx wrangler secret put <NAME>
-GUESTBOOK_SALT=change-me-to-anything-long
-# Leave TURNSTILE_SECRET unset locally — verification is skipped when absent.
-# TURNSTILE_SECRET=

@@ -5,10 +5,3 @@
 /log            /blog/          301
 /log/*          /blog/:splat/   301
 
-# Pages that only the old site has. The old site is at v0.rtwksai.com.
-# 302, not 301: the main site can get its own page for one of these later.
-/colophon       https://v0.rtwksai.com/colophon/        302
-/shelf          https://v0.rtwksai.com/shelf/           302
-/notes          https://v0.rtwksai.com/notes/           302
-/notes/*        https://v0.rtwksai.com/notes/:splat/    302
-/notes.xml      https://v0.rtwksai.com/notes.xml        302

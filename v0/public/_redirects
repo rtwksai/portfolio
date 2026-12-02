@@ -1,4 +1,0 @@
-# Old Next.js URLs. Hand-written because Astro's generated rule rewrites to
-# /log/*/index.html, which leaks index.html into the address bar on Cloudflare.
-/blog           /log          301
-/blog/*         /log/:splat   301
